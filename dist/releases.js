@@ -700,5 +700,21 @@ const RELEASES = [
     "spotify": "7Hyx839jRVeXordPhDlcYR",
     "art": "https://i.scdn.co/image/ab67616d0000b27374603880c75c622b9929dba6",
     "date": "2026-09-03"
-  }
+  },
+{
+  "key": "7gljRNZgeG8kklfzaJUu5G",
+  "title": "STRAATA FREQUENCY (with MajorIcey)",
+  "artists": [
+    "THE NORTHMOB.",
+    "MajorIcey"
+  ],
+  "colour": 60,
+  "spotify": "7gljRNZgeG8kklfzaJUu5G",
+  "art": "https://i.scdn.co/image/ab67616d0000b2733a790df61d3f45f326f51cb7",
+  "date": "2026-12-04",
+  "aliases": [
+    "The North Mob",
+    "Straata Frequency"
+  ]
+}
 ];

@@ -1,4 +1,8 @@
 const ARTIST_INFO = {
+  "MajorIcey": {
+    bio: "MajorIcey joins Pretoria collective THE NORTHMOB. on STRAATA FREQUENCY. On Lifestyle, he shares the mic with Orieblxckmaestro, Trophy, Carlow Picasso and JayJayy.",
+    source: "https://open.spotify.com/album/7gljRNZgeG8kklfzaJUu5G",
+  },
   "Tyson Sybateli": {
     bio: "Tyson Sybateli is an Umlazi-born rapper based in Pretoria. His catalogue moves between autobiographical writing and playful boasts. His debut album Dulce and the single 23 helped bring his work to a wider audience.",
     source: "https://musicinafrica.net/directory/tyson-sybateli/",
@@ -434,3 +438,4 @@ const portraits = {
 for(const [name,[portrait,spotify]] of Object.entries(portraits)) {
  if(ARTIST_INFO[name]) Object.assign(ARTIST_INFO[name], {portrait,spotify});
 }
+

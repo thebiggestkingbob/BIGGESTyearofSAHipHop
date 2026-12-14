@@ -4282,5 +4282,31 @@ const TRACKLISTS = {
    "2hXEgoSfJ3FbppMGBSSkxP",
    "Bantu Nots"
   ]
- ]
+ ],
+"7gljRNZgeG8kklfzaJUu5G": [
+  [
+    "Straata,Frequency",
+    "02:42",
+    "5dLFcSdNc6tcGolDmbQ7LV",
+    "THE NORTHMOB., Orieblxckmaestro, MajorIcey, Trophy, Carlow Picasso"
+  ],
+  [
+    "Ke,Busy",
+    "02:41",
+    "4AckSkRLI7haVUgNlXcoEw",
+    "THE NORTHMOB., Orieblxckmaestro, MajorIcey, Trophy, Carlow Picasso"
+  ],
+  [
+    "Lifestyle",
+    "04:36",
+    "37S5ZZIN1y7mPyVgSa5ppB",
+    "THE NORTHMOB., Orieblxckmaestro, MajorIcey, Trophy, Carlow Picasso, JayJayy"
+  ],
+  [
+    "H4B,Freestyle [with MajorIcey]",
+    "02:49",
+    "0Zg0KTz1AFbF4j9jVBYdeQ",
+    "THE NORTHMOB., Orieblxckmaestro, Trophy, Carlow Picasso"
+  ]
+]
 };

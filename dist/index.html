@@ -3,10 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>The Biggest Year of Hip Hop</title>
-  <meta name="description" content="Explore 60 South African hip-hop releases from 2026, play the radio and discover the artists behind the records.">
-  <meta property="og:title" content="The Biggest Year of Hip Hop">
+  <title>BIGGEST FM</title>
+  <meta name="description" content="Explore South African hip-hop releases from 2026, play the radio and discover the artists behind the records.">
+  <meta property="og:title" content="BIGGEST FM">
   <meta property="og:description" content="product of TAPPED IN x THE BIGGEST. Browse and listen to the 2026 collection.">
+  <link rel="preconnect" href="https://open.spotify.com">
+  <link rel="preconnect" href="https://i.scdn.co">
+  <link rel="preconnect" href="https://p.scdn.co">
+  <link rel="preload" as="script" href="https://open.spotify.com/embed/iframe-api/v1">
   <link rel="stylesheet" href="style.css">
   <script defer src="releases.js"></script>
   <script defer src="artists.js"></script>
@@ -15,23 +19,23 @@
 </head>
 <body>
   <div id="wash" aria-hidden="true"></div>
-  <section id="radio" class="radio" aria-label="The Biggest FM">
+  <section id="radio" class="radio" aria-label="BIGGEST FM">
     <button id="toggle" aria-label="Play"></button>
-    <button id="source" title="Return to current song"><img id="thumb" alt=""><span><small class="station">The Biggest FM</small><strong id="song"></strong><small id="origin"></small></span></button>
+    <button id="source" title="Return to current song"><img id="thumb" alt=""><span><small class="station">BIGGEST FM</small><strong id="song"></strong><small id="origin"></small></span></button>
     <button id="skip" aria-label="Skip to following song"></button>
-    <button id="expand" aria-expanded="false" aria-label="Spotify player"></button>
-    <div id="provider" hidden><div id="radioMount"></div><a href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Sign in to Spotify</a></div>
+    <button id="cinema" aria-label="Full screen player"></button><button id="expand" aria-expanded="false" aria-label="Spotify player"></button>
+    <div id="provider" hidden><div id="radioMount"></div><a id="handoff" target="_blank" rel="noopener">Play in Spotify</a><a href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Sign in to Spotify</a></div>
   </section>
   <header class="shell masthead">
-    <button class="brand" data-view="home"><span>The Biggest Year of</span><strong>Hip Hop</strong></button>
-    <div class="actions"><button id="search" aria-label="Search"></button><button id="account">Sign in</button></div>
-  </header>
-  <nav class="shell section-nav" aria-label="Browse">
+    <nav class="section-nav" aria-label="Browse">
     <button class="tab" data-view="home">Home</button>
     <button class="tab" data-view="shelf">Catalogue</button>
     <button class="tab" data-view="artists">Artists</button>
     <button class="tab" data-view="timeline">Timeline</button>
-  </nav>
+    </nav>
+    <div class="actions"><button id="search" aria-label="Search"></button><button id="account">Sign in</button></div>
+    <button class="brand" data-view="home"><strong>BIGGEST FM</strong></button>
+  </header>
   <main class="shell" id="main">
     <section id="artistView" hidden></section>
     <section id="listView" hidden><h1>Release timeline</h1><div id="results"></div></section>
@@ -46,6 +50,7 @@
           <button id="shareRelease" class="plain">Share</button><button id="printRelease" class="plain">Shop print</button><button class="button primary" id="openRelease">Play album</button>
         </div>
       </div>
+      <div id="albumSocial"></div>
       <div class="date-ruler" id="ruler">
         <svg id="string" aria-hidden="true" preserveAspectRatio="none"><path></path></svg>
         <output id="hoverDate" hidden></output>
@@ -67,4 +72,17 @@
   </main>
   <footer class="shell"><span>product of TAPPED IN x THE BIGGEST</span><a href="https://pay.yoco.com/thebiggest" target="_blank" rel="noopener">keep this going</a></footer>
   <dialog id="panel" aria-labelledby="panelTitle"><div class="panel-head"><h2 id="panelTitle"></h2><button id="closePanel">Close</button></div><div id="panelBody"></div></dialog>
+<dialog id="theatre" aria-label="Now playing">
+  <button id="exitPlayer" aria-label="Close full screen"></button>
+  <div class="deck">
+    <div class="record">
+      <img id="artwork" alt="">
+      <h2 id="nowSong"></h2><p id="byline"></p>
+      <a id="previewLink" target="_blank" rel="noopener" hidden>Preview · Play in Spotify</a><progress id="elapsed" aria-label="Track progress" max="1" value="0"></progress>
+      <div class="times"><span id="played"></span><span id="length"></span></div>
+      <div class="transport"><button id="bigPlay"></button><button id="bigSkip" aria-label="Next song"></button></div>
+    </div>
+    <section class="running"><h2 id="albumTitle"></h2><ol id="albumQueue"></ol></section>
+  </div>
+</dialog>
 </body></html>
