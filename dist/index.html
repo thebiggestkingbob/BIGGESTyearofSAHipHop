@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <script>if(/^\/tappedinfm\/?$/.test(location.pathname)){const base=document.createElement('base');base.href='/tappedinfm/';document.head.append(base)}</script>
   <title>+TAPPED IN FM</title>
   <meta name="description" content="Explore South African hip-hop releases from 2026, play the radio and discover the artists behind the records.">
   <meta property="og:title" content="+TAPPED IN FM">
-  <meta property="og:description" content="product of TAPPED IN x THE BIGGEST. Browse and listen to the 2026 collection.">
+  <meta property="og:description" content="product of THE BIGGEST. Browse and listen to the 2026 collection.">
   <link rel="preconnect" href="https://open.spotify.com">
   <link rel="preconnect" href="https://i.scdn.co">
   <link rel="preconnect" href="https://p.scdn.co">
@@ -32,13 +33,11 @@
     <g transform="translate(73 9)" fill-rule="evenodd">
     <path d="M0 0H38V11H25V42H13V11H0Z M32 42L48 0H63L79 42H65L63 35H48L46 42ZM51 26H60L55.5 12Z"/>
     <path id="pShape" d="M81 0H102Q119 0 119 15Q119 30 102 30H94V42H81ZM94 10V20H101Q106 20 106 15Q106 10 101 10Z"/>
-    <use href="#pShape" x="41"/>
+    <path transform="translate(41 0)" d="M81 0H102Q119 0 119 15Q119 30 102 30H94V42H81ZM94 10V20H101Q106 20 106 15Q106 10 101 10Z"/>
     <path d="M163 0H198V10H176V16H196V26H176V32H198V42H163Z M202 0H221Q242 0 242 21Q242 42 221 42H202ZM215 10V32H220Q229 32 229 21Q229 10 220 10Z M257 0H270V42H257Z M274 0H287L302 22V0H314V42H301L286 20V42H274Z"/></g></svg><sup>FM</sup></button>
-    <div id="navRight"><button id="search" aria-label="Search"></button><div id="menu"><button id="burger" aria-label="Navigation" aria-expanded="false" aria-controls="navList"></button>
-    <nav id="navList" aria-label="Browse" hidden>
-    <button class="tab" data-view="charts">Charts</button><button class="tab" data-view="feed">Feed</button><button class="tab" data-view="shelf">Projects</button><button class="tab" data-view="artists">Artists</button><button class="tab" data-view="timeline">Timeline</button>
-    <button id="account" aria-label="Profile"></button></nav></div></div>
+    <div id="navRight"><button id="search" aria-label="Search"></button><button id="account">Profile</button></div>
   </header>
+  <nav id="dock" aria-label="Browse"></nav>
   <div id="switches" hidden></div>
   <section id="finder" hidden class="shell"></section><main class="shell" id="main">
     <section id="artistView" hidden></section>
@@ -71,7 +70,7 @@
     </section>
     <section id="social" hidden></section><section id="listener" hidden></section><section id="charts" hidden></section>
   </main>
-  <footer class="shell"><span>product of TAPPED IN x THE BIGGEST</span><a href="mailto:kingbob@thebigggest.co.za">Submit your music</a><a href="https://pay.yoco.com/thebiggest" target="_blank" rel="noopener">keep this going</a></footer>
+  <footer class="shell"><span>product of <strong>THE BIGGEST</strong></span><button id="submitMusic">Submit music</button><a href="https://pay.yoco.com/thebiggest" target="_blank" rel="noopener">keep this going</a></footer>
   <dialog id="panel" aria-labelledby="panelTitle"><div class="panel-head"><h2 id="panelTitle"></h2><button id="closePanel">Close</button></div><div id="panelBody"></div></dialog>
 <dialog id="theatre" aria-label="Now playing">
   <button id="exitPlayer" aria-label="Close full screen"></button>
