@@ -4,7 +4,7 @@ const ARTIST_INFO = {
     source: "https://open.spotify.com/album/7gljRNZgeG8kklfzaJUu5G",
   },
   "Tyson Sybateli": {
-    bio: "Tyson Sybateli is an Umlazi-born rapper based in Pretoria. His catalogue moves between autobiographical writing and playful boasts. His debut album Dulce and the single 23 helped bring his work to a wider audience.",
+    bio: "Tyson Sybateli is an Umlazi-born rapper based in Pretoria. His music moves between autobiographical writing and playful boasts. His debut album Dulce and the single 23 helped bring his work to a wider audience.",
     source: "https://musicinafrica.net/directory/tyson-sybateli/",
     spotify: "058c0IeszwOx7Qsk5g8gSy",
   },
@@ -18,7 +18,7 @@ const ARTIST_INFO = {
     source: "https://musicinafrica.net/directory/lacabra/",
   },
   "K1llbrady": {
-    bio: "K1llbrady is a South African hip-hop artist associated with the underground trap scene. First Year Being Rich is his 2026 project in this catalogue.",
+    bio: "K1llbrady is a South African hip-hop artist associated with the underground trap scene. First Year Being Rich is his 2026 project featured here.",
     source: "https://musicinafrica.net/directory/k1llbrady/",
   },
   "BABYLOWSK1": {
@@ -74,11 +74,11 @@ const ARTIST_INFO = {
     source: "https://afrobeatswire.com/south-african-rapper-issi-releases-new-project-6lekkes-rd-6/",
   },
   "Tongue-Fu Senseii": {
-    bio: "Tongue-Fu Senseii is a South African hip-hop artist. His catalogue includes Spina (Masubelele), performed on REDLIVESTUDIO, and Trench Scriptures: A Ghetto Symphony.",
+    bio: "Tongue-Fu Senseii is a South African hip-hop artist. His projects include Spina (Masubelele), performed on REDLIVESTUDIO, and Trench Scriptures: A Ghetto Symphony.",
     source: "https://www.viberate.com/artist/tongue-fu-senseii/",
   },
   "Coli Cougar": {
-    bio: "Coli Cougar is a hip-hop artist whose catalogue includes the Bopline Massacre series. The fifth instalment, No Opp Left Alive, is featured here.",
+    bio: "Coli Cougar is a hip-hop artist whose projects include the Bopline Massacre series. The fifth instalment, No Opp Left Alive, is featured here.",
     source: "https://arktide.com/artist/coli-cougar",
   },
   "Yung Tyran": {
@@ -121,7 +121,7 @@ const ARTIST_INFO = {
   "jaykatana": { bio: "jaykatana is a hip-hop and trap artist from Sandton, Johannesburg. Heaven Made spans 30 tracks, including the bonus cut LIFESTYLE BRAZY." },
   "Giftinperson": { bio: "Giftinperson is a South African musician who brings melodic storytelling and African rhythms to hip-hop. Pina Tse Monate, Vol. 1 pairs six songs, from HDMI to Nama Nameng." },
   "Marco Genocide": { bio: "Marco Genocide released MFANA BALASTI before returning with Phela Eyo Phedisang. The eight-track project opens with Ka Zama." },
-  "Em Lengten": { bio: "Em Lengten worked with eksejoey and EL_VybeZ_sA on km10. His 2026 catalogue runs from April’s Gray Hond to November’s $hooL Of Wav." },
+  "Em Lengten": { bio: "Em Lengten worked with eksejoey and EL_VybeZ_sA on km10. His 2026 work runs from April’s Gray Hond to November’s $hooL Of Wav." },
   "Frank Gomez": { bio: "Frank Gomez is the artist behind JOHN DOE. The nine-track project opens with JANE DOE and closes with TOBETSA 4.0." },
   "Bambino111": { bio: "Bambino111 grew up in Atteridgeville and started making music with producer Sammy Keez in 2019." },
   "Young Memo": { bio: "Young Memo is a rapper and songwriter from Soshanguve, Pretoria. The second chapter of The Memory of Young Memo runs from Ubuntu to No More." },
