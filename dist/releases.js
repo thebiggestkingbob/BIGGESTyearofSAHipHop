@@ -7,14 +7,10 @@ const RELEASES = [
     ],
     "date": "2026-09-25",
     "spotify": "10upZ9wALA9z8ByE3nZTHk",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/ground-2-glory/6806253735"
-    },
     "aliases": [
       "G2G"
     ],
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/41/e8/83/41e883b5-719b-445a-2a1e-98228a3799e8/766214704881.jpg/400x400bb.jpg",
+    "art": "https://i.scdn.co/image/ab67616d0000b273a3a6caa3583b87082c16481d",
     "colour": 0
   },
   {
@@ -25,7 +21,7 @@ const RELEASES = [
     ],
     "date": "2026-09-22",
     "spotify": "409ZKM0y2N4oe6coQP7KkZ",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8f/fd/3d/8ffd3d27-92ef-b012-290c-1ebdc69eb8c7/885288048414.jpg/400x400bb.jpg",
+    "art": "https://i.scdn.co/image/ab67616d0000b273c80e80d8730fd5deaf2e1fe3",
     "colour": 1
   },
   {
@@ -39,7 +35,7 @@ const RELEASES = [
     "aliases": [
       "WorstfeelingEva 3"
     ],
-    "art": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e026b6aa49dfb51170cd6f51643",
+    "art": "https://i.scdn.co/image/ab67616d0000b2736b6aa49dfb51170cd6f51643",
     "colour": 2
   },
   {
@@ -51,14 +47,10 @@ const RELEASES = [
     ],
     "date": "2026-08-20",
     "spotify": "3f1HZdfe4bPLqQOu5sfmvO",
-    "alternate": {
-      "label": "Open in Audiomack",
-      "url": "https://audiomack.com/the-northmob/album/here-4-business-with-carlow-picasso"
-    },
     "aliases": [
       "The North Mob"
     ],
-    "art": "https://i.audiomack.com/the-northmob-6a76fe664b30f/147082b3fd.webp?width=416",
+    "art": "https://i.scdn.co/image/ab67616d0000b273a23ec9200646da6377154a8e",
     "colour": 3
   },
   {
@@ -69,11 +61,7 @@ const RELEASES = [
     ],
     "date": "2026-10-30",
     "spotify": "3FzUR7u3pQdAMiA9WLH98r",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/yena/6813267292"
-    },
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/34/5b/79/345b7969-8e99-bfc1-b99b-bc0e4946ad89/199316781885_cover.jpg/400x400bb.jpg",
+    "art": "https://i.scdn.co/image/ab67616d0000b2737552813f42875f702801710a",
     "colour": 4
   },
   {
@@ -84,11 +72,7 @@ const RELEASES = [
     ],
     "date": "2026-11-13",
     "spotify": "7z9nYRg5jjTA317Fu48VED",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/trench-scriptures-a-ghetto-symphony/6832945660"
-    },
-    "art": "https://distrokid.imgix.net/http%3A%2F%2Fgather.fandalism.com%2F1266430--89575A1A-256F-4FBA-AA180F3D580835A2--0--18325869--12copy.png?fm=jpg&q=75&s=4ffe383edd8afd5673900ee590168d60&w=800",
+    "art": "https://i.scdn.co/image/ab67616d0000b27308d0832303b4de4cbc15ff9e",
     "colour": 5
   },
   {
@@ -99,11 +83,7 @@ const RELEASES = [
     ],
     "date": "2026-11-20",
     "spotify": "3k0Q5XemuzdiQLlUQiwUDr",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/tai-lung/6833520109"
-    },
-    "art": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02cba2a6ddb837848fbe361dc1",
+    "art": "https://i.scdn.co/image/ab67616d0000b273cba2a6ddb837848fbe361dc1",
     "colour": 6
   },
   {
@@ -114,14 +94,10 @@ const RELEASES = [
     ],
     "date": "2026-10-16",
     "spotify": "0sNqXDLpCiWQDOk2N3ZACl",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/roughneck-the-voice/6813025123"
-    },
     "aliases": [
       "Sam Cooper"
     ],
-    "art": "https://api.arktide.com/api/v1/public/credits/art/AdIjkGPK195ibhfFuG4JjLdw-GWro0F8jLJkFB74wYm-7NDt6VUvXCSRgRzOy9mhcrek4tjgVBTCNyhVNskrDKTf0TKM7Tz180SokQcgJN0H",
+    "art": "https://i.scdn.co/image/ab67616d0000b273927996d16d0fd06d3bdc32d8",
     "colour": 7
   },
   {
@@ -131,12 +107,9 @@ const RELEASES = [
       "Coli Cougar"
     ],
     "date": "2026-10-30",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/the-bopline-massacre-v-no-opp-left-alive/6825186220"
-    },
-    "art": "https://distrokid.imgix.net/http%3A%2F%2Fgather.fandalism.com%2F1266430--5BE20387-E5AE-418E-A7C3D54CC53AC6F0--0--4378183--tbmv.jpg?fm=jpg&q=75&s=e7c73367cd169861463ec3ae8519fe8e&w=800",
-    "colour": 8
+    "art": "https://i.scdn.co/image/ab67616d0000b273ff1ed2b32f134c47af2f5793",
+    "colour": 8,
+    "spotify": "3Rr1W772JSpPHn6jLRbGbk"
   },
   {
     "key": "bleedn",
@@ -149,7 +122,7 @@ const RELEASES = [
     "aliases": [
       "Bleedin"
     ],
-    "art": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e022095b81b66712e005090de1c",
+    "art": "https://i.scdn.co/image/ab67616d0000b2732095b81b66712e005090de1c",
     "colour": 9
   },
   {
@@ -160,11 +133,7 @@ const RELEASES = [
     ],
     "date": "2026-11-30",
     "spotify": "6mHv7gTV77A9PtpVd3l7UG",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/first-year-being-rich/6838184210"
-    },
-    "art": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e021ba4b8758bbcfc3b9875d351",
+    "art": "https://i.scdn.co/image/ab67616d0000b2731ba4b8758bbcfc3b9875d351",
     "colour": 10
   },
   {
@@ -175,7 +144,7 @@ const RELEASES = [
     ],
     "date": "2026-09-25",
     "spotify": "0Tzh38zIRMuPIg48SLSSzZ",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5b/c9/85/5bc98586-93fd-a3f0-99a8-9214815eea83/6009561902154_Cover.jpg/400x400bb.jpg",
+    "art": "https://i.scdn.co/image/ab67616d0000b273a7c1944b10436f7d01eb10bf",
     "colour": 11
   },
   {
@@ -186,7 +155,7 @@ const RELEASES = [
     ],
     "date": "2026-08-05",
     "spotify": "18CYFWWWUzp1Ya3uSjw3D0",
-    "art": "https://api.arktide.com/api/v1/public/credits/art/ARto9UNhqsqfOc5bGBfYmOaatIPTRtt0QyoWLwghSq3YWfu7VShBurjKGtk54kY7vGjMG5H4tLIk519MVGUrtoxEQAADcq7Q8PKCGYLkPBbg",
+    "art": "https://i.scdn.co/image/ab67616d0000b2732736e9cc9e50cc2e80c3260e",
     "colour": 12
   },
   {
@@ -201,7 +170,7 @@ const RELEASES = [
       "C.Jaymmandi",
       "C Jay Mnandi"
     ],
-    "art": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02a0abeaf5ff598fda2e2ba226",
+    "art": "https://i.scdn.co/image/ab67616d0000b273a0abeaf5ff598fda2e2ba226",
     "colour": 13
   },
   {
@@ -212,11 +181,7 @@ const RELEASES = [
     ],
     "date": "2026-10-02",
     "spotify": "4QVO29NucYEyelvLCzO9n8",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/ehlane/6808669795"
-    },
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2f/71/bd/2f71bd3e-bb27-1f10-ae18-3b0393ef7364/1200220064625.jpg/400x400bb.jpg",
+    "art": "https://i.scdn.co/image/ab67616d0000b273f2894ab4ef40b80e9a0e93b5",
     "colour": 14
   },
   {
@@ -227,11 +192,7 @@ const RELEASES = [
     ],
     "date": "2026-05-08",
     "spotify": "02yTs3sRkcDdLPLUm1wf1z",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/north-vol-1-the-prophecy/6766308544"
-    },
-    "art": "https://imagestore.ffm.to/link/69f8b4733500007200c32419/69f8b4763000002600027148_fada6974c0c653bf56bb1f1f3bbeb892.jpeg",
+    "art": "https://i.scdn.co/image/ab67616d0000b2738021b8f8579caca01a1a45bc",
     "colour": 15
   },
   {
@@ -244,14 +205,10 @@ const RELEASES = [
     ],
     "date": "2026-10-23",
     "spotify": "7uT6yWNCZEHJXQ8VeLKTXz",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/rush-awa/6820946416"
-    },
     "aliases": [
       "DJ Slique"
     ],
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/05/d1/ba/05d1bae0-68bb-e4d1-fb6b-7c333b7680a4/cover.jpg/400x400bb.jpg",
+    "art": "https://i.scdn.co/image/ab67616d0000b2730946043558d3136ae0d9cd7c",
     "colour": 16
   },
   {
@@ -262,11 +219,7 @@ const RELEASES = [
     ],
     "date": "2026-12-04",
     "spotify": "3Q20GRZ4HMwboQAMMjbd4H",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/bodese/6838349577"
-    },
-    "art": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b7897c16b7587366ce73aaa8",
+    "art": "https://i.scdn.co/image/ab67616d0000b273b7897c16b7587366ce73aaa8",
     "colour": 17
   },
   {
@@ -277,11 +230,7 @@ const RELEASES = [
     ],
     "date": "2026-11-06",
     "spotify": "3RvtILZr9p53CVm4DWo7lV",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/bontle/6819214647"
-    },
-    "art": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02095b9afdefd8f0805e49f4cb",
+    "art": "https://i.scdn.co/image/ab67616d0000b273095b9afdefd8f0805e49f4cb",
     "colour": 18
   },
   {
@@ -292,11 +241,7 @@ const RELEASES = [
     ],
     "date": "2026-02-27",
     "spotify": "1FyVaKbWHOA1xXUbCNjX9S",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/mr-bully/1860005232"
-    },
-    "art": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02cf4e1010be445a6577011cd5",
+    "art": "https://i.scdn.co/image/ab67616d0000b273cf4e1010be445a6577011cd5",
     "colour": 19
   },
   {
@@ -308,10 +253,6 @@ const RELEASES = [
     ],
     "date": "2026-11-13",
     "spotify": "4ITze2zGt7S2x9nHHfjeXy",
-    "alternate": {
-      "label": "Open in Apple Music",
-      "url": "https://music.apple.com/za/album/how-do-you-love-me-now/6829764789"
-    },
     "art": "https://i.scdn.co/image/ab67616d0000b273882ee17f9e90d45dde8cc2fa",
     "colour": 20
   },
@@ -324,7 +265,7 @@ const RELEASES = [
     ],
     "date": "2026-11-27",
     "spotify": "4wbKnP4u4UCLFrDUSENDUp",
-    "art": "https://riddimsworld.com/africa/wp-content/uploads/2026/11/Ginger-Trill-ZuluMecca-The-Fine-Print-Album.webp",
+    "art": "https://i.scdn.co/image/ab67616d0000b273aca07b4ad293dfa71246dc72",
     "colour": 21
   },
   {
@@ -342,7 +283,9 @@ const RELEASES = [
     "key": "2XfoywP0OBjdmNSPUYnTkW",
     "title": "Come Find Your Tribe",
     "artists": [
-      "Cool&Blak"
+      "Cool&Blak",
+      "Jay Jody",
+      "Blaklez"
     ],
     "date": "2026-10-30",
     "art": "https://i.scdn.co/image/ab67616d0000b273377f7a01d11d57de5e69f502",
@@ -353,7 +296,8 @@ const RELEASES = [
     "key": "5qUVQvJtsK2asRCWXKnb5s",
     "title": "AURA ERA (Mixtape)",
     "artists": [
-      "K1llbrady"
+      "K1llbrady",
+      "Blxckie"
     ],
     "date": "2026-03-27",
     "art": "https://i.scdn.co/image/ab67616d0000b273065fad266c26a0b45e958c9d",
@@ -430,7 +374,11 @@ const RELEASES = [
     "key": "2gf5HA2uZqaeuukBbTPMSs",
     "title": "Pina Tse Monate, Vol. 1",
     "artists": [
-      "Giftinperson"
+      "Giftinperson",
+      "Wassup Fantasy",
+      "Rumii Reiigns",
+      "Benate",
+      "Buzzi Lee"
     ],
     "date": "2026-09-18",
     "art": "https://i.scdn.co/image/ab67616d0000b2739bc076c21237d1e88fdbf27b",
@@ -463,7 +411,8 @@ const RELEASES = [
     "key": "6Z2lJa2iBsidci3E2hkkCH",
     "title": "$hooL Of Wav.",
     "artists": [
-      "Em Lengten"
+      "Em Lengten",
+      "EL_VybeZ_sA"
     ],
     "date": "2026-11-25",
     "art": "https://i.scdn.co/image/ab67616d0000b2737533dfa007bf1231337ce8b4",
@@ -518,7 +467,8 @@ const RELEASES = [
     "key": "2n4kzSSBDlS3vymtFn2Zbz",
     "title": "$AGETA",
     "artists": [
-      "Sastii"
+      "Sastii",
+      "Yungboyvegeta"
     ],
     "date": "2026-07-03",
     "art": "https://i.scdn.co/image/ab67616d0000b273a69d2e98b6ed59f8ebee7e8d",
@@ -540,7 +490,8 @@ const RELEASES = [
     "key": "381comodDFpQlXwdxvAix1",
     "title": "T's & C's Apply",
     "artists": [
-      "Nasty C"
+      "Nasty C",
+      "Tellaman"
     ],
     "date": "2026-09-01",
     "art": "https://i.scdn.co/image/ab67616d0000b273f729c47af8b92eda1c8add72",
@@ -639,7 +590,9 @@ const RELEASES = [
     "key": "02ZnCUb7ycTcNvaOVQ93pV",
     "title": "From Us",
     "artists": [
-      "Shai.I"
+      "Shai.I",
+      "DazzyLeNigga",
+      "Doobie Man"
     ],
     "date": "2026-07-31",
     "art": "https://i.scdn.co/image/ab67616d0000b2731f74947fb6194abfbc376a63",
@@ -678,5 +631,74 @@ const RELEASES = [
     "art": "https://i.scdn.co/image/ab67616d0000b27391753e25648ee663edbcb4b7",
     "spotify": "17f4xXGEqDFV0I68GAgfqM",
     "colour": 53
+  },
+  {
+    "key": "3PHvkCJeAE7VHc0YbBJnsn",
+    "title": "UNO",
+    "artists": [
+      "Maraza"
+    ],
+    "colour": 54,
+    "spotify": "3PHvkCJeAE7VHc0YbBJnsn",
+    "art": "https://i.scdn.co/image/ab67616d0000b273fa52bdf05caadcb6d88b37c5",
+    "date": "2026-05-29"
+  },
+  {
+    "key": "04lQEmHfLjqbKKBrxM51BV",
+    "title": "The People Are Burning",
+    "artists": [
+      "Jay Jody",
+      "Manu WorldStar"
+    ],
+    "colour": 55,
+    "spotify": "04lQEmHfLjqbKKBrxM51BV",
+    "art": "https://i.scdn.co/image/ab67616d0000b273fde67dba2c97467c10df98ec",
+    "date": "2026-01-30"
+  },
+  {
+    "key": "0n3qjPxaFUOSMDcT0Bkllg",
+    "title": "Confused Admiration",
+    "artists": [
+      "Nyota Parker",
+      "Jay Jody"
+    ],
+    "colour": 56,
+    "spotify": "0n3qjPxaFUOSMDcT0Bkllg",
+    "art": "https://i.scdn.co/image/ab67616d0000b273327826a95c0c855e05167546",
+    "date": "2026-06-19"
+  },
+  {
+    "key": "3MPGQlxeVYWhV3R2tHQYkd",
+    "title": "uMgaranto II",
+    "artists": [
+      "K.Keed",
+      "Orish"
+    ],
+    "colour": 57,
+    "spotify": "3MPGQlxeVYWhV3R2tHQYkd",
+    "art": "https://i.scdn.co/image/ab67616d0000b273ecb754a16ee5d24ccb10c22e",
+    "date": "2026-07-24"
+  },
+  {
+    "key": "18SE7FCRGAcKmYL3Ez62bn",
+    "title": "6lekkes ~ Rd 6",
+    "artists": [
+      "issi"
+    ],
+    "colour": 58,
+    "spotify": "18SE7FCRGAcKmYL3Ez62bn",
+    "art": "https://i.scdn.co/image/ab67616d0000b273fd39d7daf96af0f85f266834",
+    "date": "2026-09-25"
+  },
+  {
+    "key": "7Hyx839jRVeXordPhDlcYR",
+    "title": "B11NG0",
+    "artists": [
+      "Bantu Nots"
+    ],
+    "colour": 59,
+    "spotify": "7Hyx839jRVeXordPhDlcYR",
+    "art": "https://i.scdn.co/image/ab67616d0000b27374603880c75c622b9929dba6",
+    "date": "2026-09-03"
   }
 ];

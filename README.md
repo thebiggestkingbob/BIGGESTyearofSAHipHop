@@ -1,35 +1,17 @@
 # The Biggest Year of Hip Hop
 
-A South African hip-hop release catalogue for 2026. Browse 54 projects through the record carousel, artist index, or release timeline. Each release has its own tracklist and artist bios. The Biggest FM is the floating Spotify player.
+South African hip-hop discovery site. [Production](https://biggestyearofsahiphop.vercel.app/)
 
-[Live site](https://biggestyearofsahiphop.vercel.app)
+Run locally with `python3 -m http.server 8000 --directory dist`. Vercel publishes dist from main. The frontend uses plain JavaScript, Spotify’s iframe API and remotely hosted artwork.
 
-## Run locally
+## Catalogue
 
-From the repository root, serve the static site over HTTP.
+The release array stores album-level credits. Tracks are ordered arrays of title, duration, Spotify ID and song credits. Artist profiles and portraits are in artists.js. The site counts unique album artists, including groups. Featured performers appear in song searches.
 
-```sh
-python3 -m http.server 8000 --directory dist
-```
+## Local social prototype
 
-Open http://localhost:8000. The site uses HTML, CSS and vanilla JavaScript. Spotify playback and externally hosted artwork require internet access.
+Profiles are display names on this device, without authentication. Data for all local profiles lives under biggest:v2 in localStorage. Plays count on a Spotify playback event. Likes are unique per profile and song. Hot songs require both plays and likes and rank by their sum. No sample listeners or public data. Replace local persistence with authenticated storage and per-user permissions before public account use.
 
-## Source files
+## Playback
 
-| File | Purpose |
-| --- | --- |
-| `dist/index.html` | Catalogue, inline tracklist, and radio markup |
-| `dist/style.css` | Responsive layout, carousel, and glass player |
-| `dist/app.js` | Navigation, catalogue interaction, and Spotify embeds |
-| `dist/releases.js` | Release dates, credits, artwork, and Spotify IDs |
-| `dist/artists.js` | Artist profiles and bios |
-| `dist/tracks.js` | Ordered release tracklists and durations |
-| `.openai/hosting.json` | Hosting configuration for the original site |
-
-## Spotify playback
-
-The live site uses Spotify embeds. The radio's sign-in link opens Spotify Accounts. Full-track playback inside the site depends on a separate Spotify-approved integration and listener eligibility.
-
-## Deploy
-
-Vercel publishes `dist/` from main.
+One controller stays mounted when switching views. Spotify determines availability and preview length. The player expands for direct Spotify interaction when required. The site never handles Spotify credentials.

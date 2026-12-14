@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>The Biggest Year of Hip Hop</title>
-  <meta name="description" content="Explore 54 South African hip-hop releases from 2026, play the radio and discover the artists behind the records.">
+  <meta name="description" content="Explore 60 South African hip-hop releases from 2026, play the radio and discover the artists behind the records.">
   <meta property="og:title" content="The Biggest Year of Hip Hop">
   <meta property="og:description" content="South African rap on record. Browse and listen to the 2026 collection.">
   <link rel="stylesheet" href="style.css">
@@ -15,31 +15,34 @@
 </head>
 <body>
   <div id="wash" aria-hidden="true"></div>
-  <section class="radio" id="radio" aria-label="The Biggest FM">
-    <div class="station"><strong>The Biggest FM</strong><button id="source" title="Show playing release"></button>
-      <button id="radioNext" aria-label="Next album" title="Next album">↠</button>
-    </div>
-    <div id="radioMount"></div>
-    <a class="signin" aria-label="Sign in to Spotify" href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Sign in</a>
+  <section id="radio" class="radio" aria-label="The Biggest FM">
+    <button id="toggle" aria-label="Play"></button>
+    <button id="source" title="Return to current song"><img id="thumb" alt=""><span><small class="station">The Biggest FM</small><strong id="song"></strong><small id="origin"></small></span></button>
+    <button id="skip" aria-label="Skip to following song"></button>
+    <button id="expand" aria-expanded="false" aria-label="Spotify player"></button>
+    <div id="provider" hidden><div id="radioMount"></div><a href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Sign in to Spotify</a></div>
   </section>
   <header class="shell masthead">
-    <div class="brand"><span>The Biggest Year of</span> <strong>Hip Hop</strong></div>
-    <nav class="section-nav" aria-label="Catalogue views">
-      <button class="tab" data-view="shelf" aria-current="true">Catalogue</button>
-      <button class="tab" data-view="artists">Artists</button>
-      <button class="tab" data-view="timeline">Timeline</button>
-    </nav>
+    <button class="brand" data-view="home"><span>The Biggest Year of</span><strong>Hip Hop</strong></button>
+    <div class="actions"><button id="search">Search</button><button id="account">Sign in</button></div>
   </header>
+  <nav class="shell section-nav" aria-label="Browse">
+    <button class="tab" data-view="home">Home</button>
+    <button class="tab" data-view="shelf">Catalogue</button>
+    <button class="tab" data-view="artists">Artists</button>
+    <button class="tab" data-view="timeline">Timeline</button>
+  </nav>
   <main class="shell" id="main">
+    <section id="artistView" hidden></section>
+    <section id="listView" hidden><h1>Release timeline</h1><div id="results"></div></section>
     <section id="shelfView" aria-label="Record catalogue">
+      <div id="feature" hidden></div>
       <div class="shelf" id="shelf" aria-label="Flip through releases">
         <div class="stage" id="stage"></div>
       </div>
       <div class="selection">
         <div class="album-mask" id="caption" aria-live="polite"></div>
         <div class="controls">
-          <button class="button" id="prev" aria-label="Previous release">Prev</button>
-          <button class="button" id="next" aria-label="Next release">Next</button>
           <button class="button primary" id="openRelease">Play album</button>
         </div>
       </div>
@@ -59,20 +62,9 @@
           <ol class="tracklist" id="tracklist" role="list"></ol>
         </section>
       </div>
-      <footer class="shelf-footer">South African rap on record</footer>
     </section>
-    <section id="listView" class="list-panel" hidden>
-      <h1 id="listTitle" tabindex="-1"></h1>
-      <div class="tools">
-        <label>Search<input id="query" type="search" placeholder="Artist or release"></label>
-        <label>Artist<select id="artistFilter"><option value="">All artists</option></select></label>
-        <label id="yearControl">Year<select id="yearFilter"><option value="">All years</option></select></label>
-      </div>
-      <div class="alphabet" id="alphabet" aria-label="Filter by initial"></div>
-      <p id="resultCount" class="label result-count" aria-live="polite"></p>
-      <div id="results"></div>
-    </section>
-    <section id="artistView" class="list-panel" hidden></section>
+    <section id="charts" hidden></section>
   </main>
-</body>
-</html>
+  <footer class="shell"><span>South African rap on record</span><a href="https://pay.yoco.com/thebiggest" target="_blank" rel="noopener">keep this going</a></footer>
+  <dialog id="panel" aria-labelledby="panelTitle"><div class="panel-head"><h2 id="panelTitle"></h2><button id="closePanel">Close</button></div><div id="panelBody"></div></dialog>
+</body></html>

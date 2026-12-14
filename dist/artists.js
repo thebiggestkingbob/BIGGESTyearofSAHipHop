@@ -134,3 +134,303 @@ const ARTIST_INFO = {
   "D F W N E": { bio: "D F W N E is South African songwriter and multi-instrumentalist Travis Tokologo Ratlou. His independent releases centre on his voice and reflective writing." },
   "eksejoey": { bio: "Pretoria artist eksejoey collaborated with Em Lengten and EL_VybeZ_sA on km10. His five-track EP tse gima certified arrived in August." },
 };
+
+const biographies = {
+  "Jay Jody": "Pretoria rapper, singer and producer Jay Jody records solo and with Blaklez as Cool&Blak. In 2026 he made joint records with Manu WorldStar and Nyota Parker.",
+  "Blaklez": "Pretoria MC Blaklez is one half of Cool&Blak. He shares the mic with Jay Jody across Come Find Your Tribe.",
+  "Wassup Fantasy": "Wassup Fantasy appears on all six cuts of Pina Tse Monate, Vol. 1, alongside Giftinperson and Benate.",
+  "Rumii Reiigns": "Rumii Reiigns is part of the Pina Tse Monate ensemble. The group’s first volume includes collaborations with J-Smash and 25K.",
+  "Benate": "Benate links up with Giftinperson, Wassup Fantasy and a rotating cast of guests across Pina Tse Monate, Vol. 1.",
+  "EL_VybeZ_sA": "EL_VybeZ_sA teamed up with Em Lengten on $hooL Of Wav. The two have also recorded with eksejoey on km10.",
+  "Tellaman": "Durban singer and producer Tellaman joins longtime collaborator Nasty C on T’s & C’s Apply.",
+  "Doobie Man": "Doobie Man shares the ten-track From Us with Shai.I and DazzyLeNigga. Their collaborations include Pride Aside.",
+  "Maraza": "Raised in KwaDukuza, KwaZulu-Natal, S’phamandla Mhlongo records as Maraza. A rapper, poet and producer, he opens his 30-track album UNO with UNO (Becoming).",
+  "Manu WorldStar": "South African–Congolese artist Manu WorldStar moves between rap and melodic vocals. He and Jay Jody share all eight tracks on The People Are Burning.",
+  "Nyota Parker": "Cape Town rapper, vocalist and bass guitarist Nyota Parker teams up with Jay Jody on Confused Admiration.",
+  "K.Keed": "Cape Town rapper K.Keed joined forces with Orish for the second instalment of uMgaranto.",
+  "Orish": "Orish shares writing and performance credits with K.Keed on uMgaranto II, an eleven-track collaboration.",
+  "issi": "Durban rapper issi released 6lekkes ~ Rd 6 in September 2026. The project runs to eight tracks.",
+  "Bantu Nots": "Johannesburg rapper Bantu Nots released B11NG0 in September 2026. His work also includes the single Yenza."
+};
+for(const [name,bio] of Object.entries(biographies)) ARTIST_INFO[name]={bio};
+const portraits = {
+  "Maraza": [
+    "https://i.scdn.co/image/ab6761610000e5eb14da3ceef48707d0288b7536",
+    "4JCwr8GdTrhXmCvecM7Nkl"
+  ],
+  "Jay Jody": [
+    "https://i.scdn.co/image/ab6761610000e5eb14cbaa73078ef92e6c021702",
+    "1S50LM0LZMa0AhCmLvYJdR"
+  ],
+  "Manu WorldStar": [
+    "https://i.scdn.co/image/ab6761610000e5eb1c1ebcb07bb029a81bb5d975",
+    "4P9liSYQDYgABacn43YzV4"
+  ],
+  "Cool&Blak": [
+    "https://i.scdn.co/image/ab67616d0000b273377f7a01d11d57de5e69f502",
+    "00Vgqs9FopzwFUCq9JCMFM"
+  ],
+  "Blaklez": [
+    "https://i.scdn.co/image/ab6761610000e5eb9197d0885d6d5ed08e82a250",
+    "002eDhqXlxtQHdaIKXyf3H"
+  ],
+  "Nyota Parker": [
+    "https://i.scdn.co/image/ab6761610000e5eb728285c566d0944fb4b077f0",
+    "3IcRyro18wY1bmtyQpDLgl"
+  ],
+  "K.Keed": [
+    "https://i.scdn.co/image/ab6761610000e5eb7df44bc322d3bdd6a7412696",
+    "6vQfwusCjTLgxy5uW20T3e"
+  ],
+  "Orish": [
+    "https://i.scdn.co/image/ab6761610000e5eb889be786799d9e5f48a55f02",
+    "3OyqEFF59dNAYg90KTw2qi"
+  ],
+  "issi": [
+    "https://i.scdn.co/image/ab6761610000e5eb1130ba4e8bfe2e9eecaf9e60",
+    "1As76d3m7PsAlfqOYWyD4F"
+  ],
+  "Bantu Nots": [
+    "https://i.scdn.co/image/ab6761610000e5ebedca5d56256bff8f51f2d735",
+    "3B8gctG34AQCyND5ZVY4XY"
+  ],
+  "Loatinover Pounds": [
+    "https://i.scdn.co/image/ab6761610000e5eb84142a52e1c3ff22f1112c6f",
+    "5umZ6PgOsDmgJQFcYmAiNS"
+  ],
+  "Tyson Sybateli": [
+    "https://i.scdn.co/image/ab6761610000e5eb510923c6d8b7ce1ed6fea3c4",
+    "058c0IeszwOx7Qsk5g8gSy"
+  ],
+  "Brotherkupa": [
+    "https://i.scdn.co/image/ab67616d0000b273b1547a46cc3f7281012ec9eb",
+    "2SRkMY6LxkfTMqktaFn32r"
+  ],
+  "THE NORTHMOB.": [
+    "https://i.scdn.co/image/ab6761610000e5eb1a49be4f8d994996100543d6",
+    "0iZ4kkTa0bDsMz9Qgrr0zx"
+  ],
+  "Trophy": [
+    "https://i.scdn.co/image/ab6761610000e5eb81d980382ab03b5d652fa356",
+    "65vyqjRCxzXjN1TQ3wxoH2"
+  ],
+  "Orieblxckmaestro": [
+    "https://i.scdn.co/image/ab6761610000e5eb9ab3ea69c73d9888a8345c68",
+    "1fBoGGZkTvoMMUD90ZV5kj"
+  ],
+  "MajorIcey": [
+    "https://i.scdn.co/image/ab6761610000e5eb969595748c120a58a103c67f",
+    "3D1v2h1bVnBVHAx1iSocJq"
+  ],
+  "Blxckie": [
+    "https://i.scdn.co/image/ab6761610000e5eb2d9d86cec0403eb8aff90c0a",
+    "4pQcWzOMSmmz5DK6TqO2FL"
+  ],
+  "Tongue-Fu Senseii": [
+    "https://i.scdn.co/image/ab6761610000e5eb9bdc041b9634e2e94b58eb50",
+    "0wwLeCrkyBWdgQ34XZqEnC"
+  ],
+  "Usimamane": [
+    "https://i.scdn.co/image/ab6761610000e5eb0febab3ae5bd6ca6056d8bb3",
+    "7CAuIrM6rFLrIgisYOV0Fs"
+  ],
+  "SamCooper": [
+    "https://i.scdn.co/image/ab6761610000e5ebeca42e0da5073996d31cbfbb",
+    "34lJwW93vLxABvEW0iCk4h"
+  ],
+  "BABYLOWSK1": [
+    "https://i.scdn.co/image/ab6761610000e5eb7dcf29ea6c22ba70049219d5",
+    "13nHu7ZVx4xVRsTFoQdfPx"
+  ],
+  "K1llbrady": [
+    "https://i.scdn.co/image/ab6761610000e5eb3a1777a3db1465d8bdb12db4",
+    "3sQxTONLeFDlnXKCbOKuPv"
+  ],
+  "KindlyNxsh": [
+    "https://i.scdn.co/image/ab6761610000e5eb7442d169722bda31762c212b",
+    "10G2iWM2FoafpNGqXZ9QMR"
+  ],
+  "Yung Tyran": [
+    "https://i.scdn.co/image/ab6761610000e5ebc1e50886271ec870249f4312",
+    "4soClpNcOWakO9h9nbUBQX"
+  ],
+  "C.Jaymnandi": [
+    "https://i.scdn.co/image/ab6761610000e5ebe1498a5ecdf3d78b916112d6",
+    "5vvHnvQWm6Wlgq07j79vni"
+  ],
+  "Blue Pappi": [
+    "https://i.scdn.co/image/ab6761610000e5eb8121125ce3a7f395f3793493",
+    "3s08T4PFTVRjVPwgkhNq6D"
+  ],
+  "Mochen": [
+    "https://i.scdn.co/image/ab6761610000e5eb1827892ee4b232cba4a4718f",
+    "7DkwT8IpIAjcquKnCwyFRg"
+  ],
+  "Rush-Awa": [
+    "https://i.scdn.co/image/ab6761610000e5ebdcc047c6a3227703cd59d6cd",
+    "19EhZztnQppJEafanhneB2"
+  ],
+  "Thato Saul": [
+    "https://i.scdn.co/image/ab6761610000e5ebdf122f309a4d7eb825f65c93",
+    "0R6GDPZ2Hrn2lF4svYJRkn"
+  ],
+  "Buzzi Lee": [
+    "https://i.scdn.co/image/ab6761610000e5ebb1c7f1d10c9a5af40e200d9e",
+    "5uq7zsfkgABEDUgJZzGZNR"
+  ],
+  "LaCabra": [
+    "https://i.scdn.co/image/ab6761610000e5eb22ed4b7ff358a7d0dbe5d295",
+    "1Ccf9QPY9mcDSSwnlvofIT"
+  ],
+  "Dj Clen": [
+    "https://i.scdn.co/image/ab6761610000e5eb764e8a2043c995ca513abe98",
+    "5FeaMbq2LXxaIkEiigeAfo"
+  ],
+  "A-Reece": [
+    "https://i.scdn.co/image/ab6761610000e5eb1985ea4760f737e5639e00ca",
+    "5TirRF3azWV5OpyufcDCFP"
+  ],
+  "Ginger Trill": [
+    "https://i.scdn.co/image/ab6761610000e5ebfed46ad17dacfd488b9ff869",
+    "6RBOLfqkI4jKZxRw2X89rI"
+  ],
+  "Marcus Harvey": [
+    "https://i.scdn.co/image/ab6761610000e5eb4223945de6ae4474175c45b6",
+    "5MTx8G4UpDgIhvl1eRxJq6"
+  ],
+  "Lowfeye": [
+    "https://i.scdn.co/image/ab6761610000e5ebb9a277b95b65dbff4354ef09",
+    "6D6WUGWRD3tNnmGmtrr1Xn"
+  ],
+  "Okmalumkoolkat": [
+    "https://i.scdn.co/image/ab6761610000e5eb05baa4c7533effe572924b99",
+    "0CaeXDVwH52TDLA0GLRo4f"
+  ],
+  "DJ Speedsta": [
+    "https://i.scdn.co/image/ab6761610000e5ebc9587e68b3b116e734441ecb",
+    "3sNkVGehC2a2YkD346mk87"
+  ],
+  "jaykatana": [
+    "https://i.scdn.co/image/ab6761610000e5eb05a64b21c1b43a9e14dadf2b",
+    "0LTpOj4R3IrWZAkwKqHqLj"
+  ],
+  "Coli Cougar": [
+    "https://i.scdn.co/image/ab6761610000e5ebe8e6a50287863a4fce136cac",
+    "3uj9rfXhLlQ3tehnnQmjcf"
+  ],
+  "Giftinperson": [
+    "https://i.scdn.co/image/ab6761610000e5eb18f9454e159c5faeb488fa31",
+    "2PLL5lJn6C9CrNMgeoUsKk"
+  ],
+  "Wassup Fantasy": [
+    "https://i.scdn.co/image/ab6761610000e5ebaf71265ce32a8a74bb04d753",
+    "1wiUXoQdbMwb0ZqkLAt7k0"
+  ],
+  "Rumii Reiigns": [
+    "https://i.scdn.co/image/ab6761610000e5eb232ee710f78f4a54c57630d1",
+    "5wfwsP6lKJJWsDeb0qd4Ei"
+  ],
+  "Marco Genocide": [
+    "https://i.scdn.co/image/ab6761610000e5eb7aa7d7200cfa299ee246fbd4",
+    "6u2F7P6Jo3G1yrwGlVrPIb"
+  ],
+  "Em Lengten": [
+    "https://i.scdn.co/image/ab6761610000e5eb3c3ca0f726fcb48840fe4950",
+    "1lXZSrtks6T70dBSdQME0W"
+  ],
+  "EL_VybeZ_sA": [
+    "https://i.scdn.co/image/ab6761610000e5eb2fb97c45766e23409b531bea",
+    "0RcpVVX6eD3jEg6il1slfa"
+  ],
+  "Frank Gomez": [
+    "https://i.scdn.co/image/ab6761610000e5eb2ece2678cd99dec1a0169e82",
+    "3H0pfdDoOlecfbHnJ7f6EZ"
+  ],
+  "Bambino111": [
+    "https://i.scdn.co/image/ab6761610000e5eb01556f7f03b3598d2cf5e3ee",
+    "72WimIxsvezi0GWh3jqrGo"
+  ],
+  "Young Memo": [
+    "https://i.scdn.co/image/ab6761610000e5eb72ea9aba1f15b3822c1eea4d",
+    "5gcqlhV8xv4JTN7gXk56VF"
+  ],
+  "Yungboyvegeta": [
+    "https://i.scdn.co/image/ab6761610000e5ebf58298c62220cdd9605d6de7",
+    "0RYxiK8P3O1SwUY9jRt7sh"
+  ],
+  "Sastii": [
+    "https://i.scdn.co/image/ab6761610000e5eb776962051222b5f417d538df",
+    "32Mj58IRbLXY5O8uj2O0Ml"
+  ],
+  "Nasty C": [
+    "https://i.scdn.co/image/ab6761610000e5ebef510edfa94e4afac350db54",
+    "2gzWmhOZhDN6gXL49JW9qj"
+  ],
+  "Tellaman": [
+    "https://i.scdn.co/image/ab6761610000e5eb4aec98f558e9f9ff0863c52a",
+    "6DqJA9OuRcwPNk76q0cOEW"
+  ],
+  "Lucasraps": [
+    "https://i.scdn.co/image/ab6761610000e5eba18d38d213294faa2685f56b",
+    "4MakWUvM6GZhwTKsTA6AAT"
+  ],
+  "YungkiddReezy": [
+    "https://i.scdn.co/image/ab6761610000e5eb3467109aee19bded7b725b0a",
+    "6BLmvz6Qa7npqg9TX8SirF"
+  ],
+  "BabyDaiz": [
+    "https://i.scdn.co/image/ab6761610000e5ebfe4db582ddbf7773f1451710",
+    "75ffkjzl2yQm2wRvP5QL4s"
+  ],
+  "PatricKxxLee": [
+    "https://i.scdn.co/image/ab6761610000e5eb172de74f4bbe3493dd7085cc",
+    "5iFdCQifoUkuVGsZLTsNHP"
+  ],
+  "gxthestallion": [
+    "https://i.scdn.co/image/ab67616d0000b2736561f7cc449f21a5bd2b29ef",
+    "1srfB16BTHEcl3r0SupcCx"
+  ],
+  "Shai.I": [
+    "https://i.scdn.co/image/ab6761610000e5eb11ae99d2db0c977ac090a488",
+    "2LnTtPat1KoJg1DZQdaq3B"
+  ],
+  "DazzyLeNigga": [
+    "https://i.scdn.co/image/ab6761610000e5ebdef234b8766717c8e8f5b0f4",
+    "7dGH3AujymaCEYN0sgKO5s"
+  ],
+  "Doobie Man": [
+    "https://i.scdn.co/image/ab6761610000e5eb1177f61c4ffc6feec8d9cc9a",
+    "461N3DFNud874PUYPO1lFe"
+  ],
+  "D F W N E": [
+    "https://i.scdn.co/image/ab6761610000e5ebc281e9768c56abdf59f4c7eb",
+    "5SSMLDveOG1eDxJVdwGeT0"
+  ],
+  "eksejoey": [
+    "https://i.scdn.co/image/ab6761610000e5eb1c4b7b1db8b627eb66127a70",
+    "1TvWccopjMxIP4RXQ9eHsg"
+  ],
+  "Carlow Picasso": [
+    "https://i.scdn.co/image/ab6761610000e5eb12d5941d0a1a578ffb0e0fb2",
+    "4VoY4qXMbV8nRrMYagmJWs"
+  ],
+  "MashBeatz": [
+    "https://i.scdn.co/image/ab6761610000e5ebbe1b29e2411db6fd85b564ab",
+    "4NJo7JbXHgcLiitBFtWras"
+  ],
+  "DJ Sliqe": [
+    "https://i.scdn.co/image/ab6761610000e5ebd3dd851b7d0d38edb6cabf00",
+    "1q4Av58diNwZtD01vPUoH5"
+  ],
+  "DJ Clen": [
+    "https://i.scdn.co/image/ab6761610000e5eb764e8a2043c995ca513abe98",
+    "5FeaMbq2LXxaIkEiigeAfo"
+  ],
+  "ZuluMecca": [
+    "https://i.scdn.co/image/ab6761610000e5eb2f5912cb5c191e3c4c905085",
+    "0NP68X3OIbbv98djUruUKU"
+  ]
+};
+for(const [name,[portrait,spotify]] of Object.entries(portraits)) {
+ if(ARTIST_INFO[name]) Object.assign(ARTIST_INFO[name], {portrait,spotify});
+}
