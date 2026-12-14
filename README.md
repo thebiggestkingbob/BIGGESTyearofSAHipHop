@@ -1,8 +1,8 @@
 # The Biggest Year of Hip Hop
 
-A South African hip-hop release catalogue for 2026. Browse 22 projects through the record carousel, artist index, or release timeline. Each release has its own tracklist and artist bios. The Biggest FM is the floating Spotify player.
+A South African hip-hop release catalogue for 2026. Browse 54 projects through the record carousel, artist index, or release timeline. Each release has its own tracklist and artist bios. The Biggest FM is the floating Spotify player.
 
-[Live site](https://sa-rap-catalogue.kingbob948291.chatgpt.site)
+[Live site](https://biggestyearofsahiphop.vercel.app)
 
 ## Run locally
 
@@ -18,13 +18,13 @@ Open http://localhost:8000. The site uses HTML, CSS and vanilla JavaScript. Spot
 
 | File | Purpose |
 | --- | --- |
-| `dist/index.html` | Catalogue, release dialog, and radio markup |
+| `dist/index.html` | Catalogue, inline tracklist, and radio markup |
 | `dist/style.css` | Responsive layout, carousel, and glass player |
 | `dist/app.js` | Navigation, catalogue interaction, and Spotify embeds |
 | `dist/releases.js` | Release dates, credits, artwork, and Spotify IDs |
 | `dist/artists.js` | Artist profiles and bios |
 | `dist/tracks.js` | Ordered release tracklists and durations |
-| `.openai/hosting.json` | Hosting configuration for the current live site |
+| `.openai/hosting.json` | Hosting configuration for the original site |
 
 ## Spotify playback
 
@@ -32,4 +32,4 @@ The live site uses Spotify embeds. The radio's sign-in link opens Spotify Accoun
 
 ## Deploy
 
-Publish `dist/` as static files. The hosting configuration in this repository identifies the existing ChatGPT Site. A different host can serve `dist/` directly.
+Vercel publishes `dist/` from main.

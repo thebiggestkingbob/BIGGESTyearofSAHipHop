@@ -2,7 +2,6 @@
 const $=id=>document.getElementById(id);
 const mod=(x,n)=>((x%n)+n)%n, clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const compactRelease = matchMedia('(max-width: 650px), (pointer: coarse)');
 const time=r=>r.date?Date.parse(r.date+'T00:00:00Z'):NaN;
 const dateLabel=new Intl.DateTimeFormat('en-ZA',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const monthLabel=new Intl.DateTimeFormat('en-ZA',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -16,8 +15,8 @@ const finalDate = new Date(time(dated.at(-1)));
 const rangeStart = Date.UTC(firstDate.getUTCFullYear(), firstDate.getUTCMonth(), 1);
 const rangeEnd = Date.UTC(finalDate.getUTCFullYear(), finalDate.getUTCMonth() + 1, 0);
 const rangeDays = (rangeEnd - rangeStart) / day;
-let view='shelf',s=initial,T=initial,active=-1,frameId=0,last=0,drag=null,suppress=0,wheel,lastFocus=null,closing=false,opening,letter='';
-const shelf=$('shelf'), stage=$('stage'), dialog=$('releaseDialog'), scrubber=$('scrubber');
+let view='shelf',s=initial,T=initial,active=-1,frameId=0,last=0,drag=null,suppress=0,wheel,letter='';
+const shelf=$('shelf'), stage=$('stage'), scrubber=$('scrubber');
 const colours=['#23453e','#894a32','#31466b','#6b3c3a','#4f5532','#544268','#375564'];
 function node(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e}
 function cover(r){
@@ -35,15 +34,17 @@ const jackets = releases.map((release, index) => {
  front.setAttribute('aria-label', release.title);
  front.onclick = () => {
   if (performance.now() < suppress) return;
-  if (Math.abs(relative(index)) < .5 && Math.abs(T - s) < .2) openRelease(release, front);
+  if (Math.abs(relative(index)) < .5 && Math.abs(T - s) < .2 && view === 'timeline') openRelease(release);
+  else if (Math.abs(relative(index)) < .5 && Math.abs(T - s) < .2) document.querySelector('.album-info').scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
   else select(index);
  };
  wrapper.append(front);
  stage.append(wrapper);
  return {wrapper, front};
 });
+function browsing() { return view === 'shelf' || view === 'timeline'; }
 function relative(i){const half=releases.length/2;return mod(i-s+half,releases.length)-half}
-function requestRender(){if(!frameId&&view==='shelf')frameId=requestAnimationFrame(render)}
+function requestRender(){if(!frameId&&browsing())frameId=requestAnimationFrame(render)}
 function select(i){clearTimeout(wheel);const n=Math.round(T),half=releases.length/2;T=n+mod(i-n+half,releases.length)-half;requestRender()}
 function step(offset){clearTimeout(wheel);T=Math.round(T)+offset;requestRender()}
 let size = 0;
@@ -51,7 +52,7 @@ let spacing = 0;
 let depth = 0;
 let curve = [];
 function measure() {
- if (view !== 'shelf') return;
+ if (!browsing()) return;
  size = parseFloat(getComputedStyle(jackets[0].front).height);
  if (!Number.isFinite(size) || size <= 0) return;
  spacing = Math.max(15, size * .136);
@@ -65,6 +66,7 @@ function measure() {
 function setCaption(i,direction){
  const r=releases[i],mask=$('caption'),group=node('div');
  group.append(node('div','label',r.artists.join(' · ')),node('h2','',r.title),node('p','',r.date?dateLabel.format(time(r)):'Release date unconfirmed'));
+ group.style.setProperty('--fit', (Math.max(2, 90 / r.title.length))+'vw');
  const animate=direction&&!reduce.matches;
  for(const old of [...mask.children]){
   if(!animate){old.remove();continue}
@@ -73,6 +75,7 @@ function setCaption(i,direction){
  }
  mask.append(group);
  if(animate)group.animate([{transform:'translateY('+direction*108+'%)'},{transform:'none'}],{duration:400,easing:'cubic-bezier(.2,.8,.2,1)'});
+ showDetails(r);
  const dateOffset = (time(r) - rangeStart) / day;
  $('dateMarker').hidden = !Number.isFinite(dateOffset);
  if (Number.isFinite(dateOffset)) {
@@ -82,13 +85,13 @@ function setCaption(i,direction){
  }
 }
 function render(now){
- frameId=0;if(view!=='shelf'||!size)return;
+ frameId=0;if(!browsing()||!size)return;
  const dt=last?Math.min(.05,(now-last)/1000):1/60;last=now;
  const distance=T-s, direction=Math.sign(distance);
  s+=distance*(reduce.matches||Math.abs(distance)<.001?1:1-Math.exp(-(drag?.moved?18:7)*dt));
  if(Math.abs(s)>200){const offset=Math.trunc(s/releases.length)*releases.length;s-=offset;T-=offset;if(drag)drag.base-=offset}
  const i=mod(Math.round(s),releases.length);
- if(i!==active){setCaption(i,active<0?0:direction);active=i}
+ if(i!==active){setCaption(i,active<0?0:direction);active=i;highlightDate()}
  jackets.forEach(({wrapper, front}, index) => {
   const offset = relative(index);
   const distance = Math.abs(offset);
@@ -122,13 +125,13 @@ function changeView(next) {
  document.querySelectorAll('[data-view]').forEach(button => {
   button.setAttribute('aria-current', String(button.dataset.view === (view === 'profile' ? 'artists' : view)));
  });
- $('shelfView').hidden = view !== 'shelf';
+ $('main').classList.toggle('chronology', next === 'timeline');
+ $('shelfView').hidden = !browsing();
+ window.scrollTo(0, 0);
+ if (browsing()) measure();
  $('listView').hidden = view === 'shelf' || view === 'profile';
  $('artistView').hidden = view !== 'profile';
- if (view === 'shelf') {
-  measure();
-  return;
- }
+ if (view === 'shelf') return;
  if (view === 'profile') return;
  $('listTitle').textContent = view === 'artists' ? 'Browse by artist' : 'Release timeline';
  $('yearControl').hidden = view === 'artists';
@@ -195,7 +198,15 @@ function resultButton(r,asRow){
   b.append(date);
  }
  b.append(cover(r));const text=node('span');text.append(node('strong','',r.title),node('small','',r.artists.join(' · ')+(asRow?'':r.date?' · '+dateLabel.format(time(r)):'')));b.append(text);
- b.onclick=()=>openRelease(r,b);return b;
+ if (asRow) {
+  b.dataset.key = r.key;
+  b.onpointerenter = event => {
+   if (event.pointerType === 'mouse') select(releases.indexOf(r));
+  };
+  b.onfocus = () => select(releases.indexOf(r));
+ }
+ b.onclick = () => openRelease(r);
+ return b;
 }
 const initialFor = name => /^[A-Z]/i.test(name) ? name[0].toUpperCase() : '#';
 for (const initial of ['', ...new Set(artists.map(initialFor))]) {
@@ -248,96 +259,10 @@ function renderList() {
   section.append(node('h2', '', month), list);
   target.append(section);
  }
-}
-const clip=r=>'inset('+Math.max(0,r.top)+'px '+Math.max(0,innerWidth-r.right)+'px '+Math.max(0,innerHeight-r.bottom)+'px '+Math.max(0,r.left)+'px round 4px)';
-function openRelease(r,origin){
- if(dialog.open)return;
- lastFocus=origin?.tabIndex>=0?origin:$('openRelease');
- const center=jackets[mod(Math.round(s),releases.length)].front;
- const from=(view==='shelf'?center:origin?.querySelector('.cover')||origin)?.getBoundingClientRect();
- dialog.showModal();
- const date = $('releaseDate');
- date.textContent = r.date ? dateLabel.format(time(r)) : 'Release date unconfirmed';
- if (r.date) date.dateTime = r.date;
- else date.removeAttribute('datetime');
- $('releaseTitle').textContent = r.title;
- $('detailCover').replaceChildren(cover(r));
- $('listen').replaceChildren();
- $('credits').textContent = r.artists.join(' · ');
- const tracks = TRACKLISTS[r.key];
- const tracklist = $('tracklist');
- tracklist.replaceChildren();
- $('trackCount').textContent = tracks.length + (tracks.length === 1 ? ' track' : ' tracks');
- for (const [index, [title, duration]] of tracks.entries()) {
-  const row = node('li', 'track-row');
-  const number = node('span', 'track-number', String(index + 1).padStart(2, '0'));
-  number.setAttribute('aria-hidden', 'true');
-  row.append(number, node('span', 'track-title', title), node('span', 'track-duration', duration));
-  tracklist.append(row);
- }
- const bios = $('releaseBios');
- bios.replaceChildren();
- for (const artist of r.artists) {
-  const profile = ARTIST_INFO[artist];
-  if (!profile?.bio) continue;
-  const bio = node('div', 'release-bio');
-  if (r.artists.length > 1) bio.append(node('h4', '', artist));
-  bio.append(node('p', '', profile.bio));
-  bios.append(bio);
- }
- $('releaseAbout').hidden = !bios.childElementCount;
- $('releaseAboutTitle').textContent = r.artists.length > 1 ? 'About the artists' : 'About the artist';
- $('listen').hidden = !r.spotify;
- if (r.spotify) mountSpotify($('listen'), r, false);
- dialog.scrollTop=0;
- if (reduce.matches) return;
- if (compactRelease.matches || CSS.supports('-webkit-touch-callout', 'none')) {
-  opening = dialog.animate([{opacity: 0}, {opacity: 1}], {duration: 180, easing: 'ease-out'});
-  return;
- }
- if(from?.width)opening=dialog.animate([{clipPath:clip(from)},{clipPath:'inset(0 round 0px)'}],{duration:720,easing:'cubic-bezier(.76,0,.18,1)',fill:'both'});
- const visual=$('detailCover');visual.animate([{clipPath:'circle(0% at 44% 58%)'},{clipPath:'circle(82% at 44% 58%)'}],{duration:800,delay:260,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
-}
-function finishClose(restore=true){opening?.cancel();opening=null;dialog.close();releaseController?.destroy?.();releaseController=null;playerRequests.delete($('listen'));$('listen').replaceChildren();closing=false;if(restore&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true})}
-function closeRelease(){
- if(!dialog.open||closing)return;
- const origin=(view==='shelf'?jackets[mod(Math.round(s),releases.length)].front:lastFocus?.querySelector('.cover')||lastFocus)?.getBoundingClientRect();
- if (!origin?.width || reduce.matches || compactRelease.matches || CSS.supports('-webkit-touch-callout', 'none')) {
-  finishClose();
-  return;
- }
- closing=true;const current=getComputedStyle(dialog).clipPath;opening?.cancel();
- const animation=dialog.animate([{clipPath:current==='none'?'inset(0 round 0px)':current},{clipPath:clip(origin)}],{duration:470,fill:'both',easing:'cubic-bezier(.76,0,.18,1)'});
- animation.onfinish=()=>{finishClose();animation.cancel()};
-}
-$('closeRelease').onclick=closeRelease;dialog.oncancel=e=>{e.preventDefault();closeRelease()};
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>changeView(b.dataset.view));
-['query','artistFilter','yearFilter'].forEach(id=>$(id).oninput=renderList);
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('openRelease').onclick=()=>openRelease(releases[mod(Math.round(s),releases.length)]);
-const shortMonth = new Intl.DateTimeFormat('en-ZA', {month: 'short', timeZone: 'UTC'});
-scrubber.min = 0;
-scrubber.max = rangeDays;
-function selectDate(value) {
- const when = rangeStart + Number(value) * day;
- const nearest = dated.reduce((best, release) => Math.abs(time(release) - when) < Math.abs(time(best) - when) ? release : best);
- select(releases.indexOf(nearest));
-}
-scrubber.oninput = () => selectDate(scrubber.value);
-scrubber.onblur = () => {
- const selected = releases[mod(Math.round(T), releases.length)];
- if (selected.date) scrubber.value = (time(selected) - rangeStart) / day;
-};
-const tickDate = new Date(rangeStart);
-while (tickDate.getTime() <= rangeEnd) {
- const tick = node('span', 'date-tick', shortMonth.format(tickDate));
- tick.setAttribute('aria-hidden', 'true');
- tick.style.left = (100 * (tickDate.getTime() - rangeStart) / (rangeEnd - rangeStart)) + '%';
- $('ruler').append(tick);
- tickDate.setUTCMonth(tickDate.getUTCMonth() + 1);
+ highlightDate();
 }
 function startDrag(id, x, y) {
- if (dialog.open || !size) return;
+ if (!size) return;
  clearTimeout(wheel);
  drag = {id, x, y, base: T, moved: false};
 }
@@ -404,133 +329,222 @@ function releaseTouch(event) {
 }
 shelf.addEventListener('touchend', releaseTouch, {passive: true});
 shelf.addEventListener('touchcancel', releaseTouch, {passive: true});
-shelf.addEventListener('wheel',e=>{if(dialog.open||!size)return;if (!e.deltaX && Math.abs(T-s)<.03 && e.target===shelf) return;e.preventDefault();const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;T+=delta*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)/(spacing + size * .044)*.45;clearTimeout(wheel);wheel=setTimeout(()=>{T=Math.round(T);requestRender()},150);requestRender()},{passive:false});
-addEventListener('keydown',e=>{if(view!=='shelf'||dialog.open||e.target.matches('input, select, textarea')||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}});
+shelf.addEventListener('wheel', event => {
+ if (!size || Math.abs(event.deltaX) < Math.abs(event.deltaY) && !event.shiftKey) return;
+ event.preventDefault();
+ const delta = event.shiftKey ? event.deltaY : event.deltaX;
+ T += delta * (event.deltaMode === 1 ? 16 : 1) / (spacing + size * .044) * .45;
+ clearTimeout(wheel);
+ wheel = setTimeout(() => step(0), 150);
+ requestRender();
+}, {passive:false});
+addEventListener('keydown',e=>{if(!browsing()||e.target.matches('input, select, textarea')||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}});
 addEventListener('resize', measure);
 window.visualViewport?.addEventListener('resize', measure);
 if ('ResizeObserver' in window) new ResizeObserver(measure).observe(shelf);reduce.addEventListener?.('change',requestRender);
-measure();
 
-function spotifyAlbum(release) {
- return 'https://open.spotify.com/album/' + release.spotify;
+function openRelease(release) {
+ if (view !== 'shelf') changeView('shelf');
+ select(releases.indexOf(release));
+ window.scrollTo({top: 0, behavior: reduce.matches ? 'instant' : 'smooth'});
+}
+function highlightDate() {
+ if (view !== 'timeline') return;
+ for (const row of document.querySelectorAll('.entry')) {
+  row.setAttribute('aria-current', String(row.dataset.key === releases[active]?.key));
+ }
+}
+function showDetails(r) {
+ $('wash').style.backgroundImage = r.art ? 'url("' + r.art + '")' : 'none';
+ $('openRelease').hidden = !r.spotify;
+ const tracks = TRACKLISTS[r.key];
+ const list = $('tracklist');
+ list.replaceChildren();
+ $('trackCount').textContent = tracks.length + ' tracks';
+ tracks.forEach(([title, duration, id], i) => {
+  const item = node('li');
+  const row = node(id ? 'button' : 'div', 'track-row');
+  if (id) {
+   row.dataset.track = id;
+   row.setAttribute('aria-label', 'Play ' + title);
+   row.onclick = () => play(r, i);
+  }
+  row.append(node('span','track-number',String(i+1).padStart(2,'0')),
+   node('span','track-title',title), node('span','track-duration',duration));
+  item.append(row);
+  list.append(item);
+ });
+ markTrack();
+ const bios = $('releaseBios');
+ bios.replaceChildren();
+ for (const artist of r.artists) {
+  const profile = ARTIST_INFO[artist];
+  if (!profile?.bio) continue;
+  const bio = node('div', 'release-bio');
+  if (r.artists.length > 1) bio.append(node('h4', '', artist));
+  bio.append(node('p', '', profile.bio));
+  bios.append(bio);
+ }
+ $('releaseAbout').hidden = !bios.childElementCount;
+ $('releaseAboutTitle').textContent = r.artists.length > 1 ? 'About the artists' : 'About the artist';
+
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => changeView(b.dataset.view));
+['query','artistFilter','yearFilter'].forEach(id => $(id).oninput = renderList);
+$('prev').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+$('openRelease').onclick = () => play(releases[active]);
+const shortMonth = new Intl.DateTimeFormat('en-ZA', {month: 'short', timeZone: 'UTC'});
+scrubber.min = 0;
+scrubber.max = rangeDays;
+function selectDate(value) {
+ const when = rangeStart + Number(value) * day;
+ const nearest = dated.reduce((best, release) => Math.abs(time(release) - when) < Math.abs(time(best) - when) ? release : best);
+ select(releases.indexOf(nearest));
+}
+scrubber.oninput = () => selectDate(scrubber.value);
+scrubber.onblur = () => {
+ const selected = releases[mod(Math.round(T), releases.length)];
+ if (selected.date) scrubber.value = (time(selected) - rangeStart) / day;
+};
+const tickDate = new Date(rangeStart);
+while (tickDate.getTime() <= rangeEnd) {
+ const tick = node('span', 'date-tick', shortMonth.format(tickDate));
+ tick.setAttribute('aria-hidden', 'true');
+ tick.style.left = (100 * (tickDate.getTime() - rangeStart) / (rangeEnd - rangeStart)) + '%';
+ $('ruler').append(tick);
+ tickDate.setUTCMonth(tickDate.getUTCMonth() + 1);
 }
 
-const station = [releases[initial], ...releases.filter(release => release.spotify && release !== releases[initial])];
-let radioIndex = 0;
-let radioController = null;
-let releaseController = null;
-let spotifyAPI;
-let radioExpanded = false;
-let advanceTimer;
-const playerRequests = new WeakMap();
-
-function showRadio(expanded) {
- radioExpanded = expanded;
- $('radioPanel').hidden = !expanded;
- $('radioToggle').setAttribute('aria-expanded', String(expanded));
- $('radioToggle').setAttribute('aria-label', (expanded ? 'Hide' : 'Show') + ' The Biggest FM player');
+const ruler = $('ruler');
+const string = $('string').querySelector('path');
+const hoverDate = $('hoverDate');
+function drawString(x, lift) {
+ const width = ruler.clientWidth;
+ const radius = Math.min(80, width / 6);
+ const left = Math.max(0, x - radius);
+ const right = Math.min(width, x + radius);
+ string.setAttribute('d', 'M0 18 H'+left+' C'+x+' 18 '+left+' '+(18-lift)+' '+x+' '+(18-lift)+
+  ' S'+x+' 18 '+right+' 18 H'+width);
 }
-
-function spotifyFrame(release) {
- const frame = node('iframe', 'player');
- frame.title = 'Spotify player for ' + release.title;
- frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
- frame.src = spotifyAlbum(release).replace('/album/', '/embed/album/');
- frame.height = '80';
- return frame;
+let pluck = 0, lastX = 0;
+function resetString() {
+ const moving = !hoverDate.hidden && !reduce.matches;
+ hoverDate.hidden = true;
+ cancelAnimationFrame(pluck);
+ if (!moving) return drawString(0,0);
+ const start = performance.now();
+ function settle(now) {
+  const t = Math.max(0, now-start);
+  drawString(lastX, t < 550 ? 11*Math.cos(t*.034)*Math.exp(-t/130) : 0);
+  if (t < 550) pluck = requestAnimationFrame(settle);
+ }
+ pluck = requestAnimationFrame(settle);
 }
+scrubber.addEventListener('pointermove', event => {
+ if (event.pointerType !== 'mouse' || event.buttons) return;
+ const x = clamp(event.clientX - ruler.getBoundingClientRect().left, 0, ruler.clientWidth);
+ const offset = Math.round(x / ruler.clientWidth * rangeDays);
+ if (offset !== Number(hoverDate.dataset.day) || hoverDate.hidden) selectDate(offset);
+ hoverDate.dataset.day = offset;
+ hoverDate.textContent = dateLabel.format(time(releases[mod(Math.round(T),releases.length)]));
+ hoverDate.hidden = false;
+ hoverDate.style.left = clamp(x,55,ruler.clientWidth-55)+'px';
+ lastX = x;
+ cancelAnimationFrame(pluck);
+ drawString(x,reduce.matches ? 0 : 11);
+});
+scrubber.addEventListener('pointerleave', resetString);
+scrubber.addEventListener('pointerdown', resetString);
+new ResizeObserver(resetString).observe(ruler);
 
-function mountSpotify(target, release, compact) {
- const request = Symbol();
- playerRequests.set(target, request);
- if (!spotifyAPI) {
-  target.replaceChildren(spotifyFrame(release));
+const station = releases.filter(r => r.spotify);
+let current = releases[initial];
+let trackId = '';
+let controller, ready = false, failed = false;
+let requestPlay = false;
+let selectedUri = 'spotify:album:' + current.spotify;
+let selectedIndex = null;
+let endTimer;
+function markTrack() {
+ for (const button of $('tracklist').querySelectorAll('button')) {
+  button.setAttribute('aria-current', String(button.dataset.track === trackId));
+ }
+}
+function showSource() {
+ $('source').textContent = current.title;
+ $('source').setAttribute('aria-label', 'Show ' + current.title + ' by ' + current.artists.join(', '));
+ $('source').title = 'View ' + current.title;
+ markTrack();
+}
+$('source').onclick = () => openRelease(current);
+function nextAlbum() {
+ play(station[mod(station.indexOf(current)+1, station.length)]);
+}
+$('radioNext').onclick = nextAlbum;
+function fallback() {
+ const frame = node('iframe','player');
+ frame.src = 'https://open.spotify.com/embed/' + selectedUri.split(':').slice(1).join('/');
+ frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+ frame.title = 'The Biggest FM · ' + current.title;
+ $('radioMount').replaceChildren(frame);
+}
+function play(r,index = null) {
+ if (!r.spotify) return;
+ clearTimeout(endTimer);
+ const id = index === null ? '' : TRACKLISTS[r.key][index][2];
+ const uri = id ? 'spotify:track:' + id : 'spotify:album:' + r.spotify;
+ current = r;
+ selectedIndex = index;
+ trackId = id;
+ showSource();
+ const changed = selectedUri !== uri;
+ selectedUri = uri;
+ if (!ready) {
+  requestPlay = true;
+  if (failed) fallback();
   return;
  }
+ if (changed) controller.loadUri(uri);
+ controller.play();
+}
+function updatePlayback({data}) {
+ const id = data.playingURI?.split(':').pop();
+ const rows = TRACKLISTS[current.key];
+ const index = rows.findIndex(row => row[2] === id);
+ if (index < 0 || (selectedIndex !== null && index !== selectedIndex)) return;
+ if (id !== trackId) {
+  trackId = id;
+  markTrack();
+ }
+ if (!data.isPaused) clearTimeout(endTimer);
+ if (!data.isPaused || data.isBuffering || !data.duration || data.position < data.duration - 450) return;
+ clearTimeout(endTimer);
+ endTimer = setTimeout(() => {
+  if (selectedIndex !== null && index+1 < rows.length) play(current,index+1);
+  else if (index === rows.length-1) nextAlbum();
+ }, 1000);
+}
+window.onSpotifyIframeApiReady = api => {
  const slot = node('div');
- target.replaceChildren(slot);
- spotifyAPI.createController(slot, {
-  uri: 'spotify:album:' + release.spotify,
-  width: '100%',
-  height: 80,
- }, controller => {
-  if (playerRequests.get(target) !== request || (!compact && !dialog.open)) {
-   controller.destroy?.();
-   return;
-  }
-  const frame = target.querySelector('iframe');
-  if (frame) {
-   frame.classList.add('player');
-   frame.title = 'Spotify player for ' + release.title;
-  }
-  if (!compact) {
-   releaseController = controller;
-   controller.addListener('playback_started', pauseRadio);
-   controller.addListener('playback_update', ({data}) => {
-    if (!data.isPaused && !data.isBuffering) pauseRadio();
-   });
-   return;
-  }
-  radioController = controller;
-  let currentTrack;
-  let finalTrackReached = false;
-  controller.addListener('playback_started', ({data}) => {
-   clearTimeout(advanceTimer);
-   currentTrack = data.playingURI;
-   finalTrackReached = false;
-   releaseController?.pause();
-  });
-  controller.addListener('playback_update', ({data}) => {
-   const playing = !data.isPaused && !data.isBuffering;
-   if (data.playingURI !== currentTrack || !data.duration) return;
-   if (playing && data.position >= data.duration - 1200) finalTrackReached = true;
-   if (finalTrackReached && data.isPaused && data.position >= data.duration - 1000) {
-    finalTrackReached = false;
-    advanceTimer = setTimeout(() => advanceRadio(true), 2800);
+ $('radioMount').replaceChildren(slot);
+ const uri = selectedUri;
+ api.createController(slot,{uri,width:'100%',height:80}, player => {
+  controller = player;
+  player.addListener('playback_update', updatePlayback);
+  player.addListener('ready', () => {
+   ready = true;
+   if (requestPlay) {
+    requestPlay = false;
+    if (uri !== selectedUri) player.loadUri(selectedUri);
+    player.play();
    }
   });
  });
-}
-
-function pauseRadio() {
- clearTimeout(advanceTimer);
- radioController?.pause();
-}
-
-function updateRadioLabel() {
- const release = station[radioIndex];
- $('radioStatus').textContent = release.title + ' · ' + release.artists.join(' · ');
-}
-
-function advanceRadio(play) {
- clearTimeout(advanceTimer);
- radioIndex = (radioIndex + 1) % station.length;
- updateRadioLabel();
- const release = station[radioIndex];
- if (radioController) {
-  radioController.loadUri('spotify:album:' + release.spotify);
-  if (play) radioController.play();
- } else {
-  $('radioMount').replaceChildren(spotifyFrame(release));
- }
-}
-
-window.onSpotifyIframeApiReady = api => {
- spotifyAPI = api;
- if (radioExpanded && !$('radioMount').firstChild) {
-  mountSpotify($('radioMount'), station[radioIndex], true);
- }
 };
-const spotifyScript = node('script');
-spotifyScript.src = 'https://open.spotify.com/embed/iframe-api/v1';
-spotifyScript.async = true;
-document.head.append(spotifyScript);
-
-$('radioToggle').onclick = () => {
- showRadio(!radioExpanded);
- if (radioExpanded && !$('radioMount').firstChild) {
-  updateRadioLabel();
-  mountSpotify($('radioMount'), station[radioIndex], true);
- }
-};
-$('radioNext').onclick = () => advanceRadio(true);
+const script = node('script');
+script.src = 'https://open.spotify.com/embed/iframe-api/v1';
+script.onerror = () => {failed = true; fallback();};
+document.head.append(script);
+showSource();
+measure();

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>The Biggest Year of Hip Hop</title>
-  <meta name="description" content="Explore 22 South African hip-hop releases from 2026, play the radio and discover the artists behind the records.">
+  <meta name="description" content="Explore 54 South African hip-hop releases from 2026, play the radio and discover the artists behind the records.">
   <meta property="og:title" content="The Biggest Year of Hip Hop">
   <meta property="og:description" content="South African rap on record. Browse and listen to the 2026 collection.">
   <link rel="stylesheet" href="style.css">
@@ -14,6 +14,14 @@
   <script defer src="app.js"></script>
 </head>
 <body>
+  <div id="wash" aria-hidden="true"></div>
+  <section class="radio" id="radio" aria-label="The Biggest FM">
+    <div class="station"><strong>The Biggest FM</strong><button id="source" title="Show playing release"></button>
+      <button id="radioNext" aria-label="Next album" title="Next album">↠</button>
+    </div>
+    <div id="radioMount"></div>
+    <a class="signin" aria-label="Sign in to Spotify" href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Sign in ↗</a>
+  </section>
   <header class="shell masthead">
     <div class="brand"><span>The Biggest Year of</span> <strong>Hip Hop</strong></div>
     <nav class="section-nav" aria-label="Catalogue views">
@@ -22,7 +30,7 @@
       <button class="tab" data-view="timeline">Timeline</button>
     </nav>
   </header>
-  <main class="shell">
+  <main class="shell" id="main">
     <section id="shelfView" aria-label="Record catalogue">
       <div class="shelf" id="shelf" aria-label="Flip through releases">
         <div class="stage" id="stage"></div>
@@ -32,12 +40,24 @@
         <div class="controls">
           <button class="button" id="prev" aria-label="Previous release">Prev</button>
           <button class="button" id="next" aria-label="Next release">Next</button>
-          <button class="button primary" id="openRelease">Open release</button>
+          <button class="button primary" id="openRelease">Play album</button>
         </div>
       </div>
       <div class="date-ruler" id="ruler">
+        <svg id="string" aria-hidden="true" preserveAspectRatio="none"><path></path></svg>
+        <output id="hoverDate" hidden></output>
         <div class="date-marker" id="dateMarker" aria-hidden="true"></div>
         <input type="range" id="scrubber" aria-label="Browse release dates">
+      </div>
+      <div class="album-info">
+        <section class="release-about" id="releaseAbout">
+          <h3 id="releaseAboutTitle"></h3>
+          <div class="release-bios" id="releaseBios"></div>
+        </section>
+        <section class="release-listening">
+          <div class="tracklist-header"><h3>Tracklist</h3><span id="trackCount"></span></div>
+          <ol class="tracklist" id="tracklist" role="list"></ol>
+        </section>
       </div>
       <footer class="shelf-footer">South African rap on record</footer>
     </section>
@@ -54,47 +74,5 @@
     </section>
     <section id="artistView" class="list-panel" hidden></section>
   </main>
-  <section class="radio" id="radio" aria-labelledby="radioName">
-    <div class="radio-bar">
-      <span class="radio-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4m4-8v12m4-15v18m4-13v8m4-6v4"/></svg></span>
-      <div class="radio-name"><strong id="radioName">The Biggest FM</strong><span id="radioStatus">Catalogue releases</span></div>
-      <button class="button radio-toggle" id="radioToggle" aria-controls="radioPanel" aria-expanded="false" aria-label="Show The Biggest FM player"><span aria-hidden="true">⌃</span></button>
-    </div>
-    <div id="radioPanel" class="radio-panel" hidden>
-      <div id="radioMount"></div>
-      <div class="radio-actions">
-        <button class="button" id="radioNext">Next album</button>
-        <a href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Sign in to Spotify ↗</a>
-      </div>
-    </div>
-  </section>
-  <dialog id="releaseDialog" aria-labelledby="releaseTitle">
-    <div class="detailbar">
-      <button id="closeRelease" class="button" autofocus>Close</button>
-      <div class="brand"><span>The Biggest Year of</span> <strong>Hip Hop</strong></div>
-    </div>
-    <div class="detail">
-      <div class="release-intro">
-        <div id="detailCover"></div>
-        <div class="release-copy">
-          <time id="releaseDate" class="label"></time>
-          <h2 id="releaseTitle"></h2>
-          <p id="credits" class="release-credit"></p>
-          <div id="listen" class="release-player"></div>
-        </div>
-      </div>
-      <section class="release-listening" aria-labelledby="tracklistTitle">
-        <div class="tracklist-header">
-          <h3 id="tracklistTitle">Tracklist</h3>
-          <span id="trackCount"></span>
-        </div>
-        <ol id="tracklist" class="tracklist" role="list"></ol>
-      </section>
-      <section id="releaseAbout" class="release-about" aria-labelledby="releaseAboutTitle">
-        <h3 id="releaseAboutTitle">About the artist</h3>
-        <div id="releaseBios" class="release-bios"></div>
-      </section>
-    </div>
-  </dialog>
 </body>
 </html>
