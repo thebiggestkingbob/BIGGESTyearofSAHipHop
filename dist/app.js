@@ -67,9 +67,10 @@ function setCaption(i,direction){
  const r=releases[i],mask=$('caption'),group=node('div');
  group.append(node('div','label',r.artists.join(' · ')),node('h2','',r.title),node('p','',r.date?dateLabel.format(time(r)):'Release date unconfirmed'));
  group.style.setProperty('--fit', (Math.max(2, 90 / r.title.length))+'vw');
- const animate=direction&&!reduce.matches;
+ const animate=direction&&!reduce.matches&&Math.abs(T-s)<1;
  for(const old of [...mask.children]){
-  if(!animate){old.remove();continue}
+  if(!animate || old !== mask.lastElementChild){old.remove();continue}
+  old.setAttribute('aria-hidden','true');
   const from=getComputedStyle(old).transform;old.getAnimations().forEach(a=>a.cancel());
   old.animate([{transform:from},{transform:'translateY('+(-direction*108)+'%)'}],{duration:400,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}).onfinish=()=>old.remove();
  }

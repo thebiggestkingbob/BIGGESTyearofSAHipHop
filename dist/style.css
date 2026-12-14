@@ -200,3 +200,10 @@ button.track-row:hover .track-title, #source:hover { text-decoration: underline;
 #source { min-width:0; }
 .tools input, .tools select { min-width:0; width:100%; }
 .track-row[aria-current=true] { color:#273900; }
+
+@media(min-width:651px) {
+ #main:not(.chronology) .album-mask { min-height:calc(55px + clamp(28px,5.1vw,79px)); align-items:center; }
+}
+@media(max-width:650px) {
+ #main:not(.chronology) .album-mask { min-height:111px; align-items:center; }
+}
