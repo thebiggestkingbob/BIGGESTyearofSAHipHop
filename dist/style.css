@@ -5,7 +5,6 @@
   --ink: #161715;
   --muted: #53574f;
   --accent: #d5fa42;
-  --line: #cecec6;
   --size: clamp(185px, min(55vh, 60vw), 560px);
   --size: clamp(185px, min(55svh, 60vw), 560px);
   --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -73,7 +72,7 @@ nav, .controls, .tools, .links, .credits { display: flex; align-items: center; g
 .list-panel h1 { margin: 0 0 24px; font-size: clamp(43px, 8vw, 108px); font-weight: 800; line-height: .92; letter-spacing: -.08em; overflow-wrap: anywhere; }
 .tools { gap: 12px; margin-bottom: 16px; }
 .tools label { display: grid; gap: 5px; font-weight: 700; font-size: 14px; }
-.tools input, .tools select { min-height: 44px; max-width: 100%; background: var(--sheet); border: 1px solid var(--line); border-radius: 3px; padding: 8px 12px; }
+.tools input, .tools select { min-height: 44px; max-width: 100%; background: #e7e7df; border: 0; border-radius: 5px; padding: 8px 12px; }
 .tools select { appearance: none; padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-position: calc(100% - 15px) 19px, calc(100% - 10px) 19px; background-size: 5px 5px; background-repeat: no-repeat; }
 .alphabet .button { min-width: 44px; padding-inline: 9px; flex-shrink: 0; }
 .alphabet [aria-pressed=true] { background: var(--accent); color: var(--ink); }
