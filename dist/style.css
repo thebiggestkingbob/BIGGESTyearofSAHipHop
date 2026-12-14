@@ -170,8 +170,8 @@ footer a {font-weight:700;font-size:16px}
 .alphabet {justify-content:safe center;gap:0}
 .alphabet button {min-width:35px}
 .canvas {height:70svh;min-height:380px;overflow:hidden;perspective:1100px;position:relative}
-.wall {position:absolute;width:112%;left:-6%;transform-origin:50% 0;transform:translateY(-4%) rotateX(12deg) rotateZ(-7deg);animation:drift 100s linear infinite}
-@keyframes drift {to{transform:translateY(-4%) rotateX(12deg) rotateZ(-7deg) translateY(-50%)}}
+.wall {position:absolute;width:100%;left:0;transform-origin:0 0;transform:translateY(0) rotateX(9deg) rotateZ(-5deg);animation:drift 100s linear infinite}
+@keyframes drift {to{transform:translateY(0) rotateX(9deg) rotateZ(-5deg) translateY(-50%)}}
 .wall.paused {animation-play-state:paused;transform:none;width:100%;left:0;animation:none;position:static}
 .canvas:has(.paused) {overflow:auto}
 .paused .loop+ .loop {display:none}
@@ -218,7 +218,7 @@ dialog .plain,.search-results button {display:block;padding:10px 0}
  .columns section {margin-bottom:28px}
  .chart-tabs {gap:14px}
  .loop {grid-template-columns:repeat(3,1fr);gap:6px;padding-bottom:6px}
- .wall {width:105%;left:-2.5%}
+ .wall {width:100%;left:0}
  .alphabet {overflow:auto}
  .date-tick:nth-of-type(even) {visibility:hidden}
  .release-listening {margin-top:18px}
@@ -245,3 +245,7 @@ dialog .plain,.search-results button {display:block;padding:10px 0}
 #source #origin {margin-top:1px}
 .cover span {overflow-wrap:anywhere}
 #source:focus-visible {outline-offset:0}
+
+.picks{scrollbar-width:none}.picks::-webkit-scrollbar {display:none}
+
+#provider[hidden]{display:block!important;visibility:hidden;pointer-events:none}

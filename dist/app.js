@@ -20,7 +20,7 @@ const shelf=$('shelf'), stage=$('stage'), scrubber=$('scrubber');
 const colours=['#23453e','#894a32','#31466b','#6b3c3a','#4f5532','#544268','#375564'];
 function node(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e}
 function cover(r){
- const e=node('div','cover');e.style.setProperty('--colour',colours[r.colour%colours.length]);e.append(node('span','',r.title));
+ const e=node('div','cover');e.style.setProperty('--colour',colours[r.colour%colours.length]);e.append(node('span','',r.title));e.setAttribute('aria-hidden','true');
  if(r.art){const img=node('img');img.alt='';img.draggable=false;img.loading="lazy";img.decoding='async';img.onerror=()=>img.remove();img.src=r.art;e.append(img)}
  return e;
 }
@@ -323,10 +323,10 @@ function changeView(next){
  $('shelfView').hidden=!browsing();
  $('feature').hidden=next!=='timeline'&&next!=='profile';
  shelf.hidden=!$('feature').hidden;
- $('main').className='view-'+next;
+ $('main').className='shell view-'+next;
  if(next==='artists') gallery();
  if(next==='timeline') timeline();
- if(next==='home') charts();
+ if(next==='home'){ $('wash').style.backgroundImage='url('+current.art+')';charts();}
  window.scrollTo(0,0);
  if(browsing()){
   if(!shelf.hidden)measure();
@@ -389,7 +389,7 @@ function gallery(){
   index.append(button(letter,()=>{
    const name=artists.find(n=>n.toUpperCase().startsWith(letter));
    const first=artists.indexOf(name);
-   paint(first);wall.getAnimations().forEach(a=>a.currentTime=0);
+   paint(first);wall.getAnimations().forEach(a=>a.currentTime=0);canvas.scrollTop=0;
    wall.querySelector('button').focus({preventScroll:true});
   }));
  }
@@ -640,33 +640,45 @@ function play(r,index=0){
   if(loaded!==t.id){loaded=t.id;controller.loadUri('spotify:track:'+t.id)}
   controller.play();
  }
- watchdog=setTimeout(()=>{if(!playing){wantsPlay=false;sync();provider(true)}},4500);
+ watchdog=setTimeout(()=>{if(!playing){if(ready)wantsPlay=false;sync();provider(true)}},4500);
+}
+function queueFollowing(delay){
+ clearTimeout(endTimer);
+ const selected=song;
+ endTimer=setTimeout(()=>{
+  if(song!==selected||!wantsPlay)return;
+  counted=false;position=0;
+  const list=byAlbum.get(current);
+  if(song.i+1<list.length)play(current,song.i+1);
+  else play(releases[(releases.indexOf(current)+1)%releases.length]);
+ },delay);
 }
 function playback({data:d}){
  if(d.playingURI && !d.playingURI.endsWith(song.id))return;
  if(d.isBuffering)return;
- const last=position;position=d.position||0;
- const ended=d.duration>0&&counted&&wantsPlay&&d.isPaused&&
- (position>=d.duration-450||last>=d.duration-1100);
+ const last=position;
+ position=d.position||0;
  const changed=playing!==!d.isPaused;
+ const ended=counted&&wantsPlay&&d.isPaused&&d.duration>0&&Math.max(position,last)>=d.duration-1300;
  playing=!d.isPaused;
  if(playing){
+  if(wantsPlay&&!counted)provider(false);
   wantsPlay=true;clearTimeout(watchdog);clearTimeout(endTimer);
   if(!counted){
    counted=true;db.plays[song.id]=(db.plays[song.id]||0)+1;save();
   }
- }else if(ended){
-  clearTimeout(endTimer);
-  endTimer=setTimeout(()=>{
-   counted=false;position=0;
-   const list=byAlbum.get(current);
-   if(song.i+1<list.length)play(current,song.i+1);
-   else play(releases[(releases.indexOf(current)+1)%releases.length]);
-  },180);
- }else if(changed)wantsPlay=false;
+  // Some previews stop sending updates when Spotify shows its end screen.
+  if(d.duration>0 && d.duration-position<6500)queueFollowing(Math.max(0,d.duration-position)+500);
+ }else if(ended)queueFollowing(180);
+ else if(changed){wantsPlay=false;clearTimeout(endTimer)}
  if(changed||ended)sync();
 }
 window.onSpotifyIframeApiReady=api=>{
+ const preload=new MutationObserver(()=>{
+  const frame=$('radioMount').querySelector('iframe');
+  if(frame){frame.loading='eager';preload.disconnect()}
+ });
+ preload.observe($('radioMount'),{childList:true,subtree:true});
  const slot=node('div');$('radioMount').replaceChildren(slot);
  api.createController(slot,{uri:'spotify:track:'+loaded,width:'100%',height:80},player=>{
   controller=player;player.addListener('playback_update',playback);
