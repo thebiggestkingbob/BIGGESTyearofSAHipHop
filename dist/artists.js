@@ -439,3 +439,16 @@ for(const [name,[portrait,spotify]] of Object.entries(portraits)) {
  if(ARTIST_INFO[name]) Object.assign(ARTIST_INFO[name], {portrait,spotify});
 }
 
+
+Object.assign(ARTIST_INFO,{
+  "Danger": {
+    "spotify": "3on1p5XvLlQsKw4mpjgejn",
+    "portrait": "https://i.scdn.co/image/ab6761610000e5ebad08ff1d548d419cc921d02f",
+    "bio": "Danger opened A Diary Of A Young Black Man with “Tomorrow Intro” in March. Eight months later, he returned with The Birth Of Danger, a seven-track project featuring Chacky, Grissley and WAVEYSXN."
+  },
+  "Tshego Santana": {
+    "spotify": "3PrUYgxlKgT2RfX4WkeKw1",
+    "portrait": "https://i.scdn.co/image/ab6761610000e5eb9cc61821e486c0d5d1e63123",
+    "bio": "Tshego Santana opens Die Mense Is Maal with “Scriptures”. The 14-track release brings Jakarumba, A1 RSA and Lunatik into the mix."
+  }
+});

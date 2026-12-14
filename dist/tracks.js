@@ -4308,5 +4308,192 @@ const TRACKLISTS = {
     "0Zg0KTz1AFbF4j9jVBYdeQ",
     "THE NORTHMOB., Orieblxckmaestro, Trophy, Carlow Picasso"
   ]
-]
+],
+
+  "3h5jpGG5ilWLEE36TdjCZc": [
+    [
+      "Don't Let Me Blow Intro",
+      "02:25",
+      "2Dg299YJsHQ6BwjUe29CZD",
+      "Danger"
+    ],
+    [
+      "King Kong",
+      "02:15",
+      "6Y8qzca0fXoAZWnbe5jDco",
+      "Danger"
+    ],
+    [
+      "Mfano Ke Danger",
+      "02:00",
+      "1xoQE8pWk1xTGbAJlqddkS",
+      "Danger, Chacky"
+    ],
+    [
+      "Mabaka",
+      "02:20",
+      "5DHqZJ2gg7gCRlY9jNmeYY",
+      "Danger, Grissley, WAVEYSXN"
+    ],
+    [
+      "Monopoly",
+      "03:44",
+      "66C9ESDWYzdI3SzblqhSJs",
+      "Danger, Rxps"
+    ],
+    [
+      "Sny",
+      "02:03",
+      "23I3Uc39A3YBj6tIxokHfF",
+      "Danger"
+    ],
+    [
+      "Read The Signs Outro",
+      "04:00",
+      "2ZwEbv4uhWXL5TT7t7cwmc",
+      "Danger"
+    ]
+  ],
+  "2RsKDewkniTwCfO4LC6PLQ": [
+    [
+      "Tomorrow Intro",
+      "02:34",
+      "5YwHDSoKj3h1lT6M0Oo8F2",
+      "Danger"
+    ],
+    [
+      "Ke Bophelo",
+      "02:50",
+      "5ZS7DLgsiERU7EGfRhasY8",
+      "Danger, WAVEYSXN"
+    ],
+    [
+      "The Diary",
+      "01:31",
+      "4BGJIYYu8B9ZcWhoYq119o",
+      "Danger"
+    ],
+    [
+      "No Handouts",
+      "03:56",
+      "2iG0qlAQiXTCszBNciZS8K",
+      "Danger"
+    ],
+    [
+      "God Did It",
+      "02:28",
+      "7D3iibHKwDFUV440LZji41",
+      "Danger, Willy-Bee"
+    ],
+    [
+      "Ride 4 You",
+      "02:24",
+      "6J5wQE0Y7f20R7GNGXxasm",
+      "Danger, Willy-Bee"
+    ],
+    [
+      "Trenchez",
+      "03:00",
+      "3v4SpY0izBXv45ZZgjGiTM",
+      "Danger, ZAIN TAURAZ"
+    ],
+    [
+      "Wit The Gang",
+      "02:25",
+      "50okea5EOQxLiSjE8kAX3X",
+      "Danger"
+    ],
+    [
+      "Batlwele",
+      "02:38",
+      "3HstWrZrtnTNFXtF7DEGoR",
+      "Danger, Berry Jive"
+    ]
+  ],
+  "7GpWEyVSyZCgOhsXjgeJYs": [
+    [
+      "Scriptures",
+      "02:32",
+      "6gxLnZmbIqFpU6CauWOnlE",
+      "Tshego Santana"
+    ],
+    [
+      "Hoekom?",
+      "04:01",
+      "7tCSx5DiyRB7tPdnrtAsmn",
+      "Tshego Santana, Jakarumba"
+    ],
+    [
+      "Azizi",
+      "02:34",
+      "4tVNuu6MWmMMcFEfJziuOc",
+      "Tshego Santana, A1 RSA"
+    ],
+    [
+      "Niggas In Bryanston",
+      "03:38",
+      "6NOUIRDhX5OfEfgnH29Gzr",
+      "Tshego Santana"
+    ],
+    [
+      "You should cop a stance",
+      "03:24",
+      "0KNbQQUJdYIpxZwRdVkMPo",
+      "Tshego Santana"
+    ],
+    [
+      "Do Better",
+      "04:41",
+      "19WblcicFv0nC9GVoPfzLh",
+      "Tshego Santana"
+    ],
+    [
+      "That's Why",
+      "02:09",
+      "1Ad5FyA4MgaKBNPyWmHCcU",
+      "Tshego Santana"
+    ],
+    [
+      "Too Late For Mama",
+      "02:14",
+      "31y0o1IG71qrxt3rQ4diU4",
+      "Tshego Santana"
+    ],
+    [
+      "New Soulmate",
+      "03:25",
+      "1sejvr65NVYA1RYcRu8GPj",
+      "Tshego Santana"
+    ],
+    [
+      "Psychology Degree",
+      "04:00",
+      "4YSqhiuvFWatWTVQVD8Q3d",
+      "Tshego Santana"
+    ],
+    [
+      "Mjolo!? No More!",
+      "02:37",
+      "2Ty0Cy1u7J4w8Tq5AkZyNs",
+      "Lunatik, Tshego Santana, Hemustbefabulous"
+    ],
+    [
+      "Muranziwa Wami",
+      "03:07",
+      "1vxNTdovRhps8rSPbgQAPn",
+      "Tshego Santana, Rillo Beats"
+    ],
+    [
+      "Selina",
+      "03:35",
+      "6e4CjK3dwl4PI23oOnw7c8",
+      "Tshego Santana, J-Smash"
+    ],
+    [
+      "Exodus",
+      "02:25",
+      "5zPA6J1rexanTlOW3jYcon",
+      "Tshego Santana"
+    ]
+  ]
 };

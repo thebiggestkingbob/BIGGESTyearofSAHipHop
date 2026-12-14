@@ -716,5 +716,39 @@ const RELEASES = [
     "The North Mob",
     "Straata Frequency"
   ]
-}
+},
+
+  {
+    "key": "3h5jpGG5ilWLEE36TdjCZc",
+    "title": "The Birth Of Danger",
+    "artists": [
+      "Danger"
+    ],
+    "date": "2026-11-27",
+    "art": "https://i.scdn.co/image/ab67616d0000b27355b91b15ffe5d9a57c7909f1",
+    "spotify": "3h5jpGG5ilWLEE36TdjCZc",
+    "colour": 61
+  },
+  {
+    "key": "2RsKDewkniTwCfO4LC6PLQ",
+    "title": "A Diary Of A Young Black Man",
+    "artists": [
+      "Danger"
+    ],
+    "date": "2026-03-19",
+    "art": "https://i.scdn.co/image/ab67616d0000b27352d3629d6c6c18d23fa2394f",
+    "spotify": "2RsKDewkniTwCfO4LC6PLQ",
+    "colour": 62
+  },
+  {
+    "key": "7GpWEyVSyZCgOhsXjgeJYs",
+    "title": "Die Mense Is Maal",
+    "artists": [
+      "Tshego Santana"
+    ],
+    "date": "2026-11-08",
+    "art": "https://i.scdn.co/image/ab67616d0000b273749e79ede44882c75e3fa3eb",
+    "spotify": "7GpWEyVSyZCgOhsXjgeJYs",
+    "colour": 63
+  }
 ];
