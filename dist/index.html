@@ -6,7 +6,7 @@
   <title>The Biggest Year of Hip Hop</title>
   <meta name="description" content="Explore 60 South African hip-hop releases from 2026, play the radio and discover the artists behind the records.">
   <meta property="og:title" content="The Biggest Year of Hip Hop">
-  <meta property="og:description" content="South African rap on record. Browse and listen to the 2026 collection.">
+  <meta property="og:description" content="product of TAPPED IN x THE BIGGEST. Browse and listen to the 2026 collection.">
   <link rel="stylesheet" href="style.css">
   <script defer src="releases.js"></script>
   <script defer src="artists.js"></script>
@@ -24,7 +24,7 @@
   </section>
   <header class="shell masthead">
     <button class="brand" data-view="home"><span>The Biggest Year of</span><strong>Hip Hop</strong></button>
-    <div class="actions"><button id="search">Search</button><button id="account">Sign in</button></div>
+    <div class="actions"><button id="search" aria-label="Search"></button><button id="account">Sign in</button></div>
   </header>
   <nav class="shell section-nav" aria-label="Browse">
     <button class="tab" data-view="home">Home</button>
@@ -43,7 +43,7 @@
       <div class="selection">
         <div class="album-mask" id="caption" aria-live="polite"></div>
         <div class="controls">
-          <button class="button primary" id="openRelease">Play album</button>
+          <button id="shareRelease" class="plain">Share</button><button id="printRelease" class="plain">Shop print</button><button class="button primary" id="openRelease">Play album</button>
         </div>
       </div>
       <div class="date-ruler" id="ruler">
@@ -63,8 +63,8 @@
         </section>
       </div>
     </section>
-    <section id="charts" hidden></section>
+    <section id="listener" hidden></section><section id="charts" hidden></section>
   </main>
-  <footer class="shell"><span>South African rap on record</span><a href="https://pay.yoco.com/thebiggest" target="_blank" rel="noopener">keep this going</a></footer>
+  <footer class="shell"><span>product of TAPPED IN x THE BIGGEST</span><a href="https://pay.yoco.com/thebiggest" target="_blank" rel="noopener">keep this going</a></footer>
   <dialog id="panel" aria-labelledby="panelTitle"><div class="panel-head"><h2 id="panelTitle"></h2><button id="closePanel">Close</button></div><div id="panelBody"></div></dialog>
 </body></html>
