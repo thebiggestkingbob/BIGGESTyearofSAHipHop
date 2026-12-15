@@ -42,7 +42,7 @@ const jackets = releases.map((release, index) => {
  return {wrapper, front};
 });
 function browsing() { return !document.body.classList.contains('gridMode')&&['shelf','timeline','profile'].includes(view); }
-function relative(i){const half=releases.length/2;return mod(i-s+half,releases.length)-half}
+function coverOffset(i){const half=releases.length/2;return mod(i-s+half,releases.length)-half}
 function requestRender(){if(!frameId&&browsing())frameId=requestAnimationFrame(render)}
 function select(i){clearTimeout(wheel);const n=Math.round(T),half=releases.length/2;T=n+mod(i-n+half,releases.length)-half;requestRender()}
 function step(offset){clearTimeout(wheel);T=Math.round(T)+offset;requestRender()}
@@ -95,7 +95,7 @@ function render(now){
  const i=mod(Math.round(s),releases.length);
  if(i!==active){const first=active<0;active=i;setCaption(i,first?0:direction);highlightDate()}
  if(!shelf.hidden) jackets.forEach(({wrapper, front}, index) => {
-  const offset = relative(index);
+  const offset = coverOffset(index);
   const distance = Math.abs(offset);
   const proximity = Math.max(0, 1 - distance);
   const centre = proximity * proximity * (3 - 2 * proximity);
@@ -757,18 +757,18 @@ function listener(p){
  if(!p)return;
  profileTab="Activity";person=p;changeView('listener');drawListener();
 }
-function relative(ms){
+function relativeTime(ms){
  const mins=Math.floor(Math.max(0,Date.now()-ms)/60000);
  return mins<1?'Just now':mins<60?count(mins,'minute')+' ago':mins<1440?count(Math.floor(mins/60),'hour')+' ago':count(Math.floor(mins/1440),'day')+' ago';
 }
 function timeButton(ms){
- const b=button(relative(ms),()=>{
+ const b=button(relativeTime(ms),()=>{
   const full=b.getAttribute('aria-expanded')!=='true';
-  b.setAttribute('aria-expanded',full);b.textContent=full?stamp(ms):relative(ms);
+  b.setAttribute('aria-expanded',full);b.textContent=full?stamp(ms):relativeTime(ms);
  },'postTime');
  b.dataset.at=ms;b.title=stamp(ms);b.setAttribute('aria-expanded','false');return b;
 }
-setInterval(()=>document.querySelectorAll('.postTime[aria-expanded=false]').forEach(b=>b.textContent=relative(+b.dataset.at)),60000);
+setInterval(()=>document.querySelectorAll('.postTime[aria-expanded=false]').forEach(b=>b.textContent=relativeTime(+b.dataset.at)),60000);
 
 function directory(){
  const page=node('section','discovery'),list=node('div','peopleList'),intro=node('div','invite'),status=node('small');
