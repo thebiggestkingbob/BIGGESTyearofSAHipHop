@@ -465,7 +465,10 @@ function profile(name,target){
  const portrait=artistArtwork(name,credits),options=node('div','artist-tools');
  options.append(favButton(name),node('small','artist-total',count(artistLikes(name),'like')));
  options.append(labelled('Share artist',paths.send,()=>cardDialog(credits[0],name)),labelled('Shop portrait and cover',paths.shop,()=>shop(credits[0],name)));
- root.append(portrait,node('h1','',name),options,impactStats(impactOf(name)),node('p','',ARTIST_INFO[name]?.bio));
+ const impact=button('',()=>locateImpact(name),'jumpImpact');
+ impact.append(impactStats(impactOf(name)),node('span','','Artist impact ↗'));
+ options.append(button('Compare',()=>compare(true,name)));
+ root.append(portrait,node('h1','',name),options,impact,node('p','',ARTIST_INFO[name]?.bio));
  for(const r of credits)root.append(releaseButton(r,()=>preview(r)));
  const features=releases.filter(r=>!credits.includes(r)&&byAlbum.get(r).some(t=>credited(t,name)));
  if(features.length)root.append(node('h2','appears','Appears on'));
@@ -992,7 +995,7 @@ function personal(data){
  }
  return box;
 }
-setInterval(()=>{if(view==='charts'&&!panel.open&&!theatre.open&&!$('charts').querySelector('.thread')&&!$('charts').contains(document.activeElement))charts()},60000);
+setInterval(()=>{if(view==='charts'&&!panel.open&&!theatre.open&&!$('charts').querySelector('.thread,.impactOpen')&&!$('charts').contains(document.activeElement))charts()},60000);
 
 // Group shared release days so no marker hides another album.
 const groups=new Map();
@@ -1124,6 +1127,7 @@ function showSwitch(next){
   const b=labelled(k==='flow'?'Cover flow':'Motion grid',paths[k],()=>{views[next]=k;changeView(next)});
   b.setAttribute('aria-pressed',views[next]===k);box.append(b);
  }
+ box.append(button('Compare',()=>compare(next==='artists',next==='artists'?null:releases[active]),'compareLink'));
 }
 function artistFlow(){
  const root=$('artistView'),rail=node('div','rail');
@@ -1243,6 +1247,65 @@ function impactStats(a){
  return box;
 }
 
+function compare(isArtist,initial){
+ const pool=isArtist?artists:releases;
+ const pair=[initial||pool[0],pool.find(x=>x!==(initial||pool[0]))];
+ const wrap=node('section','versus'),sides=node('div','match'),stats=node('div','comparison');
+ const title=x=>isArtist?x:x.title;
+ const caption=x=>isArtist?count(artistLikes(x),'artist like'):x.artists.join(' · ');
+ const controls=pair.map((_,i)=>{
+  const side=node('div','contender'),pick=node('select'),art=node('div','matchArt'),name=node('h2'),credit=node('small');
+  pick.setAttribute('aria-label',(i?'Right':'Left')+(isArtist?' artist':' project'));
+  for(const x of [...pool].sort((a,b)=>title(a).localeCompare(title(b))))
+   pick.append(new Option(title(x)+(isArtist?'':' — '+caption(x)),pool.indexOf(x)));
+  pick.onchange=()=>{pair[i]=pool[+pick.value];render()};
+  const field=node('label','pick','Change '+(isArtist?'artist':'project'));field.append(pick);
+  side.append(art,name,credit,field);sides.append(side);
+  return {art,name,credit,pick};
+ });
+ sides.append(node('strong','vs','VS'));
+ function fields(x){
+  const a=isArtist?impactOf(x):null,r=a?a.own[0]:x;
+  const d=snapshot(r,a?.name),n=d.numbers.map(row=>row[0]);
+  const values=a?{'Impact':a.total,'Songs':a.songs,'Features':a.features,'Projects':a.albums,'Artist likes':artistLikes(x)}:
+   {'Songs':n[3],'Project likes':n[4],'Listeners':n[5]};
+  return {...values,Plays:n[0],'Music likes':n[1],Comments:n[2]};
+ }
+ function render(){
+  pair.forEach((x,i)=>{
+   const {art,name,credit,pick}=controls[i];
+   art.replaceChildren(isArtist?artistArtwork(x,impactOf(x).own):cover(x));
+   name.textContent=title(x);credit.textContent=isArtist?'':caption(x);
+   pick.value=pool.indexOf(x);
+   for(const opt of pick.options)opt.disabled=pool[+opt.value]===pair[1-i];
+  });
+  stats.replaceChildren();
+  const [left,right]=pair.map(fields);
+  for(const label of Object.keys(left)){
+   const a=left[label],b=right[label],line=node('div','duel');
+   line.append(node('strong',a>b?'ahead':'',a.toLocaleString()),node('span','',label),node('strong',b>a?'ahead':'',b.toLocaleString()));
+   const meter=node('div','split');
+   meter.style.setProperty('--share',(a+b?100*a/(a+b):50)+'%');
+   if(a!==b)meter.classList.add(a>b?'left':'right');
+   line.append(meter);stats.append(line);
+  }
+ }
+ stats.setAttribute('aria-live','polite');
+ wrap.append(sides,stats,node('small','scope','All releases · Listener activity on this device'));
+ render();modal(isArtist?'Artist vs artist':'Project vs project',wrap);
+}
+let expandedArtist;
+function locateImpact(name){
+ expandedArtist=name;
+ changeView('charts');
+ if(!document.querySelector('.impactOpen')){
+  impactWindow=undefined;charts();
+ }
+ const selected=document.querySelector('.portrait[aria-expanded=true]');
+ selected?.focus({preventScroll:true});
+ (document.querySelector('.impactOpen')||document.querySelector('.race')).scrollIntoView({block:'center',behavior:motion()});
+}
+
 let impactWindow;
 function impactRace(acts){
  const root=node('section','race'),tools=node('div','months'),plot=node('div','portraits');
@@ -1256,6 +1319,7 @@ function impactRace(acts){
   tools.append(input);return input;
  });
  function set(i,value){
+  expandedArtist=null;
   selected[i]=i?Math.max(selected[0],value):Math.min(selected[1],value);draw();
  }
  for(let i=0;i<=span;i++){
@@ -1283,11 +1347,14 @@ function impactRace(acts){
   scores.forEach(a=>{
    let b=items.get(a.name);
    if(!b){
-    b=button('',()=>profile(a.name),'portrait');
+    b=button('',()=>{},'portrait');
     b.append(artistArtwork(a.name,a.own),node('span','impactTip'));items.set(a.name,b);
    }
-   b.lastChild.textContent=a.name+' · '+a.total;
-   b.setAttribute('aria-label',a.name+', impact '+a.total);
+   const stats=[count(a.songs,'song'),count(a.features,'feature'),count(a.albums,'project')].join(' · ');
+   b.lastChild.replaceChildren(node('strong','',a.name+' · '+a.total),node('span','',stats));
+   b.setAttribute('aria-label',a.name+', impact '+a.total+', '+stats);
+   b.setAttribute('aria-expanded','false');
+   b.onclick=()=>expandArtist(a,b);
    b.style.setProperty('--size',Math.sqrt(a.total/scores[0].total));
    b.onpointerenter=b.onfocus=()=>{
     const tip=b.lastChild;tip.style.marginLeft='0px';
@@ -1296,9 +1363,30 @@ function impactRace(acts){
    };
    plot.append(b);
   });
+  const chosen=scores.find(a=>a.name===expandedArtist);
+  if(chosen)expandArtist(chosen,items.get(chosen.name),true);
   if(!reduce.matches)for(const b of plot.children){
    const old=before.get(b),r=b.getBoundingClientRect();
    b.animate([{transform:old?'translate('+(old.x-r.x)+'px,'+(old.y-r.y)+'px)':'scale(.5)'},{transform:'none'}],{duration:400,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+ }
+ function expandArtist(a,b,restore=false){
+  const collapse=!restore&&expandedArtist===a.name;
+  plot.querySelector('.impactOpen')?.remove();
+  plot.querySelector('[aria-expanded=true]')?.setAttribute('aria-expanded','false');
+  expandedArtist=collapse?null:a.name;
+  if(collapse){b.focus({preventScroll:true});return}
+  b.setAttribute('aria-expanded','true');
+  const info=node('section','impactOpen'),copy=node('div'),actions=node('div','impactActions');
+  copy.append(node('h3','',a.name),impactStats(a));
+  actions.append(button('Compare',()=>compare(true,a.name)),button('Close',()=>expandArtist(a,b)));
+  info.append(artistArtwork(a.name,a.own),copy,actions);
+  let last=b;
+  while(last.nextElementSibling&&last.nextElementSibling.offsetLeft>last.offsetLeft)last=last.nextElementSibling;
+  last.after(info);
+  if(!restore){
+   if(!reduce.matches)info.animate([{clipPath:'inset(0 0 100%)'},{clipPath:'inset(0)'}],{duration:240});
+   if(info.getBoundingClientRect().bottom>innerHeight-98)info.scrollIntoView({behavior:motion(),block:'center'});
   }
  }
  draw();return root;
@@ -1403,7 +1491,7 @@ function snapshot(r,artist){
  const likes=db.people.reduce((n,p)=>n+p.likes.filter(id=>ids.has(id)).length,0);
  return {key:r.key,artist,name:artist||r.title,credit:artist?'Artist impact · '+a.total:r.artists.join(' · '),art:artist&&ARTIST_INFO[artist]?.portrait||r.art,by:user()?.name||'Guest',at:Date.now(),
   numbers:[[sum,'Plays'],[likes,'Music likes'],[comments,'Comments'],[a?a.songs:tt.length,'Songs'],[a?a.features:db.people.filter(p=>p.likes.includes(albumItem(r).id)).length,a?'Features':'Project likes'],[a?a.albums:new Set(db.activity.filter(e=>e.verb==='played'&&ids.has(e.id)&&e.name).map(e=>e.name)).size,a?'Projects':'Listeners']],
-  label:artist?count(artistLikes(artist),'artist like'):dateLabel.format(time(r))};
+  label:artist?count(artistLikes(artist),'artist like'):''};
 }
 function drawCard(d){
  const c=node('canvas','trade');c.width=1080;c.height=1440;c.setAttribute('aria-label',d.name+' · '+d.credit);
@@ -1424,8 +1512,8 @@ function drawCard(d){
   type(d.artist?'ARTIST':'PROJECT',785,115,36,red,215);
  type(d.name,70,510,72,'black',940);
  type(d.name,70,894,92,ink,940);
- type(d.credit,70,955,40,ink,620);type(d.label,731,954,30,ink,279,500);
- d.numbers.forEach(([n,l],i)=>{const x=72+i%3*318,y=1095+Math.floor(i/3)*116;type(n,x,y,68,ink,290);type(l.toUpperCase(),x,y+36,23,red,285)});
+ type(d.credit,70,955,40,ink,d.artist?620:940);if(d.artist)type(d.label,731,954,30,ink,279,500);
+ d.numbers.forEach(([n,l],i)=>{const x=72+i%3*318,y=1095+Math.floor(i/3)*116;type(n,x,y,68,ink,290);type(l.toUpperCase(),x,y+36,23,red,285,400)});
  rect(70,1277,940,3,red);type('Shared by '+d.by,70,1327,31,ink,485);
  type(new Date(d.at).toISOString().slice(0,16).replace('T',' ')+' UTC',580,1327,30,ink,430,500);
  const img=new Image();img.crossOrigin='anonymous';
