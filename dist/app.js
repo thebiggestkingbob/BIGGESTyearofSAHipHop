@@ -326,6 +326,10 @@ function labelled(label,path,fn){
  const b=button('',fn,'icon');b.setAttribute('aria-label',label);b.title=label;b.append(icon(path));return b;
 }
 function changeView(next){
+ if(next!=='about'&&new URLSearchParams(location.search).has('about'))history.replaceState({},'',location.pathname);
+ $('about').hidden=next!=='about';
+ $('aboutLink').setAttribute('aria-current',next==='about'?'page':'false');
+ if(next==='about')buildTour();
 
  closeSearch();
  $('social').hidden=next!=='feed';
@@ -1552,11 +1556,102 @@ function cardDialog(r,artist){
  },'image/png'));
 }
 
+
+// About uses the same releases, playback and listener state as the rest of FM.
+function buildTour(){
+ const page=$('about');
+ if(page.childElementCount)return;
+ const picks=['g2g','bontle','rush-awa','bodese','amehlo','bleedn'].map(k=>releases.find(r=>r.key===k)).filter(Boolean);
+ let index=0,chosen=picks[0];
+ const hero=node('div','fmIntro'),intro=node('div'),record=node('div','fmRecord'),sleeve=button('',()=>goTo(chosen),'fmSleeve');
+ const vinyl=node('div','fmVinyl'),art=node('div','fmArt'),caption=node('div','fmCaption'),by=node('span');
+ by.setAttribute('aria-live','polite');
+ const headline=node('h1');
+ headline.innerHTML='South African<br>hip hop<span>.</span><br>On record<span>.</span>';
+ intro.append(node('small','fmKicker','+TAPPED IN FM   /   PITORI, ZA'),headline,node('p','','Find a project, follow the artists behind it and see how your listening shapes the charts.'));
+ const buttons=node('div','fmActions');
+ buttons.append(button('Explore projects',()=>goTo(chosen),'fmCTA'),button('Play first track',()=>play(chosen),'fmLink'));
+ intro.append(buttons);
+ art.append(vinyl,sleeve);
+ function flip(step){
+  index=mod(index+step,picks.length);chosen=picks[index];
+  const image=cover(chosen);image.querySelector('img').loading='eager';
+  sleeve.replaceChildren(image);sleeve.setAttribute('aria-label','Explore '+chosen.title);
+  vinyl.replaceChildren(cover(chosen));by.replaceChildren(node('b','',chosen.title),node('small','',chosen.artists.join(' · ')));
+  if(step&&!reduce.matches)image.animate([{transform:'translateX('+step*50+'%) rotateY('+step*65+'deg)'},{transform:'none'}],{duration:530,easing:'cubic-bezier(.2,.8,.2,1)'});
+ }
+ let down;
+ art.onpointerdown=e=>{down=e.clientX};
+ art.onpointercancel=()=>down=null;
+ art.onpointerup=e=>{
+  if(down!=null&&Math.abs(e.clientX-down)>28){
+   flip(Math.sign(down-e.clientX));
+   const cancel=e=>{e.stopPropagation();e.preventDefault()};
+   art.addEventListener('click',cancel,{capture:true,once:true});
+   setTimeout(()=>art.removeEventListener('click',cancel,true),350);
+  }
+  down=null;
+ };
+ caption.append(labelled('Previous cover','M20 12H4M11 5L4 12L11 19',()=>flip(-1)),by,labelled('Next cover','M4 12H20M13 5L20 12L13 19',()=>flip(1)));
+ flip(0);record.append(art,caption);hero.append(intro,record);
+ const strip=node('div','fmStrip'),film=node('div','fmFilm');
+ const reel=dated.filter((_,i)=>i%3===0);
+ for(const r of [...reel,...reel]){
+  const item=button('',()=>goTo(r),'fmTile');item.setAttribute('aria-label',r.title+' by '+r.artists.join(', '));item.append(cover(r));film.append(item);
+ }
+ strip.append(film);
+ const pause=button('Pause motion',()=>{
+  const paused=page.classList.toggle('paused');pause.textContent=paused?'Resume motion':'Pause motion';
+ },'fmPause');
+ const numbers=node('div','fmNumbers');
+ for(const [value,label,viewName] of [[artists.length,'Artists','artists'],[releases.length,'Projects','shelf'],[tracks.length,'Tracks','timeline']]){
+  const b=button('',()=>changeView(viewName),'fmCount');b.append(node('strong','',value),node('span','',label));numbers.append(b);
+ }
+ const guide=node('div','fmGuide'),left=node('div'),right=node('div','fmTopics');
+ const title=node('h2');title.innerHTML='Inside<span> FM.</span>';
+ left.append(title,node('p','','Pick a feature and try it with the music you see here.'));
+ const topics=[
+ ['Dig through releases','Swipe through sleeves in Projects or switch to the moving grid. The Timeline puts every release in date order. Tap a cover to explore its tracklist and artist credits.','Browse timeline',()=>changeView('timeline')],
+ ['Follow the credits','A feature can lead you to your next favourite artist. Artist Impact adds up songs, guest appearances and projects across the months you choose. Compare two artists side by side.','Compare artists',()=>compare(true,chosen.artists[0])],
+ ['See what’s hot','Hot Songs gives each play, like and comment equal weight. Explore six Top 10 charts over 24 hours, 7 days or 30 days. Listening activity is currently saved on this device.','Explore charts',()=>changeView('charts')],
+ ['Make a listening list','Tap in and swipe right on projects you know. Your profile tracks the songs you’ve started, what’s left to hear and artists to discover. Play Liked Songs in order or on shuffle.','Open profile',account],
+ ['Put someone on','Play a song before commenting. Follow listeners, reply on the Feed or turn a favourite project into a trading card to post or download.','Make a card',()=>cardDialog(chosen)],
+ ['Keep listening','Start a track and browse with the player pinned above. Open full screen for the queue and controls. Spotify may play previews depending on your account and browser.','Play first track',()=>play(chosen)],
+ ['Take the art home','Explore poster and canvas sizes for album covers and artist portraits. The print shop is a preview while checkout is in development.','Preview prints',()=>shop(chosen)]
+ ];
+ topics.forEach(([name,copy,label,action],i)=>{
+  const row=node('details'),summary=node('summary');
+  summary.append(node('small','','0'+(i+1)),node('strong','',name));row.append(summary,node('p','',copy),button(label,action,'fmLink'));
+  row.open=!i;row.ontoggle=()=>{if(row.open)for(const other of right.children)if(row!==other)other.open=false};
+  right.append(row);
+ });
+ guide.append(left,right);
+ const end=node('div','fmEnd');
+ end.append(node('small','fmKicker','THE BIGGEST   /   PRETORIA'),node('h2','','Made in Pitori.'),node('p','','Have a release we should hear? Tap in and send your Spotify link for review.'));
+ const actions=node('div','fmActions'),support=node('a','fmLink','Keep this going');
+ support.href='https://pay.yoco.com/thebiggest';support.target='_blank';support.rel='noopener';
+ actions.append(button('Submit music',()=>$('submitMusic').click(),'fmCTA'),support);end.append(actions);
+ page.append(hero,numbers,strip,pause,guide,end);
+ if(!reduce.matches&&'IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+   if(isIntersecting&&!page.classList.contains('paused'))target.animate([{transform:'translateY(28px)',clipPath:'inset(0 0 100%)'},{transform:'none',clipPath:'inset(0)'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }));
+  [headline,numbers,title,...right.children,end].forEach(el=>observer.observe(el));
+ }
+}
+$('aboutLink').onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ if(view!=='about'){history.replaceState({fmView:['timeline','shelf','feed','artists'].includes(view)?view:'charts'},'',location.href);history.pushState({},'','?about')}
+ changeView('about');
+};
+window.addEventListener('popstate',e=>changeView(new URLSearchParams(location.search).has('about')?'about':e.state?.fmView||'charts'));
+
 sync();
 const params=new URLSearchParams(location.search);
 const sharedTrack=tracks.find(t=>t.id===params.get('song'));
 const sharedAlbum=sharedTrack?.r||releases.find(r=>r.spotify===params.get('album'));
-if(artists.includes(params.get('artist')))profile(params.get('artist'));else if(sharedAlbum){
+if(params.has('about'))changeView('about');else if(artists.includes(params.get('artist')))profile(params.get('artist'));else if(sharedAlbum){
  changeView('shelf');goTo(sharedAlbum,sharedTrack);
  if(sharedTrack){const b=$('tracklist').children[sharedTrack.i].querySelector('button');b.classList.add('shared');b.focus({preventScroll:true})}
 }else changeView('charts');
