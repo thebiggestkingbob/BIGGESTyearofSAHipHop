@@ -4495,5 +4495,165 @@ const TRACKLISTS = {
       "5zPA6J1rexanTlOW3jYcon",
       "Tshego Santana"
     ]
+  ],
+  "5QPcGN6v4FyDSKOkNUxmrU": [
+    [
+      "INTRO",
+      "01:38",
+      "55iTrkCNatt15ilp3LuLG0",
+      "Skatle, Duma Ka Mthombeni"
+    ],
+    [
+      "PRADA U",
+      "02:45",
+      "43bLjnVea1JgW0INZwJQ6f",
+      "Skatle, Slim Dumpie, Southside Blocboy"
+    ],
+    [
+      "F4F",
+      "03:00",
+      "7GF0hXsgsvpMx9Tvx9WvLT",
+      "Skatle, K-Rev, Khaya DoomAKU, Yungboyvegeta"
+    ],
+    [
+      "FIXTURE",
+      "02:46",
+      "7rxoeNGHGQcrXx8vQdmq7I",
+      "Skatle, Jepedoh, Yungboyvegeta, Enocs Mae"
+    ],
+    [
+      "LANDER",
+      "02:53",
+      "77EMmT2mAe29eO3XAMQ73O",
+      "Skatle, Giftinperson, Frankness Everyday"
+    ],
+    [
+      "DITARA",
+      "02:15",
+      "0iUoGHUFcK54iafoFMxWO4",
+      "Skatle, Hemustbeswae, HEMUSTBEFRWSH, Seru the Ellipsis"
+    ],
+    [
+      "LV",
+      "02:59",
+      "5LKG0P4CQyvO7Mlq1CTojX",
+      "Skatle, LaCabra, Lowfeye"
+    ],
+    [
+      "FRESHER",
+      "03:24",
+      "7aDluZgPVNa3fmYK9NGrjk",
+      "Skatle, Blue Pappi"
+    ],
+    [
+      "L.M.K",
+      "03:27",
+      "3SyNuiNUh9DVh2SJAj1n6Q",
+      "Skatle, LuMai"
+    ],
+    [
+      "EX YAMI",
+      "02:05",
+      "6LGWyVYgB4KlbMfuFFsnXP",
+      "Skatle, LaCabra, Dahoodhope"
+    ],
+    [
+      "ZAKA FELA",
+      "02:41",
+      "1GGrp54rDuLg1w7cYL3XYJ",
+      "Skatle, Yungboyvegeta"
+    ],
+    [
+      "SHMONEY",
+      "02:39",
+      "7y35WvxXWhRtgyJidm4kbY",
+      "Skatle, LaCabra, Sastii, Lowfeye"
+    ]
+  ],
+  "4ZPmnvtANOUt6Ey0sLXT9B": [
+    [
+      "From Slondon With Love",
+      "03:54",
+      "12wY9NEi4orYZXEcynm2uU",
+      "Earle Fari"
+    ],
+    [
+      "One Call to Heaven",
+      "03:54",
+      "7v1QtKzv2znxnl3QCz15PT",
+      "Earle Fari"
+    ],
+    [
+      "Pray for Kasi",
+      "03:12",
+      "6dg6cAYHShzJiaJhK1y5uR",
+      "Earle Fari"
+    ],
+    [
+      "Hard to Heal",
+      "03:38",
+      "5Vjr3ImsMTryUzrIiptC2G",
+      "Earle Fari"
+    ],
+    [
+      "4am in Pheli",
+      "03:31",
+      "2LUNiBFbZDcOyNnhEZ0NLP",
+      "Earle Fari"
+    ],
+    [
+      "Jaja O Teng - Interlude",
+      "02:47",
+      "1P8GAHSyEs7Qjo5QMqdhSn",
+      "Earle Fari"
+    ],
+    [
+      "Jumpisa",
+      "03:02",
+      "4nC8N3QmAUY71sNxiVUTWS",
+      "Earle Fari"
+    ],
+    [
+      "15 July Freestyle, Pt. 3",
+      "03:30",
+      "7CP7Yj2NaGgqSJvUETbfLb",
+      "Earle Fari"
+    ],
+    [
+      "Badimo",
+      "02:20",
+      "4Ghl6cAASE9f5fdPKs6ou2",
+      "Earle Fari"
+    ],
+    [
+      "SAWF",
+      "02:31",
+      "2GGNJIbsetCIQM4V03MSuu",
+      "Earle Fari"
+    ],
+    [
+      "Vaalywood",
+      "03:09",
+      "1mZbuZI4ZBUxnczaLuDEig",
+      "Earle Fari"
+    ],
+    [
+      "What's Good",
+      "01:57",
+      "3wXT4cR90S9sGxCvPZNyqw",
+      "Earle Fari"
+    ],
+    [
+      "Don Fari",
+      "02:44",
+      "3uuryEqWtumsG7Wp6wE8hn",
+      "Earle Fari"
+    ],
+    [
+      "Certified Krashout",
+      "03:49",
+      "7EwiPWPxpPT858L3DcAthI",
+      "Earle Fari"
+    ]
   ]
 };

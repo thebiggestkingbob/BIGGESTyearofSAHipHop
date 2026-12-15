@@ -450,5 +450,15 @@ Object.assign(ARTIST_INFO,{
     "spotify": "3PrUYgxlKgT2RfX4WkeKw1",
     "portrait": "https://i.scdn.co/image/ab6761610000e5eb9cc61821e486c0d5d1e63123",
     "bio": "Tshego Santana opens Die Mense Is Maal with “Scriptures”. The 14-track release brings Jakarumba, A1 RSA and Lunatik into the mix."
+  },
+  "Skatle": {
+    "spotify": "34tueLJCJdZWicSpnlh1T2",
+    "portrait": "https://i.scdn.co/image/ab6761610000e5eba48187d625b45272538595df",
+    "bio": "Skatle is a rapper, producer and DJ from Bloemfontein. On MORE OF ME, VOL. 1, he teams up with Blue Pappi on “FRESHER” and with LaCabra and Lowfeye on “LV”."
+  },
+  "Earle Fari": {
+    "spotify": "21Z6IkzMPcAifChT85ynXN",
+    "portrait": "https://i.scdn.co/image/ab6761610000e5eb4b16bfedaff5c560fc5a4ccf",
+    "bio": "Earle Fari grew up in Sasolburg. Two years after Slondon, he returned with Slondon II, a 14-track project that opens with “From Slondon With Love” and closes with “Certified Krashout”."
   }
 });

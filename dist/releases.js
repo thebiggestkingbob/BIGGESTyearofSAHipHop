@@ -750,5 +750,27 @@ const RELEASES = [
     "art": "https://i.scdn.co/image/ab67616d0000b273749e79ede44882c75e3fa3eb",
     "spotify": "7GpWEyVSyZCgOhsXjgeJYs",
     "colour": 63
+  },
+  {
+    "key": "5QPcGN6v4FyDSKOkNUxmrU",
+    "title": "MORE OF ME, VOL. 1",
+    "artists": [
+      "Skatle"
+    ],
+    "date": "2026-07-30",
+    "art": "https://i.scdn.co/image/ab67616d0000b27346357baa707628bfac6991e0",
+    "spotify": "5QPcGN6v4FyDSKOkNUxmrU",
+    "colour": 64
+  },
+  {
+    "key": "4ZPmnvtANOUt6Ey0sLXT9B",
+    "title": "Slondon II",
+    "artists": [
+      "Earle Fari"
+    ],
+    "date": "2026-10-02",
+    "art": "https://i.scdn.co/image/ab67616d0000b273970be0b4458defb615b9c269",
+    "spotify": "4ZPmnvtANOUt6Ey0sLXT9B",
+    "colour": 65
   }
 ];
