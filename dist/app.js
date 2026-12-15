@@ -326,7 +326,7 @@ function labelled(label,path,fn){
  const b=button('',fn,'icon');b.setAttribute('aria-label',label);b.title=label;b.append(icon(path));return b;
 }
 function changeView(next){
- clearInterval(raceTimer);raceTimer=null;
+
  closeSearch();
  $('social').hidden=next!=='feed';
  const mode=views[next];
@@ -992,7 +992,7 @@ function personal(data){
  }
  return box;
 }
-setInterval(()=>{if(view==='charts'&&!raceTimer&&!panel.open&&!theatre.open&&!$('charts').querySelector('.thread')&&!$('charts').contains(document.activeElement))charts()},60000);
+setInterval(()=>{if(view==='charts'&&!panel.open&&!theatre.open&&!$('charts').querySelector('.thread')&&!$('charts').contains(document.activeElement))charts()},60000);
 
 // Group shared release days so no marker hides another album.
 const groups=new Map();
@@ -1098,8 +1098,8 @@ const paths={
  grid:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z'
 };
 function accountIcon(){
- const b=$('account');b.className='plain';b.title=user()?.name||'+TAP IN';
- b.textContent='Profile';b.setAttribute('aria-label',b.textContent);
+ const b=$('account');b.className='icon';b.title=user()?.name||'+TAP IN';
+ b.replaceChildren(icon('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z'));b.setAttribute('aria-label','Profile');
 }
 function themeButton(){
  const b=button('',()=>{document.documentElement.classList.toggle('dark');try{localStorage.setItem('tap-dark',String(dark()))}catch{}paint()});
@@ -1171,7 +1171,7 @@ function reactions(t,reply,includeDisc=false,queue=null){
  if(t.album||includeDisc)bar.append(plays);
  else{const n=number(t,'plays');n.setAttribute('aria-label',n.textContent+' plays');const summary=node('span','playCount');summary.append(n,' plays');bar.append(summary)}
  bar.append(love,comment);
- bar.append(labelled('Share '+t.title,paths.send,()=>share(t.r,t.album?null:t)));
+ if(t.album)bar.append(labelled('Share '+t.title,paths.send,()=>share(t.r)));
  {
   if(includeDisc)bar.append(labelled('View album','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM5 12a7 7 0 0 1 7-7',()=>{if(theatre.open)theatre.close();goTo(t.r)}));
   if(t.album||includeDisc)bar.append(labelled('Shop print',paths.shop,()=>shop(t.r)));
@@ -1243,75 +1243,70 @@ function impactStats(a){
  return box;
 }
 
-let raceIndex=null,raceTimer;
+let impactWindow;
 function impactRace(acts){
- clearInterval(raceTimer);
- const dates=[...new Set(dated.map(time))].sort((a,b)=>a-b);
- const end=dates.length-1,max=Math.max(...acts.map(a=>a.total));
- if(raceIndex===null)raceIndex=end;
- const root=node('section','race'),toolbar=node('div','raceTools'),plot=node('div','racePlot'),details=node('div','raceDetails'),date=node('strong'),range=node('input'),controls=button('Replay',toggle,'button primary');
- range.type='range';range.min=0;range.max=end;range.setAttribute('aria-label','Impact through release date');
- const rows=new Map(),picker=node('select');picker.setAttribute('aria-label','Follow artist');
- picker.append(new Option('Top 8',''));
- for(const a of acts)picker.append(new Option(a.name,a.name));
- toolbar.append(controls,date,range,picker);
- root.append(toolbar,plot,details);
- function stop(){clearInterval(raceTimer);raceTimer=null;controls.textContent=raceIndex===end?'Replay':'Run race'}
- function toggle(){
-  if(raceTimer){stop();return}
-  if(raceIndex===end)raceIndex=0;
-  controls.textContent='Pause';draw();
-  raceTimer=setInterval(()=>{
-   if(!root.isConnected||view!=='charts'){stop();return}
-   if(document.hidden)return;
-   raceIndex++;draw();if(raceIndex>=end)stop();
-  },750);
+ const root=node('section','race'),tools=node('div','months'),plot=node('div','portraits');
+ const month=r=>{const d=new Date(time(r));return d.getUTCFullYear()*12+d.getUTCMonth()};
+ const start=month(dated[0]),end=month(dated.at(-1)),span=end-start;
+ const selected=impactWindow??=[0,span];
+ const label=i=>new Date(Date.UTC(Math.floor(start/12),start%12+i,1)).toLocaleString('en-GB',{month:'short',timeZone:'UTC'});
+ const handles=['Start month','End month'].map((name,i)=>{
+  const input=node('input');input.type='range';input.min=0;input.max=span;input.step=1;
+  input.setAttribute('aria-label',name);input.oninput=()=>set(i,+input.value);
+  tools.append(input);return input;
+ });
+ function set(i,value){
+  selected[i]=i?Math.max(selected[0],value):Math.min(selected[1],value);draw();
  }
- function detail(a){
-  details.replaceChildren(button(a.name,()=>profile(a.name),'raceName'),impactStats(a));
+ for(let i=0;i<=span;i++){
+  const b=button(label(i),()=>set(i<(selected[0]+selected[1])/2?0:1,i),'month');
+  tools.append(b);
  }
+ root.append(tools,plot);
+ const items=new Map();
  function draw(){
-  const until=dates[raceIndex];date.textContent=dateLabel.format(until);range.value=raceIndex;range.setAttribute('aria-valuetext',date.textContent);
-  const scores=acts.map(a=>{
-   const own=a.own.filter(r=>time(r)<=until),songs=own.reduce((n,r)=>n+byAlbum.get(r).length,0);
-   const features=a.all.filter(t=>!a.own.includes(t.r)&&time(t.r)<=until).length;
-   return {name:a.name,own:a.own,songs,features,albums:own.length,total:songs+features+own.length};
-  }).sort((a,b)=>b.total-a.total||b.songs-a.songs||b.features-a.features||a.name.localeCompare(b.name));
-  scores.forEach((a,i)=>a.rank=i+1);
-  const shown=scores.filter(a=>a.total).slice(0,8),watch=scores.find(a=>a.name===picker.value);
-  if(watch&&!shown.includes(watch)){if(shown.length===8)shown.pop();shown.push(watch)}
-  for(const [key,b] of rows)if(!shown.some(a=>a.name===key)){b.remove();rows.delete(key)}
-  plot.style.height='calc(var(--lane) * '+shown.length+')';
-  shown.forEach((a,i)=>{
-   let b=rows.get(a.name);
-   if(!b){
-    b=button('',()=>{},'racer');
-    const lane=node('span','raceLane'),face=node('span','face');
-    face.append(artistArtwork(a.name,a.own));lane.append(face);
-    b.append(node('small'),node('strong','',a.name),lane,node('b'));
-    plot.append(b);rows.set(a.name,b);
-   }
-   b.children[0].textContent=String(a.rank).padStart(2,'0');
-   b.children[3].textContent=a.total;
-   b.style.transform='translateY('+i*100+'%)';
-   b.style.setProperty('--progress',100*a.total/max+'%');
-   b.style.setProperty('--diameter',(52+43*Math.sqrt(a.total/max))+'%');
-   b.setAttribute('aria-label',a.name+', impact '+a.total);
-   b.setAttribute('aria-pressed',String(picker.value===a.name));
-   b.onpointerenter=e=>{if(e.pointerType==='mouse')detail(a)};
-   b.onfocus=()=>detail(a);
-   b.onclick=()=>{stop();picker.value=picker.value===a.name?'':a.name;draw();detail(a)};
+  tools.classList.toggle('single',selected[0]===selected[1]);
+  handles.forEach((h,i)=>{
+   h.value=selected[i];h.setAttribute('aria-valuetext',label(selected[i]));
+   tools.style.setProperty(i?'--to':'--from',(100*selected[i]/(span||1))+'%');
   });
-  if(watch||shown.length)detail(watch||shown[0]);
+  tools.querySelectorAll('.month').forEach((b,i)=>b.classList.toggle('edge',selected.includes(i)));
+  const inside=r=>month(r)>=start+selected[0]&&month(r)<=start+selected[1];
+  const scores=acts.map(a=>{
+   const own=a.own.filter(inside),songs=own.reduce((n,r)=>n+byAlbum.get(r).length,0);
+   const features=a.all.filter(t=>!a.own.includes(t.r)&&inside(t.r)).length;
+   return {...a,songs,features,albums:own.length,total:songs+features+own.length};
+  }).filter(a=>a.total).sort((a,b)=>b.total-a.total||b.songs-a.songs||b.features-a.features||a.name.localeCompare(b.name));
+  const before=new Map([...plot.children].map(b=>[b,b.getBoundingClientRect()]));
+  plot.replaceChildren();
+  if(!scores.length)plot.append(node('small','','No releases in this period.'));
+  scores.forEach(a=>{
+   let b=items.get(a.name);
+   if(!b){
+    b=button('',()=>profile(a.name),'portrait');
+    b.append(artistArtwork(a.name,a.own),node('span','impactTip'));items.set(a.name,b);
+   }
+   b.lastChild.textContent=a.name+' · '+a.total;
+   b.setAttribute('aria-label',a.name+', impact '+a.total);
+   b.style.setProperty('--size',Math.sqrt(a.total/scores[0].total));
+   b.onpointerenter=b.onfocus=()=>{
+    const tip=b.lastChild;tip.style.marginLeft='0px';
+    const rect=tip.getBoundingClientRect();
+    tip.style.marginLeft=Math.max(8-rect.left,Math.min(0,innerWidth-8-rect.right))+'px';
+   };
+   plot.append(b);
+  });
+  if(!reduce.matches)for(const b of plot.children){
+   const old=before.get(b),r=b.getBoundingClientRect();
+   b.animate([{transform:old?'translate('+(old.x-r.x)+'px,'+(old.y-r.y)+'px)':'scale(.5)'},{transform:'none'}],{duration:400,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
  }
- range.oninput=()=>{raceIndex=Number(range.value);stop();draw()};
- picker.onchange=draw;stop();draw();return root;
+ draw();return root;
 }
-
 function leaders(data){
  const box=node('section','leaders'),favs=favEvents(data);
  const acts=artists.map(impactOf);
- box.append(node('h2','','Artist impact'),node('small','','Cumulative songs, guest features and projects by release date. Replay the race or follow an artist.'),impactRace(acts));
+ box.append(node('h2','','Artist impact'),impactRace(acts));
  const days=new Set([...data.comments,...data.events].map(x=>new Date(x.at).toLocaleDateString('sv-SE')));
  if(days.size)box.append(node('h2','','Daily activity'));
  for(const day of [...days].sort().reverse()){
@@ -1412,28 +1407,32 @@ function snapshot(r,artist){
 }
 function drawCard(d){
  const c=node('canvas','trade');c.width=1080;c.height=1440;c.setAttribute('aria-label',d.name+' · '+d.credit);
- const ctx=c.getContext('2d'),red='#e50914';
+ const ctx=c.getContext('2d'),red='#f51119',ink='#050505';
  function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
  function type(msg,x,y,size,col='white',width=944,weight=800){
   ctx.font=weight+' '+size+'px Arial, sans-serif';ctx.fillStyle=col;ctx.fillText(String(msg),x,y,width);
  }
- rect(0,0,1080,1440,red);rect(38,38,1004,1364,'white');
- rect(70,90,56,16,red);rect(90,70,16,56,red);type('TAPPED IN',141,120,62,red);type('FM',481,89,25,red);
- type(d.artist?'ARTIST':'PROJECT',785,115,36,red,215);
- rect(70,156,940,635,red);type('FM',105,680,620,'white',870);
- rect(70,813,940,136,red);type(d.name,92,905,75,'white',895);
- type(d.credit,70,1003,38,red,620);type(d.label,731,1002,30,red,285);
- d.numbers.forEach(([n,l],i)=>{const x=72+i%3*318,y=1095+Math.floor(i/3)*116;type(n,x,y,68,red,290);type(l.toUpperCase(),x,y+36,23,red,285)});
- rect(70,1277,940,3,red);type('Shared by '+d.by,70,1327,31,red,485);
- type(new Date(d.at).toISOString().slice(0,16).replace('T',' ')+' UTC',580,1327,30,red,430);
- type('TAPPEDIN-FM.VERCEL.APP   /   LISTENER STATS ON THIS BROWSER',70,1370,21,red);
+ rect(0,0,1080,1440,'white');
+ ctx.save();ctx.translate(70,66);
+ for(const path of document.querySelectorAll('.wordmark svg path')){
+  ctx.save();ctx.fillStyle=path.getAttribute('fill')||'#000';
+  if(path.parentNode.tagName==='g')ctx.translate(73,9);
+  if(path.hasAttribute('transform'))ctx.translate(41,0);
+  ctx.fill(new Path2D(path.getAttribute('d')),'evenodd');ctx.restore();
+ }
+ type('FM',392,21,24,'#f51119');ctx.restore();
+  type(d.artist?'ARTIST':'PROJECT',785,115,36,red,215);
+ type(d.name,70,510,72,'black',940);
+ type(d.name,70,894,92,ink,940);
+ type(d.credit,70,955,40,ink,620);type(d.label,731,954,30,ink,279,500);
+ d.numbers.forEach(([n,l],i)=>{const x=72+i%3*318,y=1095+Math.floor(i/3)*116;type(n,x,y,68,ink,290);type(l.toUpperCase(),x,y+36,23,red,285)});
+ rect(70,1277,940,3,red);type('Shared by '+d.by,70,1327,31,ink,485);
+ type(new Date(d.at).toISOString().slice(0,16).replace('T',' ')+' UTC',580,1327,30,ink,430,500);
  const img=new Image();img.crossOrigin='anonymous';
  c.ready=new Promise(resolve=>{
   img.onload=()=>{
    ctx.save();ctx.beginPath();ctx.rect(70,156,940,635);ctx.clip();
-   const scale=Math.max(940/img.width,635/img.height);
-   ctx.drawImage(img,540-img.width*scale/2,473-img.height*scale/2,img.width*scale,img.height*scale);
-   ctx.globalAlpha=.78;rect(70,156,940,635,red);ctx.globalAlpha=1;
+   rect(70,156,940,635,'white');
    const k=Math.min(635/img.width,635/img.height);
    ctx.drawImage(img,540-img.width*k/2,473-img.height*k/2,img.width*k,img.height*k);ctx.restore();resolve(true);
   };
@@ -1454,7 +1453,6 @@ function cardDialog(r,artist){
  const alternatives=node('div','links');
  alternatives.append(button('Project',()=>cardDialog(r)));
  for(const name of r.artists)alternatives.append(button(name,()=>cardDialog(r,name)));
- if(artist){const link=node('a','','Artist link');link.href=location.pathname+'?artist='+encodeURIComponent(artist);alternatives.append(link)}
  modal('Trading card',alternatives,c,tools,info);
  c.ready.then(ok=>c.toBlob(blob=>{
   if(!blob)return;
@@ -1462,7 +1460,7 @@ function cardDialog(r,artist){
   panel.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
   const file=new File([blob],download.download,{type:'image/png'});
   if(navigator.canShare?.({files:[file]}))tools.append(button('Share image',()=>navigator.share({files:[file]}).catch(()=>{})));
-  info.textContent='1080 × 1440 PNG'+(ok?'':' · Artwork unavailable, using the FM monogram.');
+  info.textContent='1080 × 1440 PNG'+(ok?'':' · Artwork unavailable, using the title.');
  },'image/png'));
 }
 
