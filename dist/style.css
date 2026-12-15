@@ -1227,3 +1227,20 @@ body:has(.discovery){overflow:hidden}
  .tasteKey span{font-size:12px}
  .personOpen{gap:8px}.personOpen .avatar{width:44px;height:44px}
 }
+
+.zoneSetting{display:grid;gap:8px;min-width:0;font-weight:700}
+.zoneSetting select{width:100%;min-width:0;padding:12px;font-size:16px;border-radius:10px;background:var(--sheet);color:var(--ink);border:1px solid var(--hair)}
+.zoneSetting small{font-weight:400;color:var(--muted)}
+.identityForm{grid-template-columns:minmax(0,1fr)}
+.pollDuration{display:flex;justify-content:center;align-items:center;gap:4px;margin:14px 0 4px}
+.pollDuration .duration{min-width:55px;padding:10px 16px;border-radius:28px;font-size:14px;min-height:44px;font-weight:700}
+.pollDuration .duration[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pollDuration .duration[aria-pressed=true]:not(:first-child){background:#df0813;color:white}
+.post .pollBox{max-width:470px;margin-top:14px;display:grid;gap:8px}
+.singlePost .pollBox{max-width:none}
+.voteChoice{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:46px;background:linear-gradient(to right,var(--hair) var(--votes),transparent var(--votes));border:1px solid var(--hair);border-radius:12px;padding:10px 14px;font-size:15px}
+.voteChoice strong{min-width:0;overflow-wrap:anywhere}
+.voteChoice span{font-weight:700}
+.voteChoice[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.voteChoice:disabled{cursor:default;opacity:1}
+.pollBox small{display:block;color:var(--muted)}

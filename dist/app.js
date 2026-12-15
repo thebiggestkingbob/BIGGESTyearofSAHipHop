@@ -744,7 +744,94 @@ window.onSpotifyIframeApiReady=api=>{
 const script=node('script');script.src='https://open.spotify.com/embed/iframe-api/v1';
 script.onerror=()=>{failed=true;fallback()};document.head.append(script);
 accountIcon();
-const stamp=ms=>new Date(ms).toLocaleString('en-ZA',{dateStyle:'medium',timeStyle:'short'});
+
+// IANA zone.tab country mappings
+const zoneCountries={"Europe/Andorra":"AD","Asia/Dubai":"AE","Asia/Kabul":"AF","America/Antigua":"AG","America/Anguilla":"AI","Europe/Tirane":"AL","Asia/Yerevan":"AM","Africa/Luanda":"AO","Antarctica/McMurdo":"AQ","Antarctica/Casey":"AQ","Antarctica/Davis":"AQ","Antarctica/DumontDUrville":"AQ","Antarctica/Mawson":"AQ","Antarctica/Palmer":"AQ","Antarctica/Rothera":"AQ","Antarctica/Syowa":"AQ","Antarctica/Troll":"AQ","Antarctica/Vostok":"AQ","America/Argentina/Buenos_Aires":"AR","America/Argentina/Cordoba":"AR","America/Argentina/Salta":"AR","America/Argentina/Jujuy":"AR","America/Argentina/Tucuman":"AR","America/Argentina/Catamarca":"AR","America/Argentina/La_Rioja":"AR","America/Argentina/San_Juan":"AR","America/Argentina/Mendoza":"AR","America/Argentina/San_Luis":"AR","America/Argentina/Rio_Gallegos":"AR","America/Argentina/Ushuaia":"AR","Pacific/Pago_Pago":"AS","Europe/Vienna":"AT","Australia/Lord_Howe":"AU","Antarctica/Macquarie":"AU","Australia/Hobart":"AU","Australia/Melbourne":"AU","Australia/Sydney":"AU","Australia/Broken_Hill":"AU","Australia/Brisbane":"AU","Australia/Lindeman":"AU","Australia/Adelaide":"AU","Australia/Darwin":"AU","Australia/Perth":"AU","Australia/Eucla":"AU","America/Aruba":"AW","Europe/Mariehamn":"AX","Asia/Baku":"AZ","Europe/Sarajevo":"BA","America/Barbados":"BB","Asia/Dhaka":"BD","Europe/Brussels":"BE","Africa/Ouagadougou":"BF","Europe/Sofia":"BG","Asia/Bahrain":"BH","Africa/Bujumbura":"BI","Africa/Porto-Novo":"BJ","America/St_Barthelemy":"BL","Atlantic/Bermuda":"BM","Asia/Brunei":"BN","America/La_Paz":"BO","America/Kralendijk":"BQ","America/Noronha":"BR","America/Belem":"BR","America/Fortaleza":"BR","America/Recife":"BR","America/Araguaina":"BR","America/Maceio":"BR","America/Bahia":"BR","America/Sao_Paulo":"BR","America/Campo_Grande":"BR","America/Cuiaba":"BR","America/Santarem":"BR","America/Porto_Velho":"BR","America/Boa_Vista":"BR","America/Manaus":"BR","America/Eirunepe":"BR","America/Rio_Branco":"BR","America/Nassau":"BS","Asia/Thimphu":"BT","Africa/Gaborone":"BW","Europe/Minsk":"BY","America/Belize":"BZ","America/St_Johns":"CA","America/Halifax":"CA","America/Glace_Bay":"CA","America/Moncton":"CA","America/Goose_Bay":"CA","America/Blanc-Sablon":"CA","America/Toronto":"CA","America/Iqaluit":"CA","America/Atikokan":"CA","America/Winnipeg":"CA","America/Resolute":"CA","America/Rankin_Inlet":"CA","America/Regina":"CA","America/Swift_Current":"CA","America/Edmonton":"CA","America/Cambridge_Bay":"CA","America/Inuvik":"CA","America/Vancouver":"CA","America/Creston":"CA","America/Dawson_Creek":"CA","America/Fort_Nelson":"CA","America/Whitehorse":"CA","America/Dawson":"CA","Indian/Cocos":"CC","Africa/Kinshasa":"CD","Africa/Lubumbashi":"CD","Africa/Bangui":"CF","Africa/Brazzaville":"CG","Europe/Zurich":"CH","Africa/Abidjan":"CI","Pacific/Rarotonga":"CK","America/Santiago":"CL","America/Coyhaique":"CL","America/Punta_Arenas":"CL","Pacific/Easter":"CL","Africa/Douala":"CM","Asia/Shanghai":"CN","Asia/Urumqi":"CN","America/Bogota":"CO","America/Costa_Rica":"CR","America/Havana":"CU","Atlantic/Cape_Verde":"CV","America/Curacao":"CW","Indian/Christmas":"CX","Asia/Nicosia":"CY","Asia/Famagusta":"CY","Europe/Prague":"CZ","Europe/Berlin":"DE","Europe/Busingen":"DE","Africa/Djibouti":"DJ","Europe/Copenhagen":"DK","America/Dominica":"DM","America/Santo_Domingo":"DO","Africa/Algiers":"DZ","America/Guayaquil":"EC","Pacific/Galapagos":"EC","Europe/Tallinn":"EE","Africa/Cairo":"EG","Africa/El_Aaiun":"EH","Africa/Asmara":"ER","Europe/Madrid":"ES","Africa/Ceuta":"ES","Atlantic/Canary":"ES","Africa/Addis_Ababa":"ET","Europe/Helsinki":"FI","Pacific/Fiji":"FJ","Atlantic/Stanley":"FK","Pacific/Chuuk":"FM","Pacific/Pohnpei":"FM","Pacific/Kosrae":"FM","Atlantic/Faroe":"FO","Europe/Paris":"FR","Africa/Libreville":"GA","Europe/London":"GB","America/Grenada":"GD","Asia/Tbilisi":"GE","America/Cayenne":"GF","Europe/Guernsey":"GG","Africa/Accra":"GH","Europe/Gibraltar":"GI","America/Nuuk":"GL","America/Danmarkshavn":"GL","America/Scoresbysund":"GL","America/Thule":"GL","Africa/Banjul":"GM","Africa/Conakry":"GN","America/Guadeloupe":"GP","Africa/Malabo":"GQ","Europe/Athens":"GR","Atlantic/South_Georgia":"GS","America/Guatemala":"GT","Pacific/Guam":"GU","Africa/Bissau":"GW","America/Guyana":"GY","Asia/Hong_Kong":"HK","America/Tegucigalpa":"HN","Europe/Zagreb":"HR","America/Port-au-Prince":"HT","Europe/Budapest":"HU","Asia/Jakarta":"ID","Asia/Pontianak":"ID","Asia/Makassar":"ID","Asia/Jayapura":"ID","Europe/Dublin":"IE","Asia/Jerusalem":"IL","Europe/Isle_of_Man":"IM","Asia/Kolkata":"IN","Indian/Chagos":"IO","Asia/Baghdad":"IQ","Asia/Tehran":"IR","Atlantic/Reykjavik":"IS","Europe/Rome":"IT","Europe/Jersey":"JE","America/Jamaica":"JM","Asia/Amman":"JO","Asia/Tokyo":"JP","Africa/Nairobi":"KE","Asia/Bishkek":"KG","Asia/Phnom_Penh":"KH","Pacific/Tarawa":"KI","Pacific/Kanton":"KI","Pacific/Kiritimati":"KI","Indian/Comoro":"KM","America/St_Kitts":"KN","Asia/Pyongyang":"KP","Asia/Seoul":"KR","Asia/Kuwait":"KW","America/Cayman":"KY","Asia/Almaty":"KZ","Asia/Qyzylorda":"KZ","Asia/Qostanay":"KZ","Asia/Aqtobe":"KZ","Asia/Aqtau":"KZ","Asia/Atyrau":"KZ","Asia/Oral":"KZ","Asia/Vientiane":"LA","Asia/Beirut":"LB","America/St_Lucia":"LC","Europe/Vaduz":"LI","Asia/Colombo":"LK","Africa/Monrovia":"LR","Africa/Maseru":"LS","Europe/Vilnius":"LT","Europe/Luxembourg":"LU","Europe/Riga":"LV","Africa/Tripoli":"LY","Africa/Casablanca":"MA","Europe/Monaco":"MC","Europe/Chisinau":"MD","Europe/Podgorica":"ME","America/Marigot":"MF","Indian/Antananarivo":"MG","Pacific/Majuro":"MH","Pacific/Kwajalein":"MH","Europe/Skopje":"MK","Africa/Bamako":"ML","Asia/Yangon":"MM","Asia/Ulaanbaatar":"MN","Asia/Hovd":"MN","Asia/Macau":"MO","Pacific/Saipan":"MP","America/Martinique":"MQ","Africa/Nouakchott":"MR","America/Montserrat":"MS","Europe/Malta":"MT","Indian/Mauritius":"MU","Indian/Maldives":"MV","Africa/Blantyre":"MW","America/Mexico_City":"MX","America/Cancun":"MX","America/Merida":"MX","America/Monterrey":"MX","America/Matamoros":"MX","America/Chihuahua":"MX","America/Ciudad_Juarez":"MX","America/Ojinaga":"MX","America/Mazatlan":"MX","America/Bahia_Banderas":"MX","America/Hermosillo":"MX","America/Tijuana":"MX","Asia/Kuala_Lumpur":"MY","Asia/Kuching":"MY","Africa/Maputo":"MZ","Africa/Windhoek":"NA","Pacific/Noumea":"NC","Africa/Niamey":"NE","Pacific/Norfolk":"NF","Africa/Lagos":"NG","America/Managua":"NI","Europe/Amsterdam":"NL","Europe/Oslo":"NO","Asia/Kathmandu":"NP","Pacific/Nauru":"NR","Pacific/Niue":"NU","Pacific/Auckland":"NZ","Pacific/Chatham":"NZ","Asia/Muscat":"OM","America/Panama":"PA","America/Lima":"PE","Pacific/Tahiti":"PF","Pacific/Marquesas":"PF","Pacific/Gambier":"PF","Pacific/Port_Moresby":"PG","Pacific/Bougainville":"PG","Asia/Manila":"PH","Asia/Karachi":"PK","Europe/Warsaw":"PL","America/Miquelon":"PM","Pacific/Pitcairn":"PN","America/Puerto_Rico":"PR","Asia/Gaza":"PS","Asia/Hebron":"PS","Europe/Lisbon":"PT","Atlantic/Madeira":"PT","Atlantic/Azores":"PT","Pacific/Palau":"PW","America/Asuncion":"PY","Asia/Qatar":"QA","Indian/Reunion":"RE","Europe/Bucharest":"RO","Europe/Belgrade":"RS","Europe/Kaliningrad":"RU","Europe/Moscow":"RU","Europe/Simferopol":"UA","Europe/Kirov":"RU","Europe/Volgograd":"RU","Europe/Astrakhan":"RU","Europe/Saratov":"RU","Europe/Ulyanovsk":"RU","Europe/Samara":"RU","Asia/Yekaterinburg":"RU","Asia/Omsk":"RU","Asia/Novosibirsk":"RU","Asia/Barnaul":"RU","Asia/Tomsk":"RU","Asia/Novokuznetsk":"RU","Asia/Krasnoyarsk":"RU","Asia/Irkutsk":"RU","Asia/Chita":"RU","Asia/Yakutsk":"RU","Asia/Khandyga":"RU","Asia/Vladivostok":"RU","Asia/Ust-Nera":"RU","Asia/Magadan":"RU","Asia/Sakhalin":"RU","Asia/Srednekolymsk":"RU","Asia/Kamchatka":"RU","Asia/Anadyr":"RU","Africa/Kigali":"RW","Asia/Riyadh":"SA","Pacific/Guadalcanal":"SB","Indian/Mahe":"SC","Africa/Khartoum":"SD","Europe/Stockholm":"SE","Asia/Singapore":"SG","Atlantic/St_Helena":"SH","Europe/Ljubljana":"SI","Arctic/Longyearbyen":"SJ","Europe/Bratislava":"SK","Africa/Freetown":"SL","Europe/San_Marino":"SM","Africa/Dakar":"SN","Africa/Mogadishu":"SO","America/Paramaribo":"SR","Africa/Juba":"SS","Africa/Sao_Tome":"ST","America/El_Salvador":"SV","America/Lower_Princes":"SX","Asia/Damascus":"SY","Africa/Mbabane":"SZ","America/Grand_Turk":"TC","Africa/Ndjamena":"TD","Indian/Kerguelen":"TF","Africa/Lome":"TG","Asia/Bangkok":"TH","Asia/Dushanbe":"TJ","Pacific/Fakaofo":"TK","Asia/Dili":"TL","Asia/Ashgabat":"TM","Africa/Tunis":"TN","Pacific/Tongatapu":"TO","Europe/Istanbul":"TR","America/Port_of_Spain":"TT","Pacific/Funafuti":"TV","Asia/Taipei":"TW","Africa/Dar_es_Salaam":"TZ","Europe/Kyiv":"UA","Africa/Kampala":"UG","Pacific/Midway":"UM","Pacific/Wake":"UM","America/New_York":"US","America/Detroit":"US","America/Kentucky/Louisville":"US","America/Kentucky/Monticello":"US","America/Indiana/Indianapolis":"US","America/Indiana/Vincennes":"US","America/Indiana/Winamac":"US","America/Indiana/Marengo":"US","America/Indiana/Petersburg":"US","America/Indiana/Vevay":"US","America/Chicago":"US","America/Indiana/Tell_City":"US","America/Indiana/Knox":"US","America/Menominee":"US","America/North_Dakota/Center":"US","America/North_Dakota/New_Salem":"US","America/North_Dakota/Beulah":"US","America/Denver":"US","America/Boise":"US","America/Phoenix":"US","America/Los_Angeles":"US","America/Anchorage":"US","America/Juneau":"US","America/Sitka":"US","America/Metlakatla":"US","America/Yakutat":"US","America/Nome":"US","America/Adak":"US","Pacific/Honolulu":"US","America/Montevideo":"UY","Asia/Samarkand":"UZ","Asia/Tashkent":"UZ","Europe/Vatican":"VA","America/St_Vincent":"VC","America/Caracas":"VE","America/Tortola":"VG","America/St_Thomas":"VI","Asia/Ho_Chi_Minh":"VN","Pacific/Efate":"VU","Pacific/Wallis":"WF","Pacific/Apia":"WS","Asia/Aden":"YE","Indian/Mayotte":"YT","Africa/Johannesburg":"ZA","Africa/Lusaka":"ZM","Africa/Harare":"ZW"};
+function zoneNow(){return user()?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}
+function flagFor(z){
+ const cc=zoneCountries[z];return cc?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):'';
+}
+function stamp(ms,z=zoneNow()){
+ const d=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,month:'short',day:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ms).map(x=>[x.type,x.value]));
+ return d.day+' '+d.month+" '"+d.year+' · '+d.hour+':'+d.minute;
+}
+function timeSetting(p){
+ const label=node('label','zoneSetting','Time zone'),select=node('select'),sample=node('small');
+ select.setAttribute('aria-label','Time zone');
+ const names=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames(['en'],{type:'region'}):null;
+ const zones=Object.entries(zoneCountries).map(([z,cc])=>[z,(names?.of(cc)||cc)+' · '+z.split('/').at(-1).replaceAll('_',' ')]).sort((a,b)=>a[1].localeCompare(b[1]));
+ select.append(new Option('Automatic · '+Intl.DateTimeFormat().resolvedOptions().timeZone,''),new Option('UTC','UTC'));
+ for(const [z,name] of zones){
+  try{new Intl.DateTimeFormat('en',{timeZone:z})}catch{continue}
+  select.append(new Option(flagFor(z)+' '+name,z));
+ }
+ select.value=p.zone||'';
+ select.onchange=()=>{const z=select.value||Intl.DateTimeFormat().resolvedOptions().timeZone;sample.textContent=flagFor(z)+' '+stamp(Date.now(),z)+' · '+z};
+ select.onchange();label.append(select,sample);return {label,select};
+}
+function printTime(ctx,ms,z,right,y){
+ z=z||zoneNow();ctx.save();ctx.textAlign='right';ctx.fillStyle='#090909';ctx.font='400 30px Arial,sans-serif';
+ const date=stamp(ms,z);ctx.fillText(date,right,y);const x=right-ctx.measureText(date).width-16;
+ if(zoneCountries[z]==='ZA'){
+  ctx.translate(x-51,y-31);ctx.scale(1.7,1.7);ctx.beginPath();ctx.rect(0,0,30,20);ctx.clip();
+  ctx.fillStyle='#e03c31';ctx.fillRect(0,0,30,10);ctx.fillStyle='#001489';ctx.fillRect(0,10,30,10);
+  for(const [color,w] of [['white',10],['#007749',6]]){
+   ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(-6,-4);ctx.lineTo(15,10);ctx.lineTo(-6,24);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(15,10);ctx.lineTo(30,10);ctx.stroke();
+  }
+  for(const [color,a] of [['#ffb81c',11.4],['#000',9]]){
+   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,10-a*2/3);ctx.lineTo(a,10);ctx.lineTo(0,10+a*2/3);ctx.fill();
+  }
+ }else{ctx.font='32px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.fillText(flagFor(z)||z,x,y,95)}
+ ctx.restore();
+}
+function printName(ctx,msg,x,y,width,center=false,size=38,weight=800){
+ ctx.save();ctx.fillStyle='#090909';ctx.textAlign=center?'center':'left';ctx.font=weight+' '+size+'px Arial,sans-serif';
+ const lines=[];let line='';
+ for(const word of msg.trim().split(/\s+/)){
+  const next=line?line+' '+word:word;
+  if(ctx.measureText(next).width<=width){line=next;continue}
+  if(line)lines.push(line);line='';
+  for(const char of word){if(ctx.measureText(line+char).width>width){lines.push(line);line=''}line+=char}
+ }
+ if(line)lines.push(line);
+ lines.forEach((l,i)=>ctx.fillText(l,x,y+(i-(center?(lines.length-1)/2:0))*(size+5)));
+ ctx.restore();return lines.length;
+}
+function pollBox(item){
+ const poll=item.poll,m=item.match,box=node('section','pollBox'),status=node('small'),alert=node('small');
+ const choices=m.ids.map((id,i)=>{
+  const b=button('',()=>vote(i),'voteChoice');
+  b.append(node('strong','',m.isArtist?id:releases.find(r=>r.key===id).title),node('span'));return b
+ });
+ function vote(choice){
+  if(Date.now()>=poll.ends)return paint();
+  if(!user())return signIn(()=>vote(choice));
+  const old=poll.votes;
+  poll.votes=old.filter(v=>v.key!==user().key).concat({key:user().key,choice});
+  try{localStorage.setItem('biggest:v2',JSON.stringify(db));alert.textContent=''}
+  catch{poll.votes=old;alert.textContent='Browser storage is full. Your vote was not saved.'}
+  refreshPolls();
+ }
+ function paint(){
+  const mins=Math.ceil((poll.ends-Date.now())/60000),closed=mins<=0,total=poll.votes.length;
+  const mine=poll.votes.find(v=>v.key===user()?.key)?.choice;
+  const first=total?Math.round(100*poll.votes.filter(v=>v.choice===0).length/total):0;
+  choices.forEach((b,i)=>{
+   const percent=i&&total?100-first:first;
+   b.disabled=closed;b.setAttribute('aria-pressed',String(i===mine));b.style.setProperty('--votes',(mine!=null||closed?percent:0)+'%');
+   b.lastChild.textContent=mine!=null||closed?percent+'%':'Vote';
+  });
+  const left=mins>=1440?Math.floor(mins/1440)+'d '+Math.floor(mins%1440/60)+'h':mins>=60?Math.floor(mins/60)+'h '+mins%60+'m':mins+'m';
+  status.textContent=count(total,'vote')+' · '+(closed?'Poll closed':left+' left')+(mine!=null&&!closed?' · Tap to change your vote':'');status.title=stamp(poll.ends);
+ }
+ box.refresh=paint;status.role='status';alert.role='alert';
+ box.append(node('strong','',m.isArtist?'Who’s your pick?':'Which project gets your vote?'),...choices,status,alert);
+ paint();return box;
+}
+function refreshPolls(){document.querySelectorAll('.pollBox').forEach(el=>el.refresh())}
+setInterval(refreshPolls,10000);document.addEventListener('visibilitychange',refreshPolls);
+
 function record(verb,t){
  db.activity.unshift({verb,id:t.id,name:user()?.name||null,at:Date.now()});
 }
@@ -899,7 +986,7 @@ function matchCard(item){
  type('VS',540,358,60,red,86,900,'center');
  const images=pair.map((x,i)=>{
   const left=i?612:60,top=146,w=408;
-  type(names[i],left+w/2,619,46,ink,445,800,'center');
+  printName(ctx,names[i],left+w/2,651,455,true);
   ctx.fillStyle='#eee';ctx.fillRect(left,top,w,w);type(names[i].slice(0,1),left+w/2,415,170,ink,w,800,'center');
   return new Promise(resolve=>{
    const img=new Image();img.crossOrigin='anonymous';
@@ -909,14 +996,14 @@ function matchCard(item){
   });
  });
  rows.forEach((label,i)=>{
-  const [a,b]=m.stats.map(s=>s[label]),y=706+i*610/rows.length;
+  const [a,b]=m.stats.map(s=>s[label]),y=786+i*552/rows.length;
   type(a.toLocaleString(),60,y,49,a>b?red:ink,260);
   type(b.toLocaleString(),1020,y,49,b>a?red:ink,260,800,'right');
   type(label,540,y,37,ink,425,400,'center');
   ctx.fillStyle='#ddd';ctx.fillRect(60,y+21,960,2);
  });
  type('Shared by '+item.name,60,1380,30,ink,485);
- type(stamp(item.at),1020,1380,29,ink,447,400,'right');
+ printTime(ctx,item.at,item.zone,1020,1380);
  canvas.ready=Promise.all(images);return canvas;
 }
 function saveMatch(canvas){
@@ -1032,10 +1119,11 @@ function editProfile(p){
    photo=c.toDataURL('image/jpeg',.83);pic.replaceChildren(...avatar({name:p.name,photo}).childNodes);warn.textContent='';
   }catch{warn.textContent='Choose a JPEG or PNG photo.'}finally{URL.revokeObjectURL(url);submit.disabled=false}
  };
- form.append(pic,file,button('Remove photo',()=>{photo=null;pic.textContent=p.name[0];file.value=''}),bio,warn,submit);
+ const tz=timeSetting(p);
+ form.append(pic,file,button('Remove photo',()=>{photo=null;pic.textContent=p.name[0];file.value=''}),bio,tz.label,warn,submit);
  form.onsubmit=e=>{
-  e.preventDefault();const old=[p.photo,p.bio];p.photo=photo;p.bio=bio.value.trim();
-  try{localStorage.setItem('biggest:v2',JSON.stringify(db))}catch{[p.photo,p.bio]=old;warn.textContent='Browser storage is full. Remove the photo and retry.';return}
+  e.preventDefault();const old=[p.photo,p.bio,p.zone];p.zone=tz.select.value;p.photo=photo;p.bio=bio.value.trim();
+  try{localStorage.setItem('biggest:v2',JSON.stringify(db))}catch{[p.photo,p.bio,p.zone]=old;warn.textContent='Browser storage is full. Remove the photo and retry.';return}
   save();panel.close();
  };
  modal('Edit profile',form,button('Social links',()=>editLinks(p)),themeButton(),button('Sign out',()=>{db.session=null;changeView('charts');save()}));
@@ -1094,6 +1182,7 @@ function postContent(item,group,p,detail=false){
   const card=item.match?matchCard(item):drawCard(item.card);card.classList.add('feedCard');
   action.append(card);post.append(action);
   if(detail)post.append(button(item.match?'Explore comparison':'Open card',()=>openShared(item),'exploreShared'));
+  if(item.poll)post.append(pollBox(item));
   if(item.match)post.append(saveMatch(card));
  }else if(item.verb==='favourite'){
   const name=item.id.slice(7),own=releases.filter(r=>r.artists.includes(name));
@@ -1109,7 +1198,7 @@ function postContent(item,group,p,detail=false){
  const anchor=group.anchor||item;
  if(!item.match&&!item.card)post.classList.add('musicActivity');
  post.append(socialBar(anchor,post,detail,open));
- if(!detail)post.onclick=e=>{if(!e.target.closest('button,a,input,form,.discussion,.recentStrip')&&!window.getSelection()?.toString())open()};
+ if(!detail)post.onclick=e=>{if(!e.target.closest('button,a,input,form,.discussion,.recentStrip,.pollBox')&&!window.getSelection()?.toString())open()};
  return post;
 }
 function feed(p,tab){
@@ -1523,7 +1612,7 @@ function vsButton(artist,item){
  const b=button('VS',()=>compare(artist,item),'quickVS');b.setAttribute('aria-label','Compare '+(artist?item:item.title));return b;
 }
 function matchup(x,artist){return artist?artistArtwork(x,impactOf(x).own):cover(x)}
-function compare(isArtist,initial,opponent,shared){
+function compare(isArtist,initial,opponent,shared,pollHours=0){
  const pool=isArtist?artists:releases;
  const pair=[initial||pool[0],opponent||pool.find(x=>x!==(initial||pool[0]))];
  const wrap=node('section','versus'),sides=node('div','match'),stats=node('div','comparison');
@@ -1561,9 +1650,11 @@ function compare(isArtist,initial,opponent,shared){
   return {isArtist,ids:pair.map(x=>isArtist?x:x.key),stats:shared||pair.map(fields)};
  }
  function post(){
-  if(!user())return signIn(()=>compare(isArtist,...pair,shared));
+  if(!user())return signIn(()=>compare(isArtist,...pair,shared,pollHours));
   const match=snapshotPair();
-  db.activity.unshift({verb:'shared',name:user().name,at:Date.now(),match});save();
+  const at=Date.now(),entry={verb:'shared',name:user().name,at,zone:zoneNow(),match};
+  if(pollHours)entry.poll={ends:at+pollHours*3600000,votes:[]};
+  db.activity.unshift(entry);save();
   panel.close();followingOnly=false;changeView('feed');
  }
  function fields(x){
@@ -1594,7 +1685,19 @@ function compare(isArtist,initial,opponent,shared){
  }
  stats.setAttribute('aria-live','polite');
  const download=node('div','comparisonExport');
- wrap.append(modes,sides,tray,button('Share to Feed',post,'button primary vsPost'),download,stats,node('small','scope','All releases · Listener activity on this device'));
+ const duration=node('div','pollDuration');
+ duration.setAttribute('role','group');duration.setAttribute('aria-label','Comparison poll duration');
+ const publish=button('Share to Feed',post,'button primary vsPost');
+ function selectDuration(hours){
+  pollHours=hours;
+  for(const b of duration.children)b.setAttribute('aria-pressed',String(+b.dataset.hours===hours));
+  publish.textContent=hours?'Share poll to Feed':'Share to Feed';
+ }
+ for(const [hours,label] of [[0,'No poll'],[24,'24h'],[168,'7d']]){
+  const b=button(label,()=>selectDuration(hours),'duration');b.dataset.hours=hours;duration.append(b);
+ }
+ selectDuration(pollHours);
+ wrap.append(modes,sides,tray,duration,publish,download,stats,node('small','scope','All releases · Listener activity on this device'));
  render();modal(isArtist?'Artist vs artist':'Project vs project',wrap);
 }
 let expandedArtist;
@@ -1792,7 +1895,7 @@ function snapshot(r,artist){
  const ids=new Set([...tt.map(t=>t.id),...projects.map(x=>albumItem(x).id)]);
  const sum=tt.reduce((n,t)=>n+(db.plays[t.id]||0),0),comments=db.comments.filter(c=>ids.has(c.id)).length;
  const likes=db.people.reduce((n,p)=>n+p.likes.filter(id=>ids.has(id)).length,0);
- return {key:r.key,artist,name:artist||r.title,credit:artist?'Artist impact · '+a.total:r.artists.join(' · '),art:artist&&ARTIST_INFO[artist]?.portrait||r.art,by:user()?.name||'Guest',at:Date.now(),
+ return {key:r.key,artist,name:artist||r.title,credit:artist?'Artist impact · '+a.total:r.artists.join(' · '),art:artist&&ARTIST_INFO[artist]?.portrait||r.art,by:user()?.name||'Guest',at:Date.now(),zone:zoneNow(),
   numbers:[[sum,'Plays'],[likes,'Music likes'],[comments,'Comments'],[a?a.songs:tt.length,'Songs'],[a?a.features:db.people.filter(p=>p.likes.includes(albumItem(r).id)).length,a?'Features':'Project likes'],[a?a.albums:new Set(db.activity.filter(e=>e.verb==='played'&&ids.has(e.id)&&e.name).map(e=>e.name)).size,a?'Projects':'Listeners']],
   label:artist?count(artistLikes(artist),'artist like'):''};
 }
@@ -1813,12 +1916,12 @@ function drawCard(d){
  }
  type('FM',392,21,24,'#f51119');ctx.restore();
   type(d.artist?'ARTIST':'PROJECT',785,115,36,red,215);
- type(d.name,70,510,72,'black',940);
- type(d.name,70,894,92,ink,940);
- type(d.credit,70,955,40,ink,d.artist?620:940);if(d.artist)type(d.label,731,954,30,ink,279,500);
+ printName(ctx,d.name,540,485,940,true);
+ const nameRows=printName(ctx,d.name,70,856,940);
+ const baseline=856+nameRows*43+12;printName(ctx,d.credit,70,baseline,d.artist?620:940,false,31,500);if(d.artist)type(d.label,731,baseline,30,ink,279,500);
  d.numbers.forEach(([n,l],i)=>{const x=72+i%3*318,y=1095+Math.floor(i/3)*116;type(n,x,y,68,ink,290);type(l.toUpperCase(),x,y+36,23,red,285,400)});
  rect(70,1277,940,3,red);type('Shared by '+d.by,70,1327,31,ink,485);
- type(new Date(d.at).toISOString().slice(0,16).replace('T',' ')+' UTC',580,1327,30,ink,430,500);
+ printTime(ctx,d.at,d.zone,1010,1327);
  const img=new Image();img.crossOrigin='anonymous';
  c.ready=new Promise(resolve=>{
   img.onload=()=>{
@@ -1835,7 +1938,7 @@ function cardDialog(r,artist){
  const d=snapshot(r,artist),c=drawCard(d),tools=node('div','links'),info=node('small','','Preparing 1080 × 1440 PNG…');
  const post=button('Post to Feed',()=>{
   if(!user())return signIn(()=>cardDialog(r,artist));
-  d.at=Date.now();d.by=user().name;
+  d.at=Date.now();d.by=user().name;d.zone=zoneNow();
   db.activity.unshift({verb:'shared',name:d.by,at:d.at,id:albumItem(r).id,card:d});save();
   panel.close();if(theatre.open)theatre.close();followingOnly=false;changeView('feed');
  },'button primary');
