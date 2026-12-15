@@ -1145,3 +1145,85 @@ body[data-view=about] #wash{display:none}
 .recentStrip .songPost{min-width:0}
 #social .postHead small,#listener .postHead small{font-variant-numeric:tabular-nums}
 @media(max-width:600px){.fmGuide .fmTopics details:not([open]) .tourImage{display:none}.socialTabs button{padding-inline:3px}.impactActions button{padding-inline:7px}}
+
+/* Listener directory */
+body:has(.discovery){overflow:hidden}
+#panel:has(.discovery){width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;inset:0;margin:0;border-radius:0;padding:0 max(18px,5vw) calc(40px + env(safe-area-inset-bottom));background:var(--paper);overscroll-behavior:contain}
+#panel:has(.discovery) .panel-head{position:sticky;top:0;background:var(--paper);max-width:850px;z-index:2;padding:calc(16px + env(safe-area-inset-top)) 0 14px;margin:auto}
+#panel:has(.discovery) .panel-head h2{margin:0;font-size:clamp(19px,4vw,30px)}
+.discovery{max-width:740px;margin:4vh auto 0}
+.invite h2{font-size:clamp(38px,7vw,72px);letter-spacing:-.07em;line-height:.98;margin:0}
+.invite p{max-width:47ch;color:var(--muted);line-height:1.45}
+.invite .plain,.invite .primary{display:inline-block;margin:4px 18px 8px 0;font-weight:700}
+.invite small{display:block}
+.discovery>input{margin:26px 0 12px;border-radius:32px;background:var(--hair)}
+.personRow,.personOpen,.postActions,.postReply,.saveMatch,.tasteHeader,.tasteKeys,.tasteBar,.conversation form{display:flex;align-items:center}
+.personRow,.tasteHeader{justify-content:space-between;gap:12px}
+.personRow{padding:14px 0;border-bottom:1px solid var(--hair)}
+.personOpen{text-align:left;gap:14px;min-width:0;flex:1;overflow-wrap:anywhere}
+.personOpen .avatar{width:54px;height:54px}
+.personOpen small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--muted)}
+.followAction{background:var(--ink);color:var(--paper);font-weight:bold;min-height:44px;padding:0 18px;border-radius:32px}
+.followAction[aria-pressed=true]{background:transparent;color:var(--ink);border:1px solid var(--hair)}
+.followAction:hover{background:#df0813;color:white}
+/* Onboarding */
+.taste{margin:24px 0 16px}
+.tasteHeader button,.tasteKey span{font-size:13px}
+.tasteHeader button{min-height:40px;font-weight:bold}
+.tasteBar{border-radius:12px;overflow:hidden;height:10px;margin:6px 0 10px}
+.tasteBar span{height:100%;background:var(--red)}
+.tasteBar span:nth-child(2){background:var(--ink)}
+.tasteBar span:last-child{background:var(--hair)}
+.tasteKey{flex:1;text-align:left;min-width:0}
+.tasteKey b,.tasteKey span{display:block}
+.tasteKey b{font-size:clamp(23px,4vw,34px);letter-spacing:-.06em}
+.tasteKey:first-child b,.tasteKey[aria-expanded=true]{color:var(--red)}
+.tasteKey:last-child{text-align:right}
+.tasteKey:nth-child(2){text-align:center}
+.tasteKey:last-child b{color:var(--muted)}
+.tasteResults{display:flex;overflow-x:auto;gap:12px;scrollbar-width:thin}
+.tasteCover{flex:0 0 106px;min-width:0;align-self:flex-start;font-size:13px;font-weight:600;text-align:left;margin:14px 0;overflow-wrap:anywhere}
+.tasteCover .cover{width:100%;margin-bottom:6px}
+/* Post details */
+.readingPost #listener,.readingPost #social{display:none}
+.singlePost{max-width:680px;margin:0 auto;padding:20px 0}
+.returnPost,.readPost,.exploreShared,.saveMatch a,.saveMatch button{font-weight:700;font-size:14px;min-height:42px;display:inline-flex;align-items:center}
+.postTime{margin-left:auto;color:var(--muted);font-size:12px;min-height:32px}
+.postTime:hover,.readPost:hover,.returnPost:hover{color:var(--red)}
+.post .cardLink{max-width:470px;text-align:left}
+.singlePost .post .cardLink{max-width:none}
+.postActions{gap:18px;margin-top:8px}
+.postActions .icon{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:auto;min-width:44px;font-size:14px;min-height:44px}
+.postActions .icon[aria-pressed=true] svg{fill:currentColor}
+.postActions .readPost{margin-left:auto}
+.discussion{border-top:1px solid var(--hair);margin-top:12px}
+.post>.discussion .postActions{margin-top:2px}
+.post .conversation form{margin:12px 0;gap:10px}
+.conversation input{min-width:0;flex:1;border:0;padding:12px;border-radius:14px;background:var(--hair);font-size:16px}
+.postReply{flex-wrap:wrap;gap:6px;padding:10px 0}
+.post .postReply p{flex:1 0 100%;white-space:pre-wrap;margin:0;font-size:16px}
+.post .saveMatch,.comparisonExport .saveMatch{gap:18px;flex-wrap:wrap}
+.comparisonExport .saveMatch{justify-content:center}
+.saveMatch a{text-decoration:none;cursor:pointer}
+.saveMatch a:not([href]){pointer-events:none;opacity:.45}
+.saveMatch small:empty{display:none}
+.duelCard{border:1px solid var(--hair)}
+.singlePost .post{margin:0}
+.singlePost .feedCard{max-width:100%}
+#about .fmGuide{display:block;padding:70px 0}
+#about .fmGuide>div:first-child{position:static;margin-bottom:4vh}
+.fmChapter{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:clamp(32px,7vh,92px) 0}
+.fmChapter:nth-child(even) .chapterText{order:2}
+.fmChapter h3{font-size:clamp(32px,4.5vw,70px);line-height:.97;letter-spacing:-.065em;margin:14px 0}
+.fmChapter .tourImage{width:100%;margin:0 auto;max-width:470px}
+.fmChapter .sampleTrack{grid-template-columns:40px 22% minmax(0,1fr)}
+.fmChapter .sampleTrack strong{font-size:clamp(16px,1.8vw,27px)}
+@media(max-width:730px){
+ .fmChapter{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+ .fmChapter:nth-child(even) .chapterText{order:0}
+ .fmChapter .tourImage{width:90%;max-width:365px}
+ .fmChapter .scene{min-height:0}
+ .postActions{gap:10px}
+ .tasteKey span{font-size:12px}
+ .personOpen{gap:8px}.personOpen .avatar{width:44px;height:44px}
+}
