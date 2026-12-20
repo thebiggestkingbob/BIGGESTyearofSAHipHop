@@ -519,8 +519,8 @@ fmNotice.role='status';document.body.append(fmNotice);
 function fmWarn(s){fmNotice.textContent=s;fmNotice.hidden=!s}
 fmWarn('');
 function fmProfile(p){
- const {likes,artists,following,known,unheard,bio,photo,links,zone}=p;
- return {likes,artists,following,known,unheard,bio,photo,links,zone};
+ const {likes,artists,following,known,unheard,bio,photo,links,zone,displayName}=p;
+ return {likes,artists,following,known,unheard,bio,photo,links,zone,displayName};
 }
 function fmWrite(task){
  const owner=fmUid;fmVersion++;
@@ -564,7 +564,7 @@ function fmZone(z){try{new Intl.DateTimeFormat('en',{timeZone:z});return z}catch
 function fmPerson({name,id,profile:p}){
  const list=k=>Array.isArray(p[k])?[...new Set(p[k].filter(x=>typeof x==='string'))]:[];
  const links=Object.fromEntries(Object.entries(p.links||{}).filter(([k,v])=>['Instagram','YouTube','X'].includes(k)&&typeof v==='string'&&/^https:\/\/(www\.)?(instagram\.com|youtube\.com|x\.com)\//i.test(v)));
- return {uid:id,key:name.toLowerCase(),name,likes:list('likes').filter(x=>itemsById.has(x)),artists:list('artists').filter(x=>artists.includes(x)),known:list('known'),unheard:list('unheard'),following:list('following'),links,zone:fmZone(p.zone),bio:String(p.bio||'').slice(0,170),photo:typeof p.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photo)?p.photo:''};
+ return {uid:id,key:name.toLowerCase(),name,displayName:String(p.displayName||'').trim().slice(0,32),likes:list('likes').filter(x=>itemsById.has(x)),artists:list('artists').filter(x=>artists.includes(x)),known:list('known'),unheard:list('unheard'),following:list('following'),links,zone:fmZone(p.zone),bio:String(p.bio||'').slice(0,170),photo:typeof p.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photo)?p.photo:''};
 }
 function fmHydrate(profiles,events,responses){
  const people=profiles.map(fmPerson),byId=new Map(people.map(p=>[p.uid,p]));
@@ -647,32 +647,30 @@ async function fmLogout(){
  if(error){fmWarn('Sign out failed. Try again.');return}
  location.reload();
 }
-function fmSetup(done){
- const form=node('form','fmForm'),name=fmField('text','Listener name','nickname'),warn=node('small'),submit=node('button','button primary','Continue');
- name.maxLength=32;warn.role='alert';
- form.append(name,node('small','','Your profile, listening activity, likes, follows and comments will be public. Your email stays private.'),submit,warn);
- form.onsubmit=async e=>{
-  e.preventDefault();if(!name.value.trim())return;
-  submit.disabled=true;
-  const {error}=await fm.from('fm_listeners').insert({name:name.value.trim()});
-  if(error&&error.code!=='23505'){warn.textContent='Unable to save your profile. Try again.';submit.disabled=false;return}
-  try{await fmRead(true);if(user())return preferences(user(),done);
-   warn.textContent='That name is taken. Try a different one.'
-  }catch{warn.textContent='Could not load your account.'}
-  submit.disabled=false;
- };
- modal('Your listener profile',form,button('Sign out',fmLogout));
-}
+// Authenticate first. A random handle keeps emails and Google names private.
 async function fmSession(session,done){
- fmUid=session?.user.id||null;
+ const uid=session?.user.id||null;
+ fmUid=uid;
  await fmRead(true);
- if(!fmUid)return;
- if(!user())return fmSetup(done);
- if(panel.open)panel.close();done?.();
+ if(!uid||fmUid!==uid)return;
+ for(let attempt=0;!user()&&attempt<3;attempt++){
+  const name='listener_'+crypto.randomUUID().slice(0,8);
+  const {error}=await fm.from('fm_listeners').insert({name});
+  // Another tab may have created the listener while we were loading.
+  if(error&&error.code!=='23505')throw error;
+  await fmRead(true);
+  if(fmUid!==uid)return;
+ }
+ if(!user())throw Error('Listener unavailable');
+ if(panel.open)panel.close();
+ done?.();
+}
+function listenerLabel(name){
+ return db.people.find(p=>p.name===name)?.displayName||name;
 }
 function signIn(done,create=false){
  if(!fm)return modal('+TAP IN',node('p','','Sign-in is unavailable. Please reload the page.'));
- if(fmUid&&!user())return fmSetup(done);
+ if(fmUid&&!user())return fmSession({user:{id:fmUid}},done).catch(()=>fmWarn('Unable to load your profile. Please retry.'));
  const form=node('form','fmForm'),email=fmField('email','Email','email'),pass=fmField('password','Password',create?'new-password':'current-password');
  const submit=node('button','button primary',create?'Create account':'Sign in'),status=node('small');
  status.role='status';if(create){pass.minLength=8;pass.placeholder='Password · 8 characters minimum'}
@@ -683,7 +681,7 @@ function signIn(done,create=false){
  google.hidden=true;
  fetch(fmUrl+'/auth/v1/settings',{headers:{apikey:fmPublic}}).then(r=>r.json()).then(x=>google.hidden=!x.external?.google).catch(()=>{});
  const toggle=button(create?'Already a listener? Sign in':'Create an account',()=>signIn(done,!create));
- form.append(google,email,pass,submit,status,toggle);
+ form.append(google,email,pass,submit,status,toggle,node('small','','Your profile and listening activity are public. Your email stays private.'));
  if(!create)form.append(button('Forgot password?',async()=>{
   if(!email.reportValidity())return;
   const {error}=await fm.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:fmReturn});
@@ -734,7 +732,8 @@ function preferences(p,done){
  function complete(){
   if(panel.open===false)return;
   p.known=[...known];p.unheard=deck.filter((r,i)=>(i<index||p.unheard?.includes(r.key))&&!known.has(r.key)).map(r=>r.key);
-  if(!db.people.includes(p))db.people.push(p);db.session=p.key;save();panel.close();done?.();
+  if(p!==user())return;
+  save();panel.close();done?.();
  }
  function draw(){
   if(index===deck.length){complete();return}
@@ -799,7 +798,7 @@ $('search').onclick=()=>{
   function section(title,items,make){
    if(items.length)results.append(node('h3','',title),...items.map(make));
   }
-  section('Listeners',db.people.filter(p=>norm(p.name).includes(q)),p=>author(p.name));
+  section('Listeners',db.people.filter(p=>norm([p.name,p.displayName].join(' ')).includes(q)),p=>author(p.name));
   section('Artists',artists.filter(n=>norm(n).includes(q)),n=>button(n,()=>profile(n)));
   section('Projects',releases.filter(r=>norm([r.title,...r.aliases||[],...r.artists].join(' ')).includes(q)),r=>releaseButton(r,()=>goTo(r)));
   section('Songs',tracks.filter(t=>norm(t.title).includes(q)||norm(t.artist).includes(q)),t=>button(t.title+' · '+t.artist,()=>play(t.r,t.i)));
@@ -1029,7 +1028,7 @@ function record(verb,t){
 }
 function listenFrom(t){play(t.r,t.i)}
 function author(name){
- return button(name,()=>listener(db.people.find(p=>p.name===name)),'author');
+ return button(listenerLabel(name),()=>listener(db.people.find(p=>p.name===name)),'author');
 }
 let person,followingOnly=false;
 function listener(p){
@@ -1064,9 +1063,9 @@ function directory(){
  const search=node('input');search.type='search';search.placeholder='Find a listener';search.setAttribute('aria-label',search.placeholder);
  function draw(){
   list.replaceChildren();
-  for(const p of db.people.filter(p=>p!==user()&&p.name.toLowerCase().includes(search.value.trim().toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name))){
+  for(const p of db.people.filter(p=>p!==user()&&[p.name,p.displayName].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name))){
    const row=node('div','personRow'),open=button('',()=>listener(p),'personOpen'),info=node('span');
-   info.append(node('strong','',p.name),node('small','',p.bio||'@'+p.key.replace(/\s+/g,'_')));
+   info.append(node('strong','',p.displayName||p.name),node('small','',p.bio||'@'+p.key.replace(/\s+/g,'_')));
    open.append(avatar(p),info);
    const following=user()?.following?.includes(p.key);
    const follow=button(following?'Following':'Follow',()=>{
@@ -1194,7 +1193,7 @@ function matchCard(item){
   type(label,540,y,37,ink,425,400,'center');
   ctx.fillStyle='#ddd';ctx.fillRect(60,y+21,960,2);
  });
- type('Shared by '+item.name,60,1380,30,ink,485);
+ type('Shared by '+listenerLabel(item.name),60,1380,30,ink,485);
  printTime(ctx,item.at,item.zone,1020,1380);
  canvas.ready=Promise.all(images);return canvas;
 }
@@ -1297,6 +1296,7 @@ function avatar(p){
 }
 function editProfile(p){
  const form=node('form','identityForm'),bio=node('textarea'),file=node('input'),pic=avatar(p),warn=node('small'),submit=node('button','button primary','Save changes');
+ const display=fmField('text','Display name','nickname');display.required=false;display.maxLength=32;display.value=p.displayName||'';
  let photo=p.photo;
  bio.maxLength=170;bio.value=p.bio||'';bio.placeholder='What are you listening to?';bio.setAttribute('aria-label','Bio');
  file.type='file';file.accept='image/*';file.setAttribute('aria-label','Profile photo');
@@ -1312,9 +1312,9 @@ function editProfile(p){
   }catch{warn.textContent='Choose a JPEG or PNG photo.'}finally{URL.revokeObjectURL(url);submit.disabled=false}
  };
  const tz=timeSetting(p);
- form.append(pic,file,button('Remove photo',()=>{photo=null;pic.textContent=p.name[0];file.value=''}),bio,tz.label,warn,submit);
+ form.append(display,pic,file,button('Remove photo',()=>{photo=null;pic.textContent=p.name[0];file.value=''}),bio,tz.label,warn,submit);
  form.onsubmit=e=>{
-  e.preventDefault();const old=[p.photo,p.bio,p.zone];p.zone=tz.select.value;p.photo=photo;p.bio=bio.value.trim();
+  e.preventDefault();const old=[p.photo,p.bio,p.zone];p.displayName=display.value.trim();p.zone=tz.select.value;p.photo=photo;p.bio=bio.value.trim();
   try{fmPersist()}catch{[p.photo,p.bio,p.zone]=old;warn.textContent='Browser storage is full. Remove the photo and retry.';return}
   save();panel.close();
  };
@@ -1322,7 +1322,7 @@ function editProfile(p){
 }
 function profileBody(root,p,counts,links,tools,music){
  const mast=node('section','identity'),name=node('div'),tabs=node('nav','socialTabs'),content=node('section','profileContent');
- name.append(node('h1','',p.name),node('small','','@'+p.key.replace(/\s+/g,'_')));
+ name.append(node('h1','',p.displayName||p.name),node('small','','@'+p.key.replace(/\s+/g,'_')));
  if(p.bio)name.append(node('p','',p.bio));
  mast.append(name,avatar(p));
  counts.classList.add('connections');tools.classList.add('profileActions');
@@ -1654,7 +1654,7 @@ const paths={
  grid:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z'
 };
 function accountIcon(){
- const b=$('account');b.className='icon';b.title=user()?.name||'+TAP IN';
+ const b=$('account');b.className='icon';b.title=user()?.displayName||user()?.name||'+TAP IN';
  b.replaceChildren(icon('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z'));b.setAttribute('aria-label','Profile');
 }
 function themeButton(){
@@ -1746,7 +1746,7 @@ function expand(t,box,comment,reply){
  function paint(){
   list.replaceChildren();
   for(const c of db.comments.filter(c=>c.id===t.id)){
-   const line=node('div','remark');line.append(node('strong','',c.name),node('span','',c.message),labelled('Reply to '+c.name,paths.reply,()=>{if(form.hidden){lock.scrollIntoView({block:'nearest'});return}input.value='@'+c.name+' ';input.focus()}));list.append(line);
+   const line=node('div','remark');line.append(node('strong','',listenerLabel(c.name)),node('span','',c.message),labelled('Reply to '+c.name,paths.reply,()=>{if(form.hidden){lock.scrollIntoView({block:'nearest'});return}input.value='@'+c.name+' ';input.focus()}));list.append(line);
   }
  }
  const submit=labelled('Post comment',paths.send,()=>{});submit.type='submit';
@@ -2112,7 +2112,7 @@ function drawCard(d){
  const nameRows=printName(ctx,d.name,70,856,940);
  const baseline=856+nameRows*43+12;printName(ctx,d.credit,70,baseline,d.artist?620:940,false,31,500);if(d.artist)type(d.label,731,baseline,30,ink,279,500);
  d.numbers.forEach(([n,l],i)=>{const x=72+i%3*318,y=1095+Math.floor(i/3)*116;type(n,x,y,68,ink,290);type(l.toUpperCase(),x,y+36,23,red,285,400)});
- rect(70,1277,940,3,red);type('Shared by '+d.by,70,1327,31,ink,485);
+ rect(70,1277,940,3,red);type('Shared by '+listenerLabel(d.by),70,1327,31,ink,485);
  printTime(ctx,d.at,d.zone,1010,1327);
  const img=new Image();img.crossOrigin='anonymous';
  c.ready=new Promise(resolve=>{
