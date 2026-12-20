@@ -509,10 +509,126 @@ function modal(title,...items){
 }
 $('closePanel').onclick=()=>panel.close();
 let db={people:[],session:null,comments:[],plays:{},activity:[]};
-try{Object.assign(db,JSON.parse(localStorage.getItem('biggest:v2')||'{}'))}catch{}
+// Only the public key belongs in the browser. Identity comes from Supabase Auth.
+const fmUrl='https://gfnckxtvjuvwwuxgwtjl.supabase.co', fmPublic='sb_publishable_GLSgUund6lbePvJM1nXJUw_lOoJ3y4m';
+const fm=window.supabase?.createClient(fmUrl,fmPublic,{auth:{flowType:'pkce',detectSessionInUrl:false}});
+const fmReturn='https://tappedin-fm.vercel.app/';
+let fmUid=null,fmVersion=0,fmQueue=Promise.resolve(),fmSaved='',fmStamp='',fmBusy=false;
+const fmNotice=node('div','fmNotice');
+fmNotice.role='status';document.body.append(fmNotice);
+function fmWarn(s){fmNotice.textContent=s;fmNotice.hidden=!s}
+fmWarn('');
+function fmProfile(p){
+ const {likes,artists,following,known,unheard,bio,photo,links,zone}=p;
+ return {likes,artists,following,known,unheard,bio,photo,links,zone};
+}
+function fmWrite(task){
+ const owner=fmUid;fmVersion++;
+ fmQueue=fmQueue.then(async()=>{
+  if(!owner||owner!==fmUid)return;
+  const result=await task(owner);
+  if(result.error)throw result.error;
+ }).catch(()=>{fmStamp='';fmWarn('Unable to save a change. Check your connection and try again.');});
+}
+function fmPersist(){
+ const me=user();if(!me||me.uid!==fmUid)return;
+ const profile=JSON.stringify(fmProfile(me));
+ if(profile!==fmSaved){
+  fmSaved=profile;
+  fmWrite(owner=>fm.from('fm_listeners').update({profile:JSON.parse(profile)}).eq('id',owner));
+ }
+ for(const x of [...db.activity,...db.comments]){
+  if(x.eventId||x.name!==me.name)continue;
+  x.eventId=crypto.randomUUID();
+  const {message,card,match,zone}=x;
+  const row={id:x.eventId,item:x.id,verb:x.verb||'comment',data:{message,card,match,zone,ends:x.poll?.ends,project:x.verb==='played'?'album:'+itemsById.get(x.id)?.r?.spotify:undefined}};
+  fmWrite(()=>fm.from('fm_events').insert(row));
+ }
+}
+function fmRespond(x){
+ const me=user();if(!me||!x.eventId)return;
+ const data=x.engagement;
+ const row={event:x.eventId,liked:!!data?.likes.includes(me.key),vote:x.poll?.votes.find(v=>v.key===me.key)?.choice??null,
+ replies:(data?.comments||[]).filter(c=>c.name===me.name).map(({at,message})=>({at,message}))};
+ fmWrite(()=>fm.from('fm_responses').upsert(row,{onConflict:'event,owner'}));
+}
+async function fmRows(table,order){
+ const rows=[];
+ for(;;){
+  const {error,data}=await fm.from(table).select('*').order(order).order(table==='fm_responses'?'owner':'id').range(rows.length,rows.length+499);
+  if(error)throw error;
+  rows.push(...data);if(data.length<500)return rows;
+ }
+}
+function fmZone(z){try{new Intl.DateTimeFormat('en',{timeZone:z});return z}catch{return 'UTC'}}
+function fmPerson({name,id,profile:p}){
+ const list=k=>Array.isArray(p[k])?[...new Set(p[k].filter(x=>typeof x==='string'))]:[];
+ const links=Object.fromEntries(Object.entries(p.links||{}).filter(([k,v])=>['Instagram','YouTube','X'].includes(k)&&typeof v==='string'&&/^https:\/\/(www\.)?(instagram\.com|youtube\.com|x\.com)\//i.test(v)));
+ return {uid:id,key:name.toLowerCase(),name,likes:list('likes').filter(x=>itemsById.has(x)),artists:list('artists').filter(x=>artists.includes(x)),known:list('known'),unheard:list('unheard'),following:list('following'),links,zone:fmZone(p.zone),bio:String(p.bio||'').slice(0,170),photo:typeof p.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photo)?p.photo:''};
+}
+function fmHydrate(profiles,events,responses){
+ const people=profiles.map(fmPerson),byId=new Map(people.map(p=>[p.uid,p]));
+ const me=byId.get(fmUid),posts=new Map(),activity=[],comments=[],plays={};
+ for(const row of events.reverse()){
+  const p=byId.get(row.owner),id=row.item,d=row.data;
+  if(!p||!(itemsById.has(id)||id.startsWith('artist:')&&artists.includes(id.slice(7))))continue;
+  const x={id,eventId:row.id,name:p.name,at:Date.parse(row.created_at),engagement:{likes:[],comments:[]}};
+  if(row.verb==='comment'){
+   x.message=String(d.message||'').slice(0,2000);comments.push(x);
+  }else{
+   x.verb=row.verb;
+   if(x.verb==='played'&&itemsById.has(id))plays[id]=(plays[id]||0)+1;
+   if(x.verb==='shared'){
+    x.zone=fmZone(d.zone);
+    if(d.match){
+     const m=d.match;
+     if(!Array.isArray(m.ids)||m.ids.length!==2||!m.ids.every(k=>m.isArtist?artists.includes(k):releases.some(r=>r.key===k))||!Array.isArray(m.stats)||m.stats.length!==2||!m.stats.every(v=>v&&typeof v==='object'&&Object.values(v).every(Number.isFinite)))continue;
+     x.match=m;
+     if(Number.isFinite(d.ends))x.poll={ends:d.ends,votes:[]};
+    }else if(d.card){
+     const r=releases.find(r=>r.key===d.card.key);
+     if(!r||d.card.artist&&!artists.includes(d.card.artist))continue;
+     const a=d.card.artist||null;
+     x.card={key:r.key,artist:a,name:a||r.title,credit:String(d.card.credit||''),art:a&&ARTIST_INFO[a]?.portrait||r.art,by:p.name,at:x.at,zone:fmZone(d.card.zone),label:String(d.card.label||''),numbers:Array.isArray(d.card.numbers)?d.card.numbers.filter(v=>Array.isArray(v)&&Number.isFinite(v[0])&&typeof v[1]==='string').slice(0,6):[]};
+    }else continue;
+   }
+   activity.push(x);
+  }
+  posts.set(row.id,x);
+ }
+ for(const r of responses){
+  const p=byId.get(r.owner),x=posts.get(r.event);if(!p||!x)continue;
+  if(r.liked)x.engagement.likes.push(p.key);
+  if(r.vote!==null&&x.poll)x.poll.votes.push({key:p.key,choice:r.vote});
+  for(const reply of r.replies)if(Number.isFinite(reply?.at)&&typeof reply.message==='string')x.engagement.comments.push({name:p.name,message:reply.message,at:reply.at});
+ }
+ db={people,session:me?.key||null,comments,plays,activity};
+ fmSaved=me?JSON.stringify(fmProfile(me)):'';
+ if(person)person=byId.get(person.uid);
+ accountIcon();syncFavourites();updateCounters();
+ if(view==='feed')showFeed();
+ if(view==='charts')charts();
+ if(view==='listener'&&person)drawListener();
+}
+async function fmRead(force=false){
+ if(!fm||!force&&(fmBusy||document.hidden||panel.open||document.querySelector('input:focus,textarea:focus,.thread:not([hidden])')))return;
+ const n=++fmVersion;fmBusy=true;
+ try{
+  await fmQueue;
+  const {data:revision,error}=await fm.rpc('fm_version');
+  if(error)throw error;
+  const stamp=JSON.stringify([fmUid,revision]);
+  if(!force&&fmStamp===stamp)return;
+  const all=await Promise.all([fmRows('fm_listeners','updated_at'),fmRows('fm_events','created_at'),fmRows('fm_responses','event')]);
+  if(n!==fmVersion)return;
+  fmHydrate(...all);fmStamp=stamp;
+  if(fmNotice.textContent.includes('Reconnecting'))fmWarn('');
+ }catch(err){fmWarn('Listener activity is unavailable. Reconnecting…');if(force)throw err}
+ finally{fmBusy=false}
+}
 function user(){return db.people.find(p=>p.key===db.session)}
 function save(){
- try{localStorage.setItem('biggest:v2',JSON.stringify(db))}catch{$('account').title='Storage unavailable. Changes last for this visit.'}
+ fmPersist();
  accountIcon();
  if(view==='charts'){if($('charts').querySelector('.thread'))updateMetrics();else charts()}
  if(view==='listener'&&!$('listener').querySelector('.thread')){const old=[...document.querySelectorAll('#listener .recentStrip')].map(x=>x.scrollLeft);drawListener();document.querySelectorAll('#listener .recentStrip').forEach((x,i)=>x.scrollLeft=old[i]||0)}
@@ -522,19 +638,95 @@ function save(){
  }
  for(const lock of document.querySelectorAll('.locked'))lock.unlock?.();
 }
-function signIn(done){
- const form=node('form'), input=node('input');
- input.required=true;input.placeholder='Display name';input.maxLength=32;input.setAttribute('aria-label','Display name');
- form.append(input,node('button','button primary','Continue'));
- form.onsubmit=e=>{
-  e.preventDefault();const name=input.value.trim();if(!name)return;
-  const key=name.toLocaleLowerCase();
-  let p=db.people.find(x=>x.key===key);
-  if(p){db.session=key;save();panel.close();done?.();return}
-  preferences({name,key,likes:[],artists:[]},done);
+function fmField(type,label,autocomplete){
+ const i=node('input');i.type=type;i.placeholder=label;i.required=true;i.autocomplete=autocomplete;i.setAttribute('aria-label',label);return i;
+}
+async function fmLogout(){
+ await fmQueue;
+ const {error}=await fm.auth.signOut({scope:'local'});
+ if(error){fmWarn('Sign out failed. Try again.');return}
+ location.reload();
+}
+function fmSetup(done){
+ const form=node('form','fmForm'),name=fmField('text','Listener name','nickname'),warn=node('small'),submit=node('button','button primary','Continue');
+ name.maxLength=32;warn.role='alert';
+ form.append(name,node('small','','Your profile, listening activity, likes, follows and comments will be public. Your email stays private.'),submit,warn);
+ form.onsubmit=async e=>{
+  e.preventDefault();if(!name.value.trim())return;
+  submit.disabled=true;
+  const {error}=await fm.from('fm_listeners').insert({name:name.value.trim()});
+  if(error&&error.code!=='23505'){warn.textContent='Unable to save your profile. Try again.';submit.disabled=false;return}
+  try{await fmRead(true);if(user())return preferences(user(),done);
+   warn.textContent='That name is taken. Try a different one.'
+  }catch{warn.textContent='Could not load your account.'}
+  submit.disabled=false;
  };
- modal('+TAP IN',themeButton(),node('p','','Create or select a local profile. Profiles and activity are visible to anyone using this browser. No password is needed.'),form,
- ...db.people.map(p=>button(p.name,()=>{db.session=p.key;save();panel.close();done?.()})));
+ modal('Your listener profile',form,button('Sign out',fmLogout));
+}
+async function fmSession(session,done){
+ fmUid=session?.user.id||null;
+ await fmRead(true);
+ if(!fmUid)return;
+ if(!user())return fmSetup(done);
+ if(panel.open)panel.close();done?.();
+}
+function signIn(done,create=false){
+ if(!fm)return modal('+TAP IN',node('p','','Sign-in is unavailable. Please reload the page.'));
+ if(fmUid&&!user())return fmSetup(done);
+ const form=node('form','fmForm'),email=fmField('email','Email','email'),pass=fmField('password','Password',create?'new-password':'current-password');
+ const submit=node('button','button primary',create?'Create account':'Sign in'),status=node('small');
+ status.role='status';if(create){pass.minLength=8;pass.placeholder='Password · 8 characters minimum'}
+ const google=button('Continue with Google',async()=>{
+  const {error}=await fm.auth.signInWithOAuth({provider:'google',options:{redirectTo:fmReturn}});
+  if(error)status.textContent=error.message;
+ },'button');
+ google.hidden=true;
+ fetch(fmUrl+'/auth/v1/settings',{headers:{apikey:fmPublic}}).then(r=>r.json()).then(x=>google.hidden=!x.external?.google).catch(()=>{});
+ const toggle=button(create?'Already a listener? Sign in':'Create an account',()=>signIn(done,!create));
+ form.append(google,email,pass,submit,status,toggle);
+ if(!create)form.append(button('Forgot password?',async()=>{
+  if(!email.reportValidity())return;
+  const {error}=await fm.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:fmReturn});
+  status.textContent=error?.message||'Check your inbox for the reset link.';
+ }));
+ form.onsubmit=async e=>{
+  e.preventDefault();submit.disabled=true;status.textContent='Connecting…';
+  try{
+   const credentials={email:email.value.trim(),password:pass.value};
+   const {data,error}=create?await fm.auth.signUp({...credentials,options:{emailRedirectTo:fmReturn}}):await fm.auth.signInWithPassword(credentials);
+   if(error){status.textContent=error.message;return}
+   pass.value='';
+   if(!data.session){status.textContent='Check your email to confirm your account, then sign in.';return}
+   await fmSession(data.session,done);
+  }catch{status.textContent='Unable to connect. Please try again.'}
+  finally{submit.disabled=false}
+ };
+ modal('+TAP IN',form,themeButton());
+}
+function fmRecover(){
+ const form=node('form','fmForm'),pass=fmField('password','New password','new-password'),status=node('small');pass.minLength=8;
+ form.append(pass,node('button','button primary','Save password'),status);
+ form.onsubmit=async e=>{e.preventDefault();const {error}=await fm.auth.updateUser({password:pass.value});if(error)status.textContent=error.message;else location.reload()};
+ modal('Reset password',form);
+}
+async function fmStart(){
+ if(!fm)return fmWarn('Listener service unavailable. Reload to reconnect.');
+ const url=new URL(location.href),code=url.searchParams.get('code');
+ let recovery=false;
+ if(code){
+  const {data,error}=await fm.auth.exchangeCodeForSession(code);
+  recovery=data?.redirectType==='recovery';
+  url.searchParams.delete('code');history.replaceState(null,'',url);
+  if(error)fmWarn('Link expired or opened in another browser. Sign in again.');
+ }
+ const {data}=await fm.auth.getSession();
+ await fmSession(data.session);
+ if(recovery)fmRecover();
+ fm.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'&&fmUid||event==='SIGNED_IN'&&fmUid&&session?.user.id!==fmUid)location.reload();
+ });
+ setInterval(()=>fmRead(),15000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)fmRead()});
 }
 function preferences(p,done){
  const deck=releases.slice().reverse(),known=new Set(p.known||[]),area=node('div','swipe'),status=node('small'),finish=button('Finish',complete,'button primary');
@@ -720,7 +912,7 @@ function playback({data:d}){
   if(wantsPlay&&!counted&&!$('provider').hidden)provider(false);
   wantsPlay=true;clearTimeout(watchdog);clearTimeout(endTimer);
   if(!counted){
-   counted=true;record('played',song);db.plays[song.id]=(db.plays[song.id]||0)+1;save();
+   counted=true;if(user()){record('played',song);db.plays[song.id]=(db.plays[song.id]||0)+1;save()}
   }
   // Some previews stop sending updates when Spotify shows its end screen.
   if(d.duration>0 && d.duration-position<6500)queueFollowing(Math.max(0,d.duration-position)+500);
@@ -809,7 +1001,7 @@ function pollBox(item){
   if(!user())return signIn(()=>vote(choice));
   const old=poll.votes;
   poll.votes=old.filter(v=>v.key!==user().key).concat({key:user().key,choice});
-  try{localStorage.setItem('biggest:v2',JSON.stringify(db));alert.textContent=''}
+  try{fmRespond(item);alert.textContent=''}
   catch{poll.votes=old;alert.textContent='Browser storage is full. Your vote was not saved.'}
   refreshPolls();
  }
@@ -868,7 +1060,7 @@ function directory(){
   if(navigator.share)try{await navigator.share({title:'+TAPPED IN FM',text:'Come discover South African hip hop with me on TAPPED IN FM.',url});return}catch(e){if(e.name==='AbortError')return}
   await copy();
  },'button primary');
- intro.append(node('h2','','Who’s listening?'),node('p','','Invite a friend to explore the music. Profiles and follows are currently saved on this device.'),invite,button('Copy link',copy),status);
+ intro.append(node('h2','','Who’s listening?'),node('p','','Invite a friend to explore the music. Follow listeners to see what they play.'),invite,button('Copy link',copy),status);
  const search=node('input');search.type='search';search.placeholder='Find a listener';search.setAttribute('aria-label',search.placeholder);
  function draw(){
   list.replaceChildren();
@@ -883,7 +1075,7 @@ function directory(){
    },'followAction');follow.setAttribute('aria-pressed',!!following);
    row.append(open,follow);list.append(row);
   }
-  if(!list.children.length)list.append(node('p','empty',search.value?'No matching listeners.':'No other listeners on this device yet.'));
+  if(!list.children.length)list.append(node('p','empty',search.value?'No matching listeners.':'No other listeners yet.'));
  }
  status.role='status';search.oninput=draw;draw();page.append(intro,search,list);modal('Discover listeners',page);
 }
@@ -926,7 +1118,7 @@ function socialBar(item,post,detail,open){
  });
  const lc=node('span'),cc=node('span'),notice=node('small');notice.role='status';
  function persist(){
-  try{localStorage.setItem('biggest:v2',JSON.stringify(db));notice.textContent='';return true}
+  try{fmRespond(item);notice.textContent='';return true}
   catch{notice.textContent='Browser storage is full. Your change could not be saved.';return false}
  }
  function paint(){
@@ -1088,7 +1280,7 @@ function showFeed(){
  const fresh=button('Show latest activity',()=>{showFeed();scrollTo(0,0)},'button primary');fresh.id='fresh';fresh.hidden=true;
  const head=node('div','feedHead');
  head.append(node('h1','','Feed'),button('Discover listeners',directory));
- stream.append(head,node('small','localNote','Activity on this device'),fresh,feed(null));
+ stream.append(head,node('small','localNote','Listener activity'),fresh,feed(null));
  const me=user(),known=new Set(me?.known||[]);
  const picks=releases.slice().reverse().filter(r=>!known.has(r.key));
  picks.sort((a,b)=>Number(me?.unheard?.includes(b.key)||false)-Number(me?.unheard?.includes(a.key)||false));
@@ -1123,10 +1315,10 @@ function editProfile(p){
  form.append(pic,file,button('Remove photo',()=>{photo=null;pic.textContent=p.name[0];file.value=''}),bio,tz.label,warn,submit);
  form.onsubmit=e=>{
   e.preventDefault();const old=[p.photo,p.bio,p.zone];p.zone=tz.select.value;p.photo=photo;p.bio=bio.value.trim();
-  try{localStorage.setItem('biggest:v2',JSON.stringify(db))}catch{[p.photo,p.bio,p.zone]=old;warn.textContent='Browser storage is full. Remove the photo and retry.';return}
+  try{fmPersist()}catch{[p.photo,p.bio,p.zone]=old;warn.textContent='Browser storage is full. Remove the photo and retry.';return}
   save();panel.close();
  };
- modal('Edit profile',form,button('Social links',()=>editLinks(p)),themeButton(),button('Sign out',()=>{db.session=null;changeView('charts');save()}));
+ modal('Edit profile',form,button('Social links',()=>editLinks(p)),themeButton(),button('Sign out',fmLogout));
 }
 function profileBody(root,p,counts,links,tools,music){
  const mast=node('section','identity'),name=node('div'),tabs=node('nav','socialTabs'),content=node('section','profileContent');
@@ -1216,7 +1408,7 @@ function feed(p,tab){
   if(!same)batches.push([]);
   const group=batches.at(-1);group.anchor=item;if(group.length<7)group.push(item);prev=item;
  }
- const groups=batches.filter(([x])=>p?x.name===p.name:!followingOnly||!user()||user().following?.includes(x.name.toLocaleLowerCase())).filter(([x])=>tab==='Comments'?x.message:tab==='Shared'?x.verb==='shared':true);
+ const groups=batches.filter(([x])=>p?x.name===p.name:!followingOnly||!user()||user().following?.includes(x.name.toLowerCase())).filter(([x])=>tab==='Comments'?x.message:tab==='Shared'?x.verb==='shared':true);
  if(!groups.length)box.append(node('p','empty',p?'No '+(tab||'activity').toLowerCase()+' yet.':followingOnly?'No activity from listeners you follow yet.':'Play a song or share a comparison to start your feed.'));
  let cursor=0;
  const more=button('More activity',append);
@@ -1329,7 +1521,7 @@ function windowStats(){
 }
 function chartBar(){
  const bar=node('div','chart-bar'),filters=node('div','ranges'),heading=node('div');
- heading.append(node('strong','','Listener activity'),node('small','','On this browser'));
+ heading.append(node('strong','','Listener activity'),node('small','','Across FM'));
  for(const n of [1,7,30]){
   const b=button(n===1?'24h':n+'d',()=>{const y=scrollY;period=n;charts();window.scrollTo(0,y)});
   b.setAttribute('aria-pressed',String(n===period));filters.append(b);
@@ -1697,7 +1889,7 @@ function compare(isArtist,initial,opponent,shared,pollHours=0){
   const b=button(label,()=>selectDuration(hours),'duration');b.dataset.hours=hours;duration.append(b);
  }
  selectDuration(pollHours);
- wrap.append(modes,sides,tray,duration,publish,download,stats,node('small','scope','All releases · Listener activity on this device'));
+ wrap.append(modes,sides,tray,duration,publish,download,stats,node('small','scope','All releases · Listener activity'));
  render();modal(isArtist?'Artist vs artist':'Project vs project',wrap);
 }
 let expandedArtist;
@@ -1973,7 +2165,7 @@ function buildTour(){
  intro.append(node('small','fmKicker','+TAPPED IN FM   /   PITORI, ZA'),headline,node('p','','Who’s moving South African hip hop right now? We built TAPPED IN FM so the answer comes from the people listening. Every play, like and comment moves the charts and helps someone else find their next favourite song.'));
  const buttons=node('div','fmActions');
  buttons.append(button('Explore projects',()=>goTo(chosen),'fmCTA'),button('Play first track',()=>play(chosen),'fmLink'));
- intro.append(node("small","localNote","Preview · Charts update live on this device. Shared rankings are coming."),buttons);
+ intro.append(node("small","localNote","Ranked by listener activity across FM."),buttons);
  art.append(vinyl,sleeve);
  function flip(step){
   index=mod(index+step,picks.length);chosen=picks[index];
@@ -2044,7 +2236,7 @@ function buildTour(){
  const topics=[
  ['Dig through releases','Swipe through sleeves in Projects or switch to the moving grid. The Timeline puts every release in date order. Tap a cover to explore its tracklist and artist credits.','Browse timeline',()=>changeView('timeline')],
  ['Follow the credits','A feature can lead you to your next favourite artist. Artist Impact adds up songs, guest appearances and projects across the months you choose. Compare two artists side by side.','Compare artists',()=>compare(true,chosen.artists[0])],
- ['See what’s hot','Hot Songs gives each play, like and comment equal weight. Explore six Top 10 charts over 24 hours, 7 days or 30 days. Listening activity is currently saved on this device.','Explore charts',()=>changeView('charts')],
+ ['See what’s hot','Hot Songs gives each play, like and comment equal weight. Explore six Top 10 charts over 24 hours, 7 days or 30 days. Signed-in listeners shape the charts.','Explore charts',()=>changeView('charts')],
  ['Make a listening list','Tap in and swipe right on projects you know. Your profile tracks the songs you’ve started, what’s left to hear and artists to discover. Play Liked Songs in order or on shuffle.','Open profile',account],
  ['Put someone on','Play a song before commenting. Follow listeners, reply on the Feed or turn a favourite project into a trading card to post or download.','Make a card',()=>cardDialog(chosen)],
  ['Keep listening','Start a track and browse with the player pinned above. Open full screen for the queue and controls. Spotify may play previews depending on your account and browser.','Play first track',()=>play(chosen)],
@@ -2087,3 +2279,5 @@ if(params.has('about'))changeView('about');else if(artists.includes(params.get('
 }else changeView('charts');
 
 
+
+fmStart().catch(()=>fmWarn("Could not load listeners. Reload to retry."));
