@@ -460,5 +460,15 @@ Object.assign(ARTIST_INFO,{
     "spotify": "21Z6IkzMPcAifChT85ynXN",
     "portrait": "https://i.scdn.co/image/ab6761610000e5eb4b16bfedaff5c560fc5a4ccf",
     "bio": "Earle Fari grew up in Sasolburg. Two years after Slondon, he returned with Slondon II, a 14-track project that opens with “From Slondon With Love” and closes with “Certified Krashout”."
+  },
+  "IllyTheHost": {
+    "spotify": "4w5KFLaceyl6YpQv959JLM",
+    "portrait": "https://i.scdn.co/image/ab67616d0000b273282e0a5125195619965f2980",
+    "bio": "IllyTheHost brings a rotating cast of rappers to Good Raps Over A Cup of Coffee. Jay Jody closes the record with him and Soduh Beats on “Promises, Pt. 2”."
+  },
+  "Soduh Beats": {
+    "spotify": "7Ea9kQKuBlGzlXFIelV2QO",
+    "portrait": "https://i.scdn.co/image/ab6761610000e5eb37fbd459e1b1f9a2d7ea1036",
+    "bio": "Soduh Beats joins IllyTheHost on every track of Good Raps Over A Cup of Coffee, from the opening cut with Novl. and The Sxmme to “Not A Stretch” with Kane Keid, Priddy Ugly, RayKaz and Trophy."
   }
 });
