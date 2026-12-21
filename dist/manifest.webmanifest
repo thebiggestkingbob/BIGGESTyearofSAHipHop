@@ -1,0 +1,18 @@
+{
+ "id":"/",
+ "name":"TAPPED IN FM",
+ "short_name":"Tapped In FM",
+ "description":"Explore South African music, compare projects and follow what listeners play.",
+ "lang":"en-ZA",
+ "start_url":"/?feed",
+ "scope":"/",
+ "display":"standalone",
+ "background_color":"#ffffff",
+ "theme_color":"#ffffff",
+ "categories":["music","entertainment","social"],
+ "icons":[
+  {"src":"/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+  {"src":"/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ]
+}
