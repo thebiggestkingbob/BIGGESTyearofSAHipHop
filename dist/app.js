@@ -2512,10 +2512,10 @@ function buildTour(){
  by.setAttribute('aria-live','polite');
  const headline=node('h1');
  headline.innerHTML='Real people<span>.</span><br>Real time<span>.</span><br>Real charts<span>.</span>';
- intro.append(node('small','fmKicker','+TAPPED IN FM   /   PITORI, ZA'),headline,node('p','','Who’s moving South African hip hop right now? We built TAPPED IN FM so the answer comes from the people listening. Every play, like and comment moves the charts and helps someone else find their next favourite song.'));
+ intro.append(node('small','fmKicker','+TAPPED IN FM   /   PITORI, ZA'),headline,node('p','','TAPPED IN FM is the best social music discovery platform. Find new South African music, compare projects and put your friends on to your favourite artists. Every play, like and comment helps shape the charts.'));
  const buttons=node('div','fmActions');
  buttons.append(button('Explore projects',()=>goTo(chosen),'fmCTA'),button('Take the tour',()=>fmGuide.step(0),'fmLink'),button('Submit music',()=>fmGuide.submit(),'fmLink'),fmInstall.action());
- intro.append(node("small","localNote","Ranked by listener activity across FM."),buttons);
+ intro.append(node("small","localNote","Charts reflect signed-in listeners’ activity."),buttons);
  art.append(vinyl,sleeve);
  function flip(step){
   index=mod(index+step,picks.length);chosen=picks[index];
@@ -2582,7 +2582,7 @@ function buildTour(){
   feature.append(row);return feature;
  }
  const title=node('h2');title.innerHTML='Inside<span> FM.</span>';
- left.append(title,node('p','','From your first play to your first post.'));
+ left.append(title,node('p','','Explore curated releases, follow the scene through our editorial timeline and dig into artist profiles. Join the conversation on the Feed, compare projects side by side or turn your favourite record into a card to share.'));
  const topics=[
  ['Dig through releases','Swipe through sleeves in Albums or switch to the moving grid. The Timeline puts every release in date order. Tap a cover to explore its tracklist and artist credits.','Browse timeline',()=>changeView('timeline')],
  ['Follow the credits','A feature can lead you to your next favourite artist. Artist Impact adds up songs, guest appearances and projects across the months you choose. Compare two artists side by side.','Compare artists',()=>compare(true,chosen.artists[0])],
