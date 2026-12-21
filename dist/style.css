@@ -1300,3 +1300,124 @@ body:has(.discovery){overflow:hidden}
 .installGuide li{display:list-item;margin-bottom:12px}
 @media(max-width:440px){.installHint{padding:6px 8px;gap:6px}.installHint strong,.installHint .fmLink{font-size:12px}}
 @media(max-width:360px){.installHint strong{display:none}.installHint img{margin-right:auto}}
+
+/* Discovery and chart lists */
+.readingPost #social:not([hidden]){display:none}
+#social .feedInsert h2{margin:0 0 7px;font-size:23px}
+.feedInsert .artistPicks .release-link>:first-child{border-radius:50%;object-fit:cover}
+.feedInsert .artistPicks .release-link{text-align:center}
+.feedInsert>small,.scoreNote,.rankName small,.rankTotals small,.listenerSummary small,.rankIntro p,.miniListener small,.noRank{color:var(--muted);font-size:13px;line-height:1.4}
+.feedInsert>small{display:block;overflow-wrap:anywhere}
+.miniStats,.inviteTools,.rankHeading,.listenerSummary,.rankFilters,.rankIntro,.miniListener{display:flex;align-items:center;gap:12px}
+.miniStats,.inviteTools{flex-wrap:wrap;margin-top:12px;font-size:14px}
+.feedInsert>.primary{margin-top:12px}
+.miniListener{width:100%;padding:7px 0;text-align:left}
+.miniListener strong{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.miniListener .avatar{width:34px;height:34px}
+.inviteTools .button{font-size:14px;padding:9px 17px;min-height:40px}
+.inviteTools .plain{font-weight:650;font-size:14px}
+.inviteTools small:empty{display:none}
+.rankLink,.rankExpand,.openListener,.allRanks,.rankBack{font-size:14px;font-weight:700;color:var(--red);min-height:40px;white-space:nowrap}
+.rankLink:hover,.rankExpand:hover,.openListener:hover,.rankBack:hover,.allRanks:hover{color:var(--ink)}
+@media(min-width:1000px){
+ #social:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,30vw,400px);gap:clamp(40px,6vw,112px);max-width:1460px}
+ #social .fmSidebar{padding-bottom:100px;scrollbar-width:thin}
+ .fmSidebar .feedInsert:first-child{padding-top:5px}
+ .fmSidebar .feedInsert .suggested .release-link{min-width:0;flex:0 0 calc((100% - 32px)/3)}
+ .fmSidebar .feedInsert .suggested strong{font-size:14px}
+ .fmSidebar .feedInsert .suggested small{font-size:12px}
+}
+#charts .chart-bar{flex-wrap:wrap;column-gap:18px}
+#charts .chart-bar .rankLink{margin-left:auto}
+.liveRanks{--thumb:100px;min-width:0}
+.rankGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:35px clamp(18px,3vw,56px)}
+.rankBlock{min-width:0;scroll-margin-top:calc(var(--head) + 125px);border-top:2px solid var(--ink);padding-top:9px}
+.rankHeading{justify-content:space-between;min-height:44px;gap:6px}
+.rankHeading h3{font-size:clamp(19px,1.65vw,26px);letter-spacing:-.05em;line-height:1.07;margin:0}
+.rankExpand{font-size:13px}
+.scoreNote{display:block;margin:-1px 0 7px}
+.topEntry{display:grid;grid-template-columns:22px 42px minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;align-items:center;padding:9px 0;min-height:54px;border-bottom:1px solid var(--hair)}
+.topEntry>.cover,.topEntry>img{display:block;width:42px;height:42px;aspect-ratio:1;object-fit:cover;margin:0}
+.topEntry>img{border-radius:50%}
+.rankNumber,.rankValue,.rankTotals{font-variant-numeric:tabular-nums}
+.rankNumber{font-size:14px;letter-spacing:-.04em}
+.topEntry:first-of-type .rankNumber,.topEntry:hover .rankName,.topEntry[aria-current=true] .rankName,.miniListener:hover strong{color:var(--red)}
+.rankName{min-width:0}
+.rankName strong,.rankName small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rankName strong{font-size:15px;letter-spacing:-.02em}
+.rankValue{font-size:12px;font-weight:650;white-space:nowrap}
+.noRank{margin:12px 0 20px}
+.liveRanks .topTen{max-width:960px;margin:auto;scroll-margin-top:calc(var(--head) + 128px)}
+.liveRanks .topTen .song-row{flex-wrap:wrap}
+.liveRanks .topTen .track-row{min-width:0;flex:1}
+.liveRanks .topTen .reactions{flex-basis:auto}
+#panel:has(.fmDirectory) .panel-head,.fmDirectory{max-width:1380px}
+.fmDirectory{margin:14px auto}
+.rankIntro{justify-content:space-between;flex-wrap:wrap;gap:6px}
+.rankIntro h2{font-size:clamp(36px,5vw,68px);line-height:1;letter-spacing:-.07em;margin:0}
+.rankIntro p{margin:10px 0 0}
+.rankFilters{padding:18px 0;gap:4px}
+.rankFilters button{padding:9px 17px;border-radius:40px;font-size:14px;font-weight:bold}
+.rankFilters button[aria-pressed=true]{background:var(--red);color:white}
+.rankLayout{display:grid;grid-template-columns:minmax(310px,31%) minmax(0,1fr);gap:clamp(24px,4vw,70px)}
+.rankRail,.rankDetail{min-width:0}
+.rankRail>input{width:100%;padding:14px 18px;border-radius:30px;background:var(--hair);color:inherit;font-size:16px;border:0}
+.fmDirectory .personRow{gap:6px;padding:10px 0}
+.fmDirectory .personOpen{gap:9px}
+.fmDirectory .personOpen .avatar{width:40px;height:40px}
+.fmDirectory .personOpen .rankNumber{min-width:19px;text-align:center}
+.fmDirectory .personOpen[aria-pressed=true] strong,.fmDirectory .personOpen:hover strong{color:var(--red)}
+.personOpen strong{display:block;font-size:15px}
+.fmDirectory .followAction{font-size:12px;min-height:38px;padding:0 12px}
+.rankDetail:focus{outline:none}
+.listenerSummary>div{min-width:0;overflow-wrap:anywhere;flex:1}
+.listenerSummary strong{display:block;font-size:24px;letter-spacing:-.04em}
+.listenerSummary .avatar{width:60px;height:60px}
+.openListener{padding-left:10px;min-height:30px}
+.rankTotals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0;border-block:1px solid var(--hair);padding:16px 0}
+.rankTotals strong{display:block;font-size:clamp(22px,2.4vw,34px);line-height:1.1;letter-spacing:-.055em}
+.rankCaption{font-size:14px;text-transform:uppercase;color:var(--red);margin:24px 0 12px}
+.rankDetail .rankGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.rankDetail .rankHeading h3{font-size:20px}
+.rankBack{display:none}
+@media(max-width:1140px){.rankGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rankDetail .rankGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:849px){
+ .rankLayout{display:block}
+ .fmDirectory:not(.hasChoice) .rankDetail,.fmDirectory.hasChoice .rankRail,.fmDirectory.hasChoice .rankIntro{display:none}
+ .rankBack{display:block;margin:-8px 0 9px}
+ .fmDirectory.hasChoice .rankFilters{float:right;padding:0}
+ .fmDirectory.hasChoice .rankFilters button{padding:7px 12px}
+ .listenerSummary{clear:both}
+ .fmDirectory{margin-top:8px}
+ .rankTotals small{font-size:12px}
+ .rankDetail .rankGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .rankGrid,.rankDetail .rankGrid{grid-template-columns:minmax(0,1fr);row-gap:22px}
+ #charts .chart-bar{column-gap:5px}
+ #charts .chart-bar .rankLink{min-height:30px;font-size:13px}
+ .liveRanks .topTen .reactions{flex-basis:100%}
+ .rankHeading h3{font-size:22px}
+ #charts .metrics{margin-bottom:20px}
+}
+@media(max-width:380px){
+ .topEntry{grid-template-columns:19px 34px minmax(0,1fr) auto;gap:6px}
+ .topEntry>.cover,.topEntry>img{width:34px;height:34px}
+ .fmDirectory .personOpen{gap:6px}
+ .fmDirectory .personOpen .avatar{width:34px;height:34px}
+ .listenerSummary .avatar{width:44px;height:44px}
+ .rankTotals small{font-size:11px}
+ .rankBack{font-size:12px}
+ .fmDirectory.hasChoice .rankFilters button{padding-inline:9px}
+}
+.quickPlays{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:thin}
+.quickPlays .recent{flex:0 0 42px}
+.quickPlays .cover{width:42px;height:42px;margin:0}
+.rankHeading h3{overflow-wrap:anywhere}
+
+@media(min-width:701px){
+ .rankGrid>.rankBlock:nth-child(2) .rankHeading{margin-bottom:24px}
+ .rankGrid>.rankBlock:first-child .scoreNote{height:18px;white-space:nowrap;font-size:12px}
+}
+@media(min-width:1141px){#charts .rankBlock:nth-child(3) .rankHeading{margin-bottom:24px}}
+@media(min-width:850px) and (max-width:1140px){.rankDetail .rankGrid>.rankBlock .rankHeading{margin-bottom:0}}
