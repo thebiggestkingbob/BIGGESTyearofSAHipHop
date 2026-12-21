@@ -522,13 +522,20 @@ function fmProfile(p){
  const {likes,artists,following,known,unheard,bio,photo,links,zone,displayName}=p;
  return {likes,artists,following,known,unheard,bio,photo,links,zone,displayName};
 }
-function fmWrite(task){
+function fmWrite(task,onFailure){
  const owner=fmUid;fmVersion++;
  fmQueue=fmQueue.then(async()=>{
-  if(!owner||owner!==fmUid)return;
+  if(!owner||owner!==fmUid)return false;
   const result=await task(owner);
   if(result.error)throw result.error;
- }).catch(()=>{fmStamp='';fmWarn('Unable to save a change. Check your connection and try again.');});
+  return true;
+ }).catch(()=>{
+  fmStamp='';
+  if(onFailure)onFailure();
+  else fmWarn('Unable to save a change. Check your connection and try again.');
+  return false;
+ });
+ return fmQueue;
 }
 function fmPersist(){
  const me=user();if(!me||me.uid!==fmUid)return;
@@ -1841,13 +1848,31 @@ function compare(isArtist,initial,opponent,shared,pollHours=0){
  function snapshotPair(){
   return {isArtist,ids:pair.map(x=>isArtist?x:x.key),stats:shared||pair.map(fields)};
  }
- function post(){
-  if(!user())return signIn(()=>compare(isArtist,...pair,shared,pollHours));
-  const match=snapshotPair();
-  const at=Date.now(),entry={verb:'shared',name:user().name,at,zone:zoneNow(),match};
+ async function post(){
+  if(publish.disabled)return;
+  const me=user();
+  if(!me||!fmUid||me.uid!==fmUid)return signIn(()=>compare(isArtist,...pair,shared,pollHours));
+  const match=snapshotPair(),at=Date.now();
+  // Anchor the event to a catalogue item. The match retains both contenders.
+  const id=isArtist?'artist:'+pair[0]:albumItem(pair[0]).id;
+  const entry={verb:'shared',id,eventId:crypto.randomUUID(),name:me.name,at,zone:zoneNow(),match};
   if(pollHours)entry.poll={ends:at+pollHours*3600000,votes:[]};
-  db.activity.unshift(entry);save();
-  panel.close();followingOnly=false;changeView('feed');
+  const row={id:entry.eventId,item:id,verb:entry.verb,data:{match,zone:entry.zone,ends:entry.poll?.ends}};
+  const enabled=[...wrap.querySelectorAll('button:enabled')];
+  enabled.forEach(b=>b.disabled=true);
+  publish.disabled=true;publish.textContent='Sharing…';postStatus.textContent='';
+  const saved=await fmWrite(()=>fm.from('fm_events').insert(row),()=>{
+   const message='Comparison could not be saved. Please try again.';
+   if(panel.open&&wrap.isConnected)postStatus.textContent=message;
+   else fmWarn(message);
+  });
+  enabled.forEach(b=>b.disabled=false);
+  publish.disabled=false;selectDuration(pollHours);
+  if(!saved||me.uid!==fmUid)return;
+  if(!db.activity.some(x=>x.eventId===entry.eventId))db.activity.unshift(entry);
+  if(panel.open&&wrap.isConnected){
+   panel.close();followingOnly=false;changeView('feed');
+  }else if(view==='feed')showFeed();
  }
  function fields(x){
   const a=isArtist?impactOf(x):null,r=a?a.own[0]:x;
@@ -1879,6 +1904,7 @@ function compare(isArtist,initial,opponent,shared,pollHours=0){
  const download=node('div','comparisonExport');
  const duration=node('div','pollDuration');
  duration.setAttribute('role','group');duration.setAttribute('aria-label','Comparison poll duration');
+ const postStatus=node('small','postStatus');postStatus.setAttribute('role','alert');
  const publish=button('Share to Feed',post,'button primary vsPost');
  function selectDuration(hours){
   pollHours=hours;
@@ -1889,7 +1915,7 @@ function compare(isArtist,initial,opponent,shared,pollHours=0){
   const b=button(label,()=>selectDuration(hours),'duration');b.dataset.hours=hours;duration.append(b);
  }
  selectDuration(pollHours);
- wrap.append(modes,sides,tray,duration,publish,download,stats,node('small','scope','All releases · Listener activity'));
+ wrap.append(modes,sides,tray,duration,publish,postStatus,download,stats,node('small','scope','All releases · Listener activity'));
  render();modal(isArtist?'Artist vs artist':'Project vs project',wrap);
 }
 let expandedArtist;
