@@ -15,5 +15,6 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "node verify-build.js"
 }
