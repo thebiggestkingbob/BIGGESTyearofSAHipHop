@@ -1443,3 +1443,22 @@ body:has(.discovery){overflow:hidden}
 .fmQueue a{color:inherit;overflow-wrap:anywhere}
 .fmSubmitLink{color:#e31119;padding:8px 0 16px}
 @media(max-width:340px){.fmCoach p{font-size:14px}.fmCoach{padding:10px 14px}.coachActions button:last-child{padding:11px}}
+.fmCause{scroll-margin-top:calc(var(--head) + 8px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(32px,5vw,80px);margin-bottom:50px}
+.fmStoryArt{position:sticky;top:calc(var(--head) + 20px)}
+.fmStoryArt img{display:block;width:100%;height:auto}
+.fmArchive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.fmArchive button{padding:0!important;text-align:left;align-self:start;color:inherit}
+.fmArchive img{aspect-ratio:1;object-fit:cover}
+.fmArchive small{display:block;font-size:12px;margin-top:7px}
+.fmCause h3{font-size:clamp(22px,2.2vw,36px);letter-spacing:-.04em;line-height:1.06;margin:30px 0 0}
+.fmCause .fmTerms h3{margin-top:0}
+.fmCause .fmActions{grid-column:1/-1;margin:0}
+.fmRates>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid #8888;padding:18px 0;font-size:clamp(15px,1.5vw,22px)}
+.fmRates b{font-size:1.18em;letter-spacing:-.04em}
+.fmRates small{display:block;line-height:1.55;font-size:14px}
+.fmEntries,.fmProject{display:grid;gap:12px;min-width:0}
+.fmProject{grid-template-columns:1fr auto;border-top:1px solid #8886;padding-top:14px;align-items:center}
+.fmProject label{grid-column:1/-1}
+.fmEntry .plain[hidden]{display:none}
+.fmEntry small{overflow-wrap:anywhere}
+@media(max-width:800px){.fmCause{grid-template-columns:1fr}.fmStoryArt{position:static}.fmCause .fmActions{gap:18px}.fmRates>div{padding:12px 0}}

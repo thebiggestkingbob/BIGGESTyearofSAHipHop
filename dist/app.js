@@ -1570,7 +1570,7 @@ function showFeed(){
  });fresh.id='fresh';
  head.append(node('h1','','Feed'),button('Discover listeners',()=>directory()),fresh);
  feedPool=discoveryPool();
- stream.append(head);stream.append(button('Submit music',()=>fmGuide.submit(),'fmSubmitLink'));fmInstall.offer(stream);stream.append(feed(null));root.replaceChildren(stream);
+ stream.append(head);fmInstall.offer(stream);stream.append(feed(null));root.replaceChildren(stream);
  if(sideFeed.matches){
   const rail=node('aside','fmSidebar');
   rail.setAttribute('aria-label','Discover on FM');
@@ -2514,7 +2514,7 @@ function buildTour(){
  headline.innerHTML='Real people<span>.</span><br>Real time<span>.</span><br>Real charts<span>.</span>';
  intro.append(node('small','fmKicker','+TAPPED IN FM   /   PITORI, ZA'),headline,node('p','','TAPPED IN FM is the best social music discovery platform. Find new South African music, compare projects and put your friends on to your favourite artists. Every play, like and comment helps shape the charts.'));
  const buttons=node('div','fmActions');
- buttons.append(button('Explore projects',()=>goTo(chosen),'fmCTA'),button('Take the tour',()=>fmGuide.step(0),'fmLink'),button('Submit music',()=>fmGuide.submit(),'fmLink'),fmInstall.action());
+ buttons.append(button('Explore projects',()=>goTo(chosen),'fmCTA'),button('Take the tour',()=>fmGuide.step(0),'fmLink'),fmInstall.action());
  intro.append(node("small","localNote","Charts reflect signed-in listeners’ activity."),buttons);
  art.append(vinyl,sleeve);
  function flip(step){
@@ -2590,7 +2590,7 @@ function buildTour(){
  ['Make a listening list','Tap in and swipe right on projects you know. Your profile tracks the songs you’ve started, what’s left to hear and artists to discover. Play Liked Songs in order or on shuffle.','Open profile',account],
  ['Put someone on','Play a song before commenting. Follow listeners, reply on the Feed or turn a favourite project into a trading card to post or download.','Make a card',()=>cardDialog(chosen)],
  ['Keep listening','Start a track and browse with the player pinned above. Open full screen for the queue and controls. Spotify may play previews depending on your account and browser.','Play first track',()=>play(chosen)],
- ['Take the art home','Explore poster and canvas sizes for project covers. The print shop is a preview while checkout is in development.','Preview prints',()=>shop(chosen)]
+ ['Grow the catalogue','Know an album or EP we missed? Fans and artists can help tell the story of South African music, one project at a time.','How submissions work',()=>$('submissions').scrollIntoView({block:'start'})]
  ];
  topics.forEach(([name,copy,label,action],i)=>{
   const row=node('article','fmChapter'),copyBox=node('div','chapterText');
@@ -2598,17 +2598,38 @@ function buildTour(){
   row.append(copyBox,illustrate(i));right.append(row);
  });
  guide.append(left,right);
- const end=node('div','fmEnd');
- end.append(node('small','fmKicker','THE BIGGEST   /   PRETORIA'),node('h2','','Made in Pitori.'),node('p','','Fans and artists can submit Spotify albums and EPs. '+' '+fmGuide.prices()+''));
- const actions=node('div','fmActions'),support=node('a','fmLink','Keep this going');
- support.href='https://pay.yoco.com/thebiggest';support.target='_blank';support.rel='noopener';
- actions.append(button('Submit music',()=>$('submitMusic').click(),'fmCTA'),support);end.append(actions);
- if(fmGuide.promo()&&!fmGuide.dismissed()){
-  const deal=node('div','fmDeal');
-  deal.append(button('60% off submissions until 31 Dec 2026 →',()=>fmGuide.submit()),button('×',()=>{deal.remove();try{localStorage.setItem('fm.guide.deal','1')}catch{}}));
-  deal.lastChild.setAttribute('aria-label','Dismiss offer');intro.append(deal);
-  const expiry=setInterval(()=>{if(!fmGuide.promo()){deal.remove();end.querySelector('p').textContent=fmGuide.prices();clearInterval(expiry)}},30000);
+ const end=node('section','fmEnd fmCause');end.id='submissions';
+ const story=node('div','fmStory'),visual=node('div','fmStoryArt'),friends=node('img');
+ friends.src='/tapped-in-fm-social-v1.jpg';friends.alt='Friends sharing headphones and discovering music together.';friends.loading='lazy';
+ const sleeves=node('div','fmArchive');
+ for(const record of [picks[0],picks[1],picks[3]]){
+  const open=button('',()=>goTo(record));open.setAttribute('aria-label','Explore '+record.title);open.append(cover(record),node('small','',record.title));sleeves.append(open);
  }
+ visual.append(friends,sleeves);
+ const heading=node('h2');heading.innerHTML='Who put<br>you on<span>?</span>';
+ story.append(node('small','fmKicker','BUILD THE CATALOGUE WITH US'),heading,
+ node('p','','Maybe a friend played you an EP in the taxi. Years later, you still know every word. We want the next listener to find that record, the artist behind it and everyone who featured on it.'),
+ node('h3','','Artists, bring your catalogue.'),
+ node('p','','Send us your latest album or the EP that started it all. We check the release date, tracklist and credits so listeners can follow your work from one project to the next.'),
+ node('h3','','Fans, put someone on.'),
+ node('p','','Anyone can submit a missing project. Once it’s published, play it, share a card or tell the Feed which song to start with. Your recommendations help others find the music. Signed-in plays, likes and comments shape the charts.'));
+ const details=node('div','fmTerms');
+ details.append(node('small','fmKicker','PROJECT SUBMISSIONS  /  ALL GENRES'),node('h3','','What the fee supports'),
+ node('p','','Submission fees help pay for checking credits, filling gaps in the timeline and keeping FM running. Every project goes through review. Paying never buys a chart position or guarantees publication.'),
+ node('p','','Choose Fan or Artist and add one Spotify album or EP link per project. Check the title and original release year, review the total, then sign in. Track each project in My submissions.'));
+ const rates=node('div','fmRates');
+ function showRates(){
+  rates.replaceChildren();
+  const list=fmGuide.promo()?[['2026 releases','Free'],['1 earlier project','R120'],['2 earlier projects','R240'],['3+ earlier projects','R300 total']]:[['2026 releases','Free'],['Earlier projects','R300 each']];
+  for(const [name,price] of list){const row=node('div');row.append(node('span','',name),node('b','',price));rates.append(row)}
+  if(fmGuide.promo())rates.append(node('small','','Launch special ends 31 December 2026 at midnight SAST. Save 60% on a single earlier project. Bundle pricing applies to pre-2026 projects submitted together. The standard fee is R300 per earlier project.'));
+ }
+ showRates();
+ if(fmGuide.promo()){const timer=setInterval(()=>{if(!fmGuide.promo()){showRates();clearInterval(timer)}},15000)}
+ const actions=node('div','fmActions'),support=node('a','fmLink','Support FM');
+ support.href='https://pay.yoco.com/thebiggest';support.target='_blank';support.rel='noopener';
+ actions.append(button('Submit music',()=>fmGuide.submit(),'fmCTA'),button('My submissions',fmGuide.historyList,'fmLink'),support);
+ end.append(story,visual,details,rates,actions);
  page.append(hero,numbers,strip,pause,guide,end);
  if(!reduce.matches&&'IntersectionObserver' in window){
   const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
@@ -2621,75 +2642,114 @@ function buildTour(){
 const fmGuide=(()=>{
  const read=k=>{try{return localStorage.getItem('fm.guide.'+k)}catch{}};
  const save=(k,v)=>{try{localStorage.setItem('fm.guide.'+k,v)}catch{}};
- const promo=()=>Date.now()<Date.parse('2027-01-01T00:00:00+02:00');
- const fee=y=>y===2026?0:(y<2026?300:500)*(promo() ? 0.4 : 1);
- const year=()=>new Date(Date.now()+7200000).getUTCFullYear();
- const prices=()=>promo()?'2026 free · Earlier years R120 (was R300) · From 2027 R500':'2026 free · Earlier years R300 · From 2027 R500';
+ const promo=()=>Date.now()<Date.parse('2026-12-31T22:00:00Z');
+ const fee=n=>promo()?(n>=3?300:n*120):n*300;
+ const prices=()=>promo()?'2026 releases are free. Earlier projects cost R120 each or R300 total for three or more in one submission. Offer ends 31 December 2026 at midnight SAST.':'2026 releases are free. Earlier projects cost R300 each.';
+ async function order(action,payload={}){
+  const token=(await fm.auth.getSession()).data.session?.access_token;
+  if(!token)throw Error('Please sign in again.');
+  const response=await fetch('/api/submissions',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({...payload,action})});
+  const data=await response.json();
+  if(!response.ok)throw Error(({duplicate:'A project is already listed or submitted. Check My submissions.',price:'The price changed. Review your total again.',input:'Check the project details.',login:'Please sign in again.',preview:'Checkout is disabled in preview.'})[data.error]||'Unable to confirm. Check My submissions before retrying.');
+  return data;
+ }
+ async function receipt(id){
+  stop();
+  if(!user())return signIn(()=>receipt(id));
+  const msg=node('p','','Checking with Yoco…');
+  modal('Submission status',msg,button('My submissions',historyList,'button primary'));
+  try{
+   const result=await order('status',{id});
+   msg.textContent=result.phase==='paid'?'R'+result.total+' payment confirmed. Your projects are in the review queue.':result.phase==='free'?'Received for review.':'Payment has not been confirmed. Check the status or resume checkout in My submissions.';
+  }catch(e){msg.textContent=e.message}
+ }
  async function historyList(){
   stop();
   if(!user())return signIn(historyList);
   const box=node('section','fmQueue','Loading…');
   modal('My submissions',box,button('Submit music',()=>submit(),'button'));
-  const {data,error}=await fm.from('fm_submissions').select('*').order('created_at',{ascending:false});
-  box.textContent=error?'Unable to load submissions.':data.length?'':'No submissions yet.';
-  for(const row of data||[]){
-   const a=node('a','',row.title);a.href='https://open.spotify.com/album/'+row.spotify_id;a.target='_blank';a.rel='noopener';
-   box.append(a,node('small','',row.release_year+' · '+row.status+' · '+(row.fee_rand?'R'+row.fee_rand+' fee':'Free')));
-  }
+  try{
+   const rows=await order('history');
+   box.textContent=rows.length?'':'No submissions yet.';
+   for(const row of rows){
+    box.append(node('b','',row.amount?'R'+row.amount+' · '+(row.phase==='paid'?'Paid':'Payment pending'):'Free'));
+    for(const item of row.projects)box.append(node('small','',item.title+' ('+item.year+') · '+item.status));
+    if(row.phase==='pending'){
+     const resume=button('Continue to Yoco · R'+row.amount,async()=>{
+      resume.disabled=true;
+      try{const result=await order('resume',{id:row.id});if(result.redirect)location.assign(result.redirect);else receipt(row.id)}
+      catch(e){resume.disabled=false;resume.textContent=e.message}
+     },'button primary');
+     box.append(button('Check payment',()=>receipt(row.id)),resume);
+    }
+   }
+  }catch(e){box.textContent=e.message}
  }
  function submit(d={},demo=false){
   if(!demo)stop();
   closeSearch();
-  const form=node('form','fmEntry'),role=node('select'),url=node('input'),title=node('input'),yr=node('input'),quote=node('strong'),message=node('small'),review=node('button','button primary','Review project'),terms=node('small');
-  function field(label,input){
-   const l=node('label','',label);l.append(input);form.append(l);input.required=true;
+  const form=node('form','fmEntry'),role=node('select'),entries=node('div','fmEntries'),quote=node('strong'),message=node('small'),review=node('button','button primary','Review submission'),terms=node('small');
+  const rows=[];let checked='',busy=false,requestId;
+  function field(parent,label,input){
+   const l=node('label','',label);l.append(input);parent.append(l);input.required=true;
   }
-  form.append(node('b','','Fans and artists can submit albums and EPs.'),terms);
+  form.append(node('b','','Submit a Spotify album or EP.'),terms);
   for(const s of ['Fan','Artist'])role.add(new Option(s,s));
-  role.value=d.role_name||'Fan';field('I’m submitting as a',role);
-  url.type='url';url.placeholder='https://open.spotify.com/album/…';url.value=d.url||'';field('Spotify project link',url);
-  title.maxLength=180;title.value=d.title||'';field('Project title',title);
-  yr.type='number';yr.min=1900;yr.max=year();yr.value=d.release_year||year();field('Release year',yr);
-  let checked='',busy=false;
-  const id=()=>url.value.trim().match(/^https:\/\/open\.spotify\.com\/(?:intl-[\w-]+\/)?album\/([\da-zA-Z]{22})\/?(?:[?#].*)?$/)?.[1];
-  const update=()=>{
-   checked='';review.textContent='Review project';terms.textContent=prices()+(promo()?' · 60% off until 31 Dec 2026.':'');
-   quote.textContent=yr.value&&yr.validity.valid?(fee(+yr.value)?'R'+fee(+yr.value)+' once off · Payment pending. No charge today.':'Free submission'):'Enter the original release year.';
-   message.textContent=releases.some(r=>r.spotify===id()&&id())?'Already in the catalogue.':'';
-  };
-  form.oninput=update;update();message.role='status';
-  url.onchange=async()=>{
-   const key=id();if(!key||title.value)return;
-   try{
-    const r=await fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/album/'+key));
-    const x=await r.json();if(key===id()&&!title.value&&x.title){title.value=x.title;update()}
-   }catch{}
-  };
-  form.append(quote,node('small','','We verify the release year and project before approval. Paid projects require payment before listing.'),message,review);
-  if(user())form.append(button('My submissions',historyList));
+  role.value=d.role||d.role_name||'Fan';field(form,'I’m submitting as a',role);
+  const addButton=button('+ Add another project',()=>add({}),'button');
+  form.append(entries,addButton,quote,node('small','','Only earlier projects count towards the bundle. We check every link and release year. Fees cover review and catalogue work. Chart placement and publication are never guaranteed.'),message,review);
+  function key(url){return url.trim().match(/^https:\/\/open\.spotify\.com\/(?:intl-[\w-]+\/)?album\/([\da-zA-Z]{22})\/?(?:[?#].*)?$/)?.[1]}
+  function gather(){return rows.map(r=>({spotify_id:key(r.url.value),title:r.title.value.trim(),release_year:+r.yr.value}))}
+  function update(){
+   checked='';requestId=null;message.textContent='';review.textContent='Review submission';terms.textContent=prices();
+   rows.forEach((r,i)=>{r.label.textContent='Project '+(i+1);r.remove.hidden=rows.length===1});
+   const items=gather(),n=items.filter(t=>t.release_year<2026).length;
+   quote.textContent=rows.every(r=>r.yr.checkValidity())?'Total · R'+fee(n)+'  /  '+n+' paid · '+(items.length-n)+' free':'Check the release years.';
+   if(items.some(t=>t.spotify_id&&releases.some(r=>r.spotify===t.spotify_id)))message.textContent='Already in the FM catalogue.';
+  }
+  function add(item){
+   const block=node('section','fmProject'),label=node('b'),url=node('input'),title=node('input'),yr=node('input');
+   const remove=button('Remove',()=>{if(rows.length>1){rows.splice(rows.findIndex(t=>t.url===url),1);block.remove();update()}});
+   rows.push({url,title,yr,remove,label});block.append(label,remove);entries.append(block);
+   url.type='url';url.placeholder='https://open.spotify.com/album/…';url.value=item.url||(item.spotify_id?'https://open.spotify.com/album/'+item.spotify_id:'');field(block,'Spotify project link',url);
+   title.maxLength=180;title.value=item.title||'';field(block,'Project title',title);
+   yr.type='number';yr.min=1900;yr.max=2026;yr.value=item.release_year||2026;field(block,'Original release year',yr);
+   url.onchange=async()=>{
+    const id=key(url.value);if(!id||title.value)return;
+    try{
+     const r=await fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/album/'+id));
+     const x=await r.json();if(!busy&&id===key(url.value)&&!title.value&&x.title){title.value=x.title;update()}
+    }catch{}
+   };
+   update();
+  }
+  (d.items||[d]).forEach(add);form.oninput=update;message.role='status';
+  if(user()&&!demo)form.append(button('My submissions',historyList));
   form.onsubmit=async e=>{
    e.preventDefault();if(busy)return;
-   const key=id();
-   if(!key||!title.value.trim())return message.textContent='Enter a Spotify album or EP link and project title.';
-   if(releases.some(r=>r.spotify===key))return message.textContent='Already in the catalogue.';
-   const row={spotify_id:key,title:title.value.trim(),role_name:role.value,release_year:+yr.value};
-   const stamp=JSON.stringify(row)+fee(row.release_year);
+   const items=gather(),total=fee(items.filter(t=>t.release_year<2026).length);
+   if(items.some(t=>!t.spotify_id||!t.title))return message.textContent='Enter a Spotify album or EP link and title for each project.';
+   if(items.some(t=>releases.some(r=>r.spotify===t.spotify_id)))return message.textContent='Already listed. Remove that project to continue.';
+   if(new Set(items.map(t=>t.spotify_id)).size!==items.length)return message.textContent='Remove repeated Spotify links.';
+   const draft={items,total,role:role.value},stamp=JSON.stringify(draft);
    if(checked!==stamp){
-    update();checked=stamp;message.textContent=row.title+' · '+row.release_year+' · '+row.role_name;
-    review.textContent=demo?'Finish tour':user()?'Submit for review':'Sign up to submit';return;
+    update();checked=stamp;requestId=crypto.randomUUID();message.textContent=items.map(t=>t.title+' ('+t.release_year+')').join(' · ');
+    review.textContent=demo?'Finish tour':!user()?'Sign up to submit':total?'Continue to Yoco · R'+total:'Submit for free';return;
    }
    if(demo)return finish();
    if(!user()){
-    const draft={...row,url:url.value};
     try{sessionStorage.setItem('fmDraft',JSON.stringify(draft))}catch{}
     return signIn(()=>{sessionStorage.removeItem('fmDraft');submit(draft)},true);
    }
-   busy=true;review.disabled=true;
+   busy=true;const id=requestId;
+   for(const el of form.elements)el.disabled=true;
    try{
-    const {error}=await fm.from('fm_submissions').insert(row);
-    if(error){message.textContent=error.code==='23505'?'Already submitted for review.':'Could not submit. Please retry.';return}
-    if(form.isConnected)modal('Project received',node('p','',row.title+' · '+(fee(row.release_year)?'Payment pending. No payment taken.':'Free · Awaiting review.')),button('My submissions',historyList,'button primary'));
-   }finally{busy=false;review.disabled=false}
+    const result=await order('create',{...draft,id});
+    if(!form.isConnected)return;
+    if(result.redirect)return location.assign(result.redirect);
+    modal('Submission received',node('p','','Your projects are in the review queue.'),button('My submissions',historyList,'button primary'));
+   }catch(err){message.textContent=err.message}
+   finally{busy=false;for(const el of form.elements)el.disabled=false}
   };
   modal(demo?'Submit music · Practice':'Submit music',form);
  }
@@ -2808,6 +2868,11 @@ const fmGuide=(()=>{
  $('submitMusic').onclick=()=>submit();
  $('submitMusic').after(button('Tour & tips',settings));
  function start(){
+  const orderId=params.get('submission');
+  if(orderId&&/^[0-9a-f-]{36}$/.test(orderId))return receipt(orderId);
+  if(params.has('submissions')||location.hash==='#submissions'){
+   changeView('about');requestAnimationFrame(()=>$('submissions').scrollIntoView({block:'start'}));return;
+  }
   try{const draft=sessionStorage.getItem('fmDraft');if(user()&&draft&&!panel.open){sessionStorage.removeItem('fmDraft');return submit(JSON.parse(draft))}}catch{}
   if(location.search||location.hash||panel.open||params.has('code'))return;
   const last=read('step');
