@@ -2638,7 +2638,7 @@ const fmGuide=(()=>{
   }
  }
  function submit(d={},demo=false){
-  if(!demo)stop();
+  if(!demo){stop();demo=true;}
   closeSearch();
   const form=node('form','fmEntry'),role=node('select'),url=node('input'),title=node('input'),yr=node('input'),quote=node('strong'),message=node('small'),review=node('button','button primary','Review project'),terms=node('small');
   function field(label,input){
@@ -2691,6 +2691,19 @@ const fmGuide=(()=>{
     if(form.isConnected)modal('Project received',node('p','',row.title+' · '+(fee(row.release_year)?'Payment pending. No payment taken.':'Free · Awaiting review.')),button('My submissions',historyList,'button primary'));
    }finally{busy=false;review.disabled=false}
   };
+  if(demo){
+   const test=button('Test Yoco checkout',async()=>{
+    if(!yr.reportValidity())return;
+    if(+yr.value===2026){message.textContent='2026 is free. Try 2025 to test checkout.';return}
+    test.disabled=true;message.textContent='Opening test checkout…';
+    try{
+     const result=await fetch('/api/yoco-practice',{method:'POST',headers:{'Content-Type':'application/json','X-FM-Practice':'1'},body:JSON.stringify({year:+yr.value})}).then(r=>r.json());
+     if(result.mode==='test'&&result.redirectUrl&&result.amount===fee(+yr.value)*100)location.assign(result.redirectUrl);
+     else message.textContent='Test checkout unavailable. Check the year and try again.';
+    }catch{message.textContent='Test checkout unavailable.'}finally{test.disabled=false}
+   },'button');
+   form.append(node('small','','Sandbox only. Use Yoco test details. No real funds or project submissions.'),test);
+  }
   modal(demo?'Submit music · Practice':'Submit music',form);
  }
  const album=()=>releases[active]||current;
@@ -2808,6 +2821,8 @@ const fmGuide=(()=>{
  $('submitMusic').onclick=()=>submit();
  $('submitMusic').after(button('Tour & tips',settings));
  function start(){
+  if(params.has('sandbox'))return submit({},true);
+  if(params.has('yocoTest'))return modal('Yoco sandbox',node('p','','Test checkout returned. No real payment or submission was recorded.'),button('Try again',()=>submit({},true)));
   try{const draft=sessionStorage.getItem('fmDraft');if(user()&&draft&&!panel.open){sessionStorage.removeItem('fmDraft');return submit(JSON.parse(draft))}}catch{}
   if(location.search||location.hash||panel.open||params.has('code'))return;
   const last=read('step');
