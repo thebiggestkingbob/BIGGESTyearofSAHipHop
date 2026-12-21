@@ -1244,3 +1244,9 @@ body:has(.discovery){overflow:hidden}
 .voteChoice[aria-pressed=true]{border-color:var(--red);color:var(--red)}
 .voteChoice:disabled{cursor:default;opacity:1}
 .pollBox small{display:block;color:var(--muted)}
+
+#panel .fmForm{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:20px auto;width:min(100%,390px)}
+.fmForm input{padding:14px;font-size:16px;background:transparent;color:inherit;border:1px solid #888;border-radius:10px;min-width:0}
+.fmForm small{line-height:1.45;overflow-wrap:anywhere}
+.fmForm [hidden],.fmNotice[hidden]{display:none!important}
+.fmNotice{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#191919;color:white;z-index:1100;padding:12px 18px;border-radius:14px;font-size:14px;max-width:90vw}
