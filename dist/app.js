@@ -727,7 +727,7 @@ function signIn(done,create=false){
   }catch{status.textContent='Unable to connect. Please try again.'}
   finally{submit.disabled=false}
  };
- modal('+TAP IN',form,themeButton());
+ modal('+TAP IN',form,themeButton(),button('Tour & tips',fmGuide.settings));
 }
 function fmRecover(){
  const form=node('form','fmForm'),pass=fmField('password','New password','new-password'),status=node('small');pass.minLength=8;
@@ -832,6 +832,8 @@ $('search').onclick=()=>{
   section('Songs',tracks.filter(t=>norm(t.title).includes(q)||norm(t.artist).includes(q)),t=>button(t.title+' · '+t.artist,()=>play(t.r,t.i)));
   if(!results.childElementCount)results.append(node('p','','No matches. Try a different spelling.'));
  };
+ const addProject=()=>results.append(button('Missing a project? Submit music',()=>fmGuide.submit(),'button'));
+ const searchInput=input.oninput;input.oninput=()=>{searchInput();addProject()};addProject();
  const line=node('div','query');line.append(input,labelled('Clear search and close','M5 5L19 19M19 5L5 19',closeSearch));
  $('finder').replaceChildren(line,results);input.focus({preventScroll:true});
 };
@@ -1370,6 +1372,7 @@ function drawListener(){
  }
  if(p===me){
   tools.append(button('Edit profile',()=>editProfile(p)),button(profileTab==='Insights'?'Back to activity':'View insights',()=>{profileTab=profileTab==='Insights'?'Activity':'Insights';drawListener()}));
+  tools.append(button('My submissions',fmGuide.historyList),button('Tour & tips',fmGuide.settings));
  }else{
   const follow=()=>{
    if(!user())return signIn(()=>listener(p));
@@ -1432,7 +1435,7 @@ function showFeed(){
   try{await fmRead(true);if(view==='feed'){showFeed();scrollTo(0,0)}}catch{}finally{fresh.disabled=false}
  });fresh.id='fresh';
  head.append(node('h1','','Feed'),button('Discover listeners',directory),fresh);
- stream.append(head);fmInstall.offer(stream);stream.append(feed(null));root.replaceChildren(stream);refreshPicks();
+ stream.append(head);stream.append(button('Submit music',()=>fmGuide.submit(),'fmSubmitLink'));fmInstall.offer(stream);stream.append(feed(null));root.replaceChildren(stream);refreshPicks();
 }
 let profileTab='Activity';
 function avatar(p){
@@ -2273,23 +2276,6 @@ function progressPanel(p){
  }
  return box;
 }
-$('submitMusic').onclick=()=>{
- function submit(){
-  const p=user(),form=node('form','submission'),email=node('input'),link=node('input'),warning=node('small');
-  email.type='email';email.placeholder='Your email';email.autocomplete='email';email.required=true;
-  link.type='url';link.placeholder='https://open.spotify.com/…';link.required=true;
-  form.append(node('strong','',p.username),email,link,node('button','button primary','Prepare email'),warning);
-  form.onsubmit=e=>{
-   e.preventDefault();if(user()!==p)return;
-   const u=new URL(link.value);
-   if(u.origin!=='https://open.spotify.com'||!/^\/(?:intl-[\w-]+\/)?(?:album|track|artist)\/[A-Za-z0-9]{22}\/?$/.test(u.pathname)){warning.textContent='Use a Spotify project, track or artist link.';return}
-   const mail='mailto:kingbob@thebigggest.co.za?subject='+encodeURIComponent('Music submission · +TAPPED IN FM')+'&body='+encodeURIComponent([p.username,email.value,u.origin+u.pathname].join('\n'));
-   warning.textContent='Send the draft in your email app to complete your submission.';location.href=mail;
-  };
-  modal('Submit music',node('p','','Prepare a message for kingbob@thebigggest.co.za using your email app.'),form);
- }
- if(!user())signIn(submit);else submit();
-};
 function snapshot(r,artist){
  const a=artist?impactOf(artist):null,tt=a?a.all:byAlbum.get(r),projects=a?a.own:[r];
  const ids=new Set([...tt.map(t=>t.id),...projects.map(x=>albumItem(x).id)]);
@@ -2372,7 +2358,7 @@ function buildTour(){
  headline.innerHTML='Real people<span>.</span><br>Real time<span>.</span><br>Real charts<span>.</span>';
  intro.append(node('small','fmKicker','+TAPPED IN FM   /   PITORI, ZA'),headline,node('p','','Who’s moving South African hip hop right now? We built TAPPED IN FM so the answer comes from the people listening. Every play, like and comment moves the charts and helps someone else find their next favourite song.'));
  const buttons=node('div','fmActions');
- buttons.append(button('Explore projects',()=>goTo(chosen),'fmCTA'),button('Play first track',()=>play(chosen),'fmLink'),fmInstall.action());
+ buttons.append(button('Explore projects',()=>goTo(chosen),'fmCTA'),button('Take the tour',()=>fmGuide.step(0),'fmLink'),button('Submit music',()=>fmGuide.submit(),'fmLink'),fmInstall.action());
  intro.append(node("small","localNote","Ranked by listener activity across FM."),buttons);
  art.append(vinyl,sleeve);
  function flip(step){
@@ -2457,10 +2443,16 @@ function buildTour(){
  });
  guide.append(left,right);
  const end=node('div','fmEnd');
- end.append(node('small','fmKicker','THE BIGGEST   /   PRETORIA'),node('h2','','Made in Pitori.'),node('p','','Have a release we should hear? Tap in and send your Spotify link for review.'));
+ end.append(node('small','fmKicker','THE BIGGEST   /   PRETORIA'),node('h2','','Made in Pitori.'),node('p','','Fans and artists can submit Spotify albums and EPs. '+' '+fmGuide.prices()+''));
  const actions=node('div','fmActions'),support=node('a','fmLink','Keep this going');
  support.href='https://pay.yoco.com/thebiggest';support.target='_blank';support.rel='noopener';
  actions.append(button('Submit music',()=>$('submitMusic').click(),'fmCTA'),support);end.append(actions);
+ if(fmGuide.promo()&&!fmGuide.dismissed()){
+  const deal=node('div','fmDeal');
+  deal.append(button('60% off submissions until 31 Dec 2026 →',()=>fmGuide.submit()),button('×',()=>{deal.remove();try{localStorage.setItem('fm.guide.deal','1')}catch{}}));
+  deal.lastChild.setAttribute('aria-label','Dismiss offer');intro.append(deal);
+  const expiry=setInterval(()=>{if(!fmGuide.promo()){deal.remove();end.querySelector('p').textContent=fmGuide.prices();clearInterval(expiry)}},30000);
+ }
  page.append(hero,numbers,strip,pause,guide,end);
  if(!reduce.matches&&'IntersectionObserver' in window){
   const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
@@ -2469,6 +2461,206 @@ function buildTour(){
   [headline,numbers,title,...right.children,end].forEach(el=>observer.observe(el));
  }
 }
+'use strict';
+const fmGuide=(()=>{
+ const read=k=>{try{return localStorage.getItem('fm.guide.'+k)}catch{}};
+ const save=(k,v)=>{try{localStorage.setItem('fm.guide.'+k,v)}catch{}};
+ const promo=()=>Date.now()<Date.parse('2027-01-01T00:00:00+02:00');
+ const fee=y=>y===2026?0:(y<2026?300:500)*(promo() ? 0.4 : 1);
+ const year=()=>new Date(Date.now()+7200000).getUTCFullYear();
+ const prices=()=>promo()?'2026 free · Earlier years R120 (was R300)':'2026 free · Earlier years R300 · From 2027 R500';
+ async function historyList(){
+  stop();
+  if(!user())return signIn(historyList);
+  const box=node('section','fmQueue','Loading…');
+  modal('My submissions',box,button('Submit music',()=>submit(),'button'));
+  const {data,error}=await fm.from('fm_submissions').select('*').order('created_at',{ascending:false});
+  box.textContent=error?'Unable to load submissions.':data.length?'':'No submissions yet.';
+  for(const row of data||[]){
+   const a=node('a','',row.title);a.href='https://open.spotify.com/album/'+row.spotify_id;a.target='_blank';a.rel='noopener';
+   box.append(a,node('small','',row.release_year+' · '+row.status+' · '+(row.fee_rand?'R'+row.fee_rand+' fee':'Free')));
+  }
+ }
+ function submit(d={},demo=false){
+  if(!demo)stop();
+  closeSearch();
+  const form=node('form','fmEntry'),role=node('select'),url=node('input'),title=node('input'),yr=node('input'),quote=node('strong'),message=node('small'),review=node('button','button primary','Review project'),terms=node('small');
+  function field(label,input){
+   const l=node('label','',label);l.append(input);form.append(l);input.required=true;
+  }
+  form.append(node('b','','Fans and artists can submit albums and EPs.'),terms);
+  for(const s of ['Fan','Artist'])role.add(new Option(s,s));
+  role.value=d.role_name||'Fan';field('I’m submitting as a',role);
+  url.type='url';url.placeholder='https://open.spotify.com/album/…';url.value=d.url||'';field('Spotify project link',url);
+  title.maxLength=180;title.value=d.title||'';field('Project title',title);
+  yr.type='number';yr.min=1900;yr.max=year();yr.value=d.release_year||year();field('Release year',yr);
+  let checked='',busy=false;
+  const id=()=>url.value.trim().match(/^https:\/\/open\.spotify\.com\/(?:intl-[\w-]+\/)?album\/([\da-zA-Z]{22})\/?(?:[?#].*)?$/)?.[1];
+  const update=()=>{
+   checked='';review.textContent='Review project';terms.textContent=prices()+(promo()?' · 60% off until 31 Dec 2026.':'');
+   quote.textContent=yr.value&&yr.validity.valid?(fee(+yr.value)?'R'+fee(+yr.value)+' once off · Payment pending. No charge today.':'Free submission'):'Enter the original release year.';
+   message.textContent=releases.some(r=>r.spotify===id()&&id())?'Already in the catalogue.':'';
+  };
+  form.oninput=update;update();message.role='status';
+  url.onchange=async()=>{
+   const key=id();if(!key||title.value)return;
+   try{
+    const r=await fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/album/'+key));
+    const x=await r.json();if(key===id()&&!title.value&&x.title){title.value=x.title;update()}
+   }catch{}
+  };
+  form.append(quote,node('small','','We verify the release year and project before approval. Paid projects require payment before listing.'),message,review);
+  if(user())form.append(button('My submissions',historyList));
+  form.onsubmit=async e=>{
+   e.preventDefault();if(busy)return;
+   const key=id();
+   if(!key||!title.value.trim())return message.textContent='Enter a Spotify album or EP link and project title.';
+   if(releases.some(r=>r.spotify===key))return message.textContent='Already in the catalogue.';
+   const row={spotify_id:key,title:title.value.trim(),role_name:role.value,release_year:+yr.value};
+   const stamp=JSON.stringify(row)+fee(row.release_year);
+   if(checked!==stamp){
+    update();checked=stamp;message.textContent=row.title+' · '+row.release_year+' · '+row.role_name;
+    review.textContent=demo?'Finish tour':user()?'Submit for review':'Sign up to submit';return;
+   }
+   if(demo)return finish();
+   if(!user()){
+    const draft={...row,url:url.value};
+    try{sessionStorage.setItem('fmDraft',JSON.stringify(draft))}catch{}
+    return signIn(()=>{sessionStorage.removeItem('fmDraft');submit(draft)},true);
+   }
+   busy=true;review.disabled=true;
+   try{
+    const {error}=await fm.from('fm_submissions').insert(row);
+    if(error){message.textContent=error.code==='23505'?'Already submitted for review.':'Could not submit. Please retry.';return}
+    if(form.isConnected)modal('Project received',node('p','',row.title+' · '+(fee(row.release_year)?'Payment pending. No payment taken.':'Free · Awaiting review.')),button('My submissions',historyList,'button primary'));
+   }finally{busy=false;review.disabled=false}
+  };
+  modal(demo?'Submit music · Practice':'Submit music',form);
+ }
+ const album=()=>releases[active]||current;
+ const shelfPage=()=>{views.shelf='flow';changeView('shelf')};
+ const steps=[
+ ['Feed','See what people play.','.feedHead',()=>changeView('feed')],
+ ['Search','Find music or listeners.','#search',()=>changeView('feed')],
+ ['Charts','Choose a time range.','.ranges',()=>changeView('charts')],
+ ['Albums','Swipe through albums.','#shelf',shelfPage],
+ ['Tracklist','Tap a track to play it.','#tracklist .track-row',shelfPage],
+ ['Player','Open the full player.','#cinema',()=>{}],
+ ['Artists','Browse artist profiles.','#artistView',()=>changeView('artists')],
+ ['Credits','Explore artist credits.','#releaseBios button',shelfPage],
+ ['Timeline','Pick a release date.','#results .entry',()=>changeView('timeline')],
+ ['Compare','Choose two artists.','.match',()=>compare(true)],
+ ['Cards','Share a project card.','#panelBody .links',()=>cardDialog(album())],
+ ['Listeners','Open a public profile.','.personOpen, .discovery input',directory],
+ ['Following','Follow after sign-up.','.followAction, .discovery input',directory],
+ ['Comments','Open the discussion.','#albumSocial [aria-label^="Comments"]',shelfPage],
+ ['Insights','Track what you hear.','.journeyStats',()=>{const p=progressPanel(user()||{name:'',known:[]});p.replaceChildren(...Array.from(p.children).slice(0,2));modal(user()?'Listening stats':'New listener preview',p)}],
+ ['Submit music','Fans can submit too.','.fmEntry select',()=>submit({},true)],
+ ['Spotify','Paste an album link.','.fmEntry input[type=url]',practice],
+ ['Fee','Check the release year.','.fmEntry input[type=number]',practice],
+ ['Review','Practise without paying.','.fmEntry button.primary',practice]
+ ];
+ function practice(){if(!panel.open||!panel.querySelector('.fmEntry'))submit({},true)}
+ const box=node('aside','fmCoach'),ring=node('div','fmRing');
+ box.setAttribute('aria-live','polite');
+ let ix=-1,target,mode='',serial=0;
+ function hide(){
+  serial++;box.remove();ring.remove();target=null;mode='';
+ }
+ function stop(){
+  if(ix>=0||mode==='welcome')save('step','done');
+  ix=-1;hide();
+ }
+ function skip(){
+  if(ix>=15&&panel.open)panel.close();
+  stop();if(view==='about')changeView('feed');
+ }
+ function place(){
+  if(!box.isConnected)return;
+  const w=innerWidth,h=innerHeight,r=target?.getBoundingClientRect();
+  const left=r?Math.max(12,Math.min(w-box.offsetWidth-12,(r.left+r.right-box.offsetWidth)/2)):(w-box.offsetWidth)/2;
+  box.style.left=left+'px';
+  const bh=box.offsetHeight;
+  const y=r?(r.bottom+bh+22<h?r.bottom+12:r.top-bh-12):h-bh-96;
+  box.style.top=Math.max(10,Math.min(h-bh-8,y))+'px';
+  ring.hidden=!r||!r.width||!r.height||r.bottom<0||r.top>h;
+  if(!ring.hidden)Object.assign(ring.style,{left:r.left-3+'px',top:r.top-3+'px',width:r.width+6+'px',height:r.height+6+'px'});
+ }
+ function paint(kind,title,line,controls,selector){
+  hide();mode=kind;
+  const host=panel.open?panel:theatre.open?theatre:document.body;
+  const top=node('div','coachTop'),actions=node('div','coachActions');
+  top.append(node('small','',kind==='tour'?(ix+1)+' / '+steps.length:'＋ TAPPED IN FM'),button(kind==='tip'?'Got it':'Skip',skip));
+  for(const [label,fn] of controls)actions.append(button(label,fn));
+  box.replaceChildren(top,node('strong','',title),node('p','',line),actions);
+  host.append(ring,box);
+  target=selector&&document.querySelector(selector);
+  if(target&&kind==='tour'&&target.getBoundingClientRect().height<innerHeight*.75)target.scrollIntoView({block:'center',behavior:'instant'});
+  place();
+ }
+ function finish(){
+  stop();panel.close();theatre.close();changeView('feed');
+  if(!user()){signIn(undefined,true);bodyPanel.append(button('Continue as guest',()=>panel.close(),'button'))}
+ }
+ function step(i){
+  if(i>=steps.length)return finish();
+  if(i<0)return welcome();
+  hide();ix=i;save('step',String(i));
+  const [title,line,selector,run]=steps[i];
+  if(i<=15)panel.close();
+  theatre.close();closeSearch();run();
+  save('seen'+i,'1');
+  paint('tour',title,line,[['Previous',()=>step(i-1)],[i===steps.length-1?(user()?'Finish':'Sign up'):'Next',()=>step(i+1)]],selector);
+ }
+ function welcome(){
+  panel.close();ix=-1;save('step','welcome');
+  paint('welcome','Welcome to FM','Explore music together.',[['Sign in',()=>{stop();signIn()}],['Show me around',()=>step(0)]]);
+ }
+ function settings(){
+  stop();
+  modal('How it works',button('Replay tour',()=>step(0),'button primary'),button(read('mute')==='1'?'Enable tips':'Disable tips',()=>{save('mute',read('mute')==='1'?'0':'1');settings()},'button'),button('Submit music',()=>submit(),'button'));
+ }
+ const triggers=['[data-view=feed]','#search','[data-view=charts]','[data-view=shelf]','.track-row','#cinema','[data-view=artists]','#releaseBios button','[data-view=timeline]','.compareLink','[aria-label^="Share "]','.feedHead button:first-of-type','.personOpen','[aria-label^="Comments"]','.profileActions button:nth-child(2)'];
+ document.addEventListener('click',e=>{
+  if(box.contains(e.target))return;
+  if(mode==='tour'){
+   const old=ix;
+   if(e.target.closest('#closePanel')&&old>=15){stop();return}
+   if(target?.contains(e.target)&&[2,4,7,8,11].includes(ix))setTimeout(()=>{if(ix===old)step(old+1)},650);
+   else if(target?.contains(e.target)&&[1,5,13].includes(ix)){
+    setTimeout(()=>{if(ix===old)paint('tour',steps[old][0],['', 'Type a name to search.','','','','Browse your queue.'][old]||'Read the replies.',[['Previous',()=>step(old-1)],['Next',()=>step(old+1)]])},50)
+   }
+   return;
+  }
+  if(mode==='welcome')stop();else hide();
+  if(read('mute')==='1')return;
+  const i=triggers.findIndex(s=>e.target.closest(s));if(i<0||read('seen'+i))return;
+  const token=serial;
+  setTimeout(()=>{
+   if(token!==serial||ix>=0||document.querySelector('.fmForm'))return;
+   const [title,line,sel]=steps[i];save('seen'+i,'1');
+   paint('tip','Did you know?',({1:'Search also finds fans.',4:'You can like tracks.',5:'Your queue is here.',12:'Follow after sign-up.',13:'Play before commenting.'})[i]||line,[['Show me',()=>step(i)]],({1:'.query',5:'#albumTitle',12:'.profileActions'})[i]||sel);
+  },220);
+ },true);
+ for(const ev of ['resize','scroll'])addEventListener(ev,place,true);
+ for(const d of [panel,theatre])d.addEventListener('close',()=>{
+  if(!d.open&&d.contains(box)){
+   if(ix>=0&&ix<15)paint('tour',steps[ix][0],steps[ix][1],[['Previous',()=>step(ix-1)],['Next',()=>step(ix+1)]]);
+   else stop();
+  }
+ });
+ $('submitMusic').onclick=()=>submit();
+ $('submitMusic').after(button('Tour & tips',settings));
+ function start(){
+  try{const draft=sessionStorage.getItem('fmDraft');if(user()&&draft&&!panel.open){sessionStorage.removeItem('fmDraft');return submit(JSON.parse(draft))}}catch{}
+  if(location.search||location.hash||panel.open||params.has('code'))return;
+  const last=read('step');
+  if(last!==null&&/^\d+$/.test(last)&&+last<steps.length)step(+last);
+  else if(!user()&&(!last||last==='welcome')&&!reloading)welcome();
+ }
+ return {dismissed:()=>read('deal'),start,submit,settings,historyList,prices,promo,step,fee};
+})();
+
 window.addEventListener('popstate',()=>changeView('about'));
 sync();
 const params=new URLSearchParams(location.search);
@@ -2485,4 +2677,4 @@ if((reloading&&!params.has('code'))||params.has('feed')){
 
 
 addEventListener('online',()=>{if(!fm||failed)fmWarn('Back online. Refresh to reconnect music and your Feed.')});
-fmStart().catch(()=>fmWarn("Could not load listeners. Reload to retry."));
+fmStart().catch(()=>fmWarn("Could not load listeners. Reload to retry.")).finally(fmGuide.start);
