@@ -1250,3 +1250,33 @@ body:has(.discovery){overflow:hidden}
 .fmForm small{line-height:1.45;overflow-wrap:anywhere}
 .fmForm [hidden],.fmNotice[hidden]{display:none!important}
 .fmNotice{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#191919;color:white;z-index:1100;padding:12px 18px;border-radius:14px;font-size:14px;max-width:90vw}
+
+/* Listener controls and single-column Feed */
+#social:not([hidden]){display:block;width:100%;max-width:none}
+#social .feedHead h1{margin-right:auto}
+#social .feedHead{gap:16px;margin-bottom:18px}
+#social #fresh{background:none;border:none;color:inherit}
+#fresh:disabled svg{animation:fmTurn .75s linear infinite}
+@keyframes fmTurn{to{transform:rotate(360deg)}}
+.feedInsert{padding:24px 0;border-bottom:1px solid var(--hair);min-width:0}
+.feedInsert h2{font-size:clamp(22px,2vw,32px);letter-spacing:-.045em;margin:0 0 6px}
+.feedInsert .personal{margin:0 0 6px}
+.feedInsert .followed,.feedInsert .suggested{display:flex;overflow:auto;gap:16px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.feedInsert .suggested{margin-top:16px;padding-bottom:8px}
+.feedInsert .suggested .release-link{display:block;flex:0 0 calc((100% - 80px)/6);min-width:132px;scroll-snap-align:start;text-align:left;align-self:flex-start;padding:0}
+.feedInsert .suggested .release-link>:first-child{display:block;object-fit:cover;width:100%;height:auto;aspect-ratio:1;margin-bottom:10px}
+.feedInsert .suggested :is(strong,small){display:block;white-space:normal;overflow-wrap:anywhere}
+.feedInsert .suggested strong{font-size:16px;line-height:1.2;margin-bottom:4px}
+.feedInsert .followed button{flex:0 0 80px}
+#social .post .cardLink,#social .post .pollBox{max-width:min(100%,580px)}
+.artist-cell .icon:is([data-like],[data-fav]){border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0;color:white;filter:drop-shadow(0 1px 3px #0009)}
+.artist-cell .icon:is([data-like],[data-fav]):is(:hover,[aria-pressed=true]){color:var(--red)}
+.handleLabel{display:grid;gap:6px;font-size:14px;font-weight:bold}
+.handleLabel input{width:100%;min-width:0}
+.remark{flex-wrap:wrap}
+.commentTools{display:flex;flex:1 0 100%;width:100%;align-items:center;flex-wrap:wrap;gap:12px;margin:4px 0}
+.commentTools button{min-height:34px;font-weight:600;font-size:13px;color:inherit}
+.commentTools button:hover{color:var(--red)}
+.commentTools textarea{flex:1 0 100%;min-height:75px;max-width:100%;color:inherit;background:transparent;border:1px solid var(--hair);padding:12px;font:inherit}
+@media(max-width:480px){#dock .tab{padding-inline:7px}#dock .tab:not([aria-current=true]) span{display:none}#social .feedHead{gap:7px}#social .feedHead h1{font-size:29px}#social .feedHead .plain{font-size:13px}}
+@media(max-width:355px){#dock .tab{padding-inline:5px}#dock span{font-size:11px}}
