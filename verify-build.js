@@ -10,8 +10,12 @@ const fs=require('node:fs');
    const back=await lookup({...o,checkout:data.id});
    state.test=back.status;state.lookup=back.metadata?.fmOrder===o.id;state.redirect=!!back.redirectUrl;
   }else if(mode==='live'){
-   const result=await fetch('https://gfnckxtvjuvwwuxgwtjl.supabase.co/rest/v1/rpc/fm_orders_v1',{method:'POST',headers:{apikey:'sb_publishable_GLSgUund6lbePvJM1nXJUw_lOoJ3y4m','Content-Type':'application/json'},body:JSON.stringify({op:'history',p:{owner:randomUUID()},token:process.env.CRON_SECRET})});
-   state.orders=result.ok&&Array.isArray(await result.json());
+   const result=await fetch('https://gfnckxtvjuvwwuxgwtjl.supabase.co/rest/v1/rpc/fm_orders_v1',{method:'POST',headers:{apikey:'sb_publishable_GLSgUund6lbePvJM1nXJUw_lOoJ3y4m','Content-Type':'application/json'},body:JSON.stringify({op:'pending',p:{},token:process.env.CRON_SECRET})});
+   const pending=await result.json();
+   state.orders=result.ok&&Array.isArray(pending);
+   state.outcomes=await Promise.all(pending.map(async order=>{
+    const info=await lookup(order);return {status:info.status,matching:info.metadata?.fmOrder===order.id,mode:info.processingMode,amount:order.amount};
+   }));
    await yoco('webhooks');state.authenticated=true;
   }
  }catch(e){state.error=/^(key_scope|gateway_\d+|mismatch|destination)$/.test(e.message)?e.message:'unavailable'}
