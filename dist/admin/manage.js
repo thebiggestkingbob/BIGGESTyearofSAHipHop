@@ -6,7 +6,7 @@ function el(tag,text,cls){
 function button(name,click,cls){
  const b=el('button',name,cls);b.type='button';b.onclick=click;return b;
 }
-const tabs={platform:'Platform',artist:'Artists',project:'Projects',listener:'Listeners',post:'Feed',promos:'Promo codes',payments:'Payments',history:'History'};
+const tabs={platform:'Platform',artist:'Artists',project:'Projects',listener:'Listeners',post:'Feed',payments:'Payments',history:'History'};
 const schema={
  platform:[['heading','Home headline','area',90],['intro','Home introduction','area',800],['inside','Inside FM','area',800],['feature','First project on Home','select'],['cta','Project button','text',36],['banner','Feed announcement · clear to remove','area',240]],
  artist:[['bio','Biography','area',1800],['portrait','Portrait URL','url',1000]],
@@ -81,15 +81,26 @@ async function init(){
  $('gate').hidden=true;$('studio').hidden=false;
  const last=sessionStorage.getItem('fm-editor-last')?.split('|')||[];
  const jump=location.hash.slice(1);
- switchTab(Object.hasOwn(tabs,jump)?jump:Object.hasOwn(tabs,last[0])?last[0]:'platform',last[1]);
+ switchTab(['promos','payments/promos'].includes(jump)?'promos':Object.hasOwn(tabs,jump)?jump:Object.hasOwn(tabs,last[0])?last[0]:'platform',last[1]);
  if(sessionStorage.getItem('fm-saved')){message('Published. Refresh FM to see your changes.');sessionStorage.removeItem('fm-saved')}
 }
 function switchTab(k,id){
- if(!proceed())return;dirty=false;kind=k;history.replaceState(null,'','#'+k);rows=catalog[k]||[];selected=rows.find(r=>r.id===id)||rows[0];
- message('');$('title').textContent=tabs[k];$('search').value='';$('search').placeholder='Search '+tabs[k].toLowerCase()+' ('+rows.length+')';
+ if(!proceed())return;
+ const parent=k==='promos'?'payments':k;
+ dirty=false;kind=k;history.replaceState(null,'',k==='promos'?'#payments/promos':'#'+k);rows=catalog[k]||[];selected=rows.find(r=>r.id===id)||rows[0];
+ message('');$('title').textContent=tabs[parent];$('search').value='';$('search').placeholder='Search '+tabs[parent].toLowerCase()+' ('+rows.length+')';
  $('library').hidden=k==='platform';
- [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(Object.keys(tabs)[i]===k)));
- if(['promos','payments'].includes(k)){$('library').hidden=true;billingTab(k);return}
+ [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(Object.keys(tabs)[i]===parent)));
+ $('paymentTabs')?.remove();
+ if(parent==='payments'){
+  const nav=el('nav');nav.id='paymentTabs';nav.setAttribute('aria-label','Payment settings');
+  for(const [page,label] of [['payments','EFT and Yoco'],['promos','Promo codes']]){
+   const b=button(label,()=>{if(kind!==page)switchTab(page)});
+   b.setAttribute('aria-pressed',String(page===k));nav.append(b);
+  }
+  $('status').before(nav);
+  $('library').hidden=true;billingTab(k);return;
+ }
  drawList();edit();
 }
 function drawList(){

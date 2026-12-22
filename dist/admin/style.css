@@ -51,3 +51,4 @@ input[type=checkbox]{display:inline;width:18px;height:18px;accent-color:var(--re
 #workspace form .primary+button{display:block}
 #workspace input[name=code]{text-transform:uppercase}
 select{appearance:none}
+#paymentTabs{gap:24px;padding:0;border-bottom:1px solid var(--line);margin-bottom:26px;font-size:15px}#paymentTabs button[aria-pressed=true]{color:var(--red)}
