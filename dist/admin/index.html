@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-ZA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · TAPPED IN FM</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/admin/style.css">
+<script defer src="/releases.js"></script>
+<script defer src="/artists.js"></script>
+<script defer src="/tracks.js"></script>
+<script defer src="/editor-data.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js"></script>
+<script defer src="/admin/manage.js"></script>
+</head><body>
+<header><a href="/" class="brand"><b>+</b>TAPPED IN<sup>FM</sup></a><strong>Admin</strong><a href="/" target="_blank" rel="noopener">Open FM ↗</a></header>
+<main><div id="gate" role="status">Checking access…</div>
+<section id="studio" hidden>
+<nav id="tabs" aria-label="Manage"></nav>
+<div class="title"><h1 id="title"></h1><button id="reload">Refresh</button></div>
+<p id="status" role="status"></p>
+<div class="columns">
+<aside id="library"><input type="search" placeholder="Search" aria-label="Search" id="search"><div id="list"></div></aside>
+<section id="workspace"></section>
+</div>
+</section></main>
+</body></html>

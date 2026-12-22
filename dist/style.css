@@ -1594,3 +1594,6 @@ body:has(.discovery){overflow:hidden}
 .tastePreview .saveMatch button{margin-top:0}
 @media(max-width:460px){.fmInsightNumbers{grid-template-columns:1fr 1fr;gap:20px}.fmMetric span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.fmMetric,.fmStat,.fmStoryArt img,.fmStoryArt .cover{transition:none!important;transform:none!important}}
+.fmFeatureLabel{display:block;font-size:14px;color:var(--red);margin:10px 0;overflow-wrap:anywhere}
+.fmAnnouncement{padding:12px 16px;border-left:4px solid var(--red);background:var(--hair);font-size:16px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
+#about .fmIntro h1,#about .fmIntro p,#about .fmGuide p{overflow-wrap:anywhere}

@@ -23,6 +23,9 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const time=r=>r.date?Date.parse(r.date+'T00:00:00Z'):NaN;
 const dateLabel=new Intl.DateTimeFormat('en-ZA',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const monthLabel=new Intl.DateTimeFormat('en-ZA',{month:'long',year:'numeric',timeZone:'UTC'});
+const published={...fmPublishing.defaults,...fmPublishing.get('platform','home')};
+const listenerConfig=p=>fmPublishing.get('listener',p?.uid);
+let canEditFM=false;
 const releases=RELEASES.slice().sort((a,b)=>(time(a)||Infinity)-(time(b)||Infinity));
 const artists=[...new Set(releases.flatMap(r=>r.artists))].sort((a,b)=>a.localeCompare(b));
 const dated=releases.filter(r=>r.date);
@@ -694,6 +697,9 @@ async function fmSession(session,done){
   if(fmUid!==uid)return;
  }
  if(!user())throw Error('Listener unavailable');
+ fm.from('fm_editors').select('user_id').eq('user_id',uid).then?.(({data})=>{
+  if(fmUid===uid&&data?.length){canEditFM=true;if(view==='listener'&&person===user()&&!document.querySelector('.thread'))drawListener()}
+ });
  if(panel.open)panel.close();
  done?.();
 }
@@ -1180,7 +1186,7 @@ function soundImage(p,d){
  rect(0,0,1080,1440,'#fff');label('+',56,104,80,65,red);label('TAPPED IN FM',116,100,54,490);
  label('MY SOUND  /  '+periodLabel(d.days).toUpperCase(),670,97,32,340,red);
  rect(60,143,960,5,'#101010');
- photo(p.photo,60,185,136,listenerLabel(p.name));
+ photo(listenerConfig(p).hidePhoto?null:p.photo,60,185,136,listenerLabel(p.name));
  label(listenerLabel(p.name),225,249,58,635);label('@'+p.username,226,304,34,590,'#555',500);
  const rank=db.ranks?.get(p.name)?.rank;label(rank?'#'+rank:'—',884,250,50,134,red);
  d.picks.forEach((id,i)=>{
@@ -1629,12 +1635,13 @@ function drawListener(){
  if(!p)return;
  tools.append(button('Top 5',()=>directory(p)));
  const followers=db.people.filter(x=>x.following?.includes(p.key));
- for(const [label,url] of Object.entries(p.links||{})){
+ for(const [label,url] of Object.entries(listenerConfig(p).hideLinks?{}:p.links||{})){
   if(!/^https:\/\/(www\.|m\.)?(instagram\.com|youtube\.com|x\.com)\//i.test(url))continue;
   const a=node('a','profileSocial');a.title=label;a.setAttribute('aria-label',label);a.append(socialIcon(label));a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);
  }
  if(p===me){
   tools.append(button('Share card',()=>tastePreview(),'button primary'),button('Edit profile',()=>editProfile(p)));
+  if(canEditFM)tools.append(button('Admin',()=>location.assign('/admin/')));
   tools.append(button('My submissions',fmGuide.historyList),button('Tour & tips',fmGuide.settings));
  }else{
   const follow=()=>{
@@ -1771,7 +1778,9 @@ function showFeed(){
  });fresh.id='fresh';
  head.append(node('h1','','Feed'),button('Discover listeners',()=>directory()),fresh);
  feedPool=discoveryPool();
- stream.append(head);fmInstall.offer(stream);stream.append(feed(null));root.replaceChildren(stream);
+ stream.append(head);
+ if(published.banner)stream.append(node('p','fmAnnouncement',published.banner));
+ fmInstall.offer(stream);stream.append(feed(null));root.replaceChildren(stream);
  if(sideFeed.matches){
   const rail=node('aside','fmSidebar');
   rail.setAttribute('aria-label','Discover on FM');
@@ -1783,7 +1792,7 @@ function showFeed(){
 let profileTab='Activity';
 function avatar(p){
  const badge=node('span','avatar',(p?.displayName||p?.username||p?.name)?.slice(0,1).toUpperCase()||'+');
- if(p?.photo){const img=node('img');img.alt='';img.src=p.photo;badge.replaceChildren(img)}
+ if(p?.photo&&!listenerConfig(p).hidePhoto){const img=node('img');img.alt='';img.src=p.photo;badge.replaceChildren(img)}
  return badge;
 }
 function editProfile(p){
@@ -1873,7 +1882,8 @@ function insights(p){
 function profileBody(root,p,counts,links,tools,music){
  const mast=node('section','identity'),name=node('div'),tabs=node('nav','socialTabs'),content=node('section','profileContent');
  name.append(ranked(p,'h1'),node('small','','@'+p.username));
- if(p.bio)name.append(node('p','',p.bio));
+ if(listenerConfig(p).badge)name.append(node('strong','fmFeatureLabel',listenerConfig(p).badge));
+ if(p.bio&&!listenerConfig(p).hideBio)name.append(node('p','',p.bio));
  mast.append(name,avatar(p),listeningStats(p));
  counts.classList.add('connections');tools.classList.add('profileActions');
  const labels=['Activity','Insights','Comments','Shared','Liked songs'];
@@ -1954,7 +1964,8 @@ function feed(p,tab){
    const b=button(mode?'Following':'Everyone',()=>{followingOnly=mode;showFeed()});b.setAttribute('aria-pressed',mode===followingOnly);nav.append(b)
   }box.append(nav);
  }
- const items=[...db.activity,...db.comments].filter(x=>x.name&&(!x.verb||['liked','played','favourite','shared'].includes(x.verb))).sort((a,b)=>b.at-a.at);
+ const hiddenNames=new Set(db.people.filter(p=>listenerConfig(p).hideFeed).map(p=>p.name));
+ const items=[...db.activity,...db.comments].filter(x=>!hiddenNames.has(x.name)&&!fmPublishing.get('post',x.eventId).hidden&&x.name&&(!x.verb||['liked','played','favourite','shared'].includes(x.verb))).sort((a,b)=>b.at-a.at);
  const batches=[];let prev;
  for(const item of items){
   const same=prev&&prev.name===item.name&&prev.verb===item.verb&&['played','liked'].includes(item.verb)&&prev.at-item.at<86400000;
@@ -2812,16 +2823,20 @@ function cardDialog(r,artist){
 function buildTour(){
  const page=$('about');
  if(page.childElementCount)return;
- const picks=['g2g','bontle','rush-awa','bodese','amehlo','bleedn'].map(k=>releases.find(r=>r.key===k)).filter(Boolean);
+ const picks=[...new Set([published.feature,'g2g','bontle','rush-awa','bodese','amehlo','bleedn'])].map(k=>releases.find(r=>r.key===k)).filter(Boolean);
  let index=0,chosen=picks[0];
  const hero=node('div','fmIntro'),intro=node('div'),record=node('div','fmRecord'),sleeve=button('',()=>goTo(chosen),'fmSleeve');
  const vinyl=node('div','fmVinyl'),art=node('div','fmArt'),caption=node('div','fmCaption'),by=node('span');
  by.setAttribute('aria-live','polite');
  const headline=node('h1');
- headline.innerHTML='Real people<span>.</span><br>Real time<span>.</span><br>Real charts<span>.</span>';
- intro.append(node('small','fmKicker','+TAPPED IN FM   /   PITORI, ZA'),headline,node('p','','TAPPED IN FM is the best social music discovery platform. Find new South African music, compare projects and put your friends on to your favourite artists. Every play, like and comment helps shape the charts.'));
+ published.heading.split('\n').forEach((line,i)=>{
+  if(i)headline.append(node('br'));
+  headline.append(line.replace(/\.$/,''));
+  if(line.endsWith('.'))headline.append(node('span','','.'));
+ });
+ intro.append(node('small','fmKicker','+TAPPED IN FM   /   PITORI, ZA'),headline,node('p','',published.intro));
  const buttons=node('div','fmActions');
- buttons.append(button('Explore projects',()=>goTo(chosen),'fmCTA'),button('Take the tour',()=>fmGuide.step(0),'fmLink'),fmInstall.action());
+ buttons.append(button(published.cta,()=>goTo(chosen),'fmCTA'),button('Take the tour',()=>fmGuide.step(0),'fmLink'),fmInstall.action());
  intro.append(node("small","localNote","Charts reflect signed-in listeners’ activity."),buttons);
  art.append(vinyl,sleeve);
  function flip(step){
@@ -2894,7 +2909,7 @@ function buildTour(){
   feature.append(row);return feature;
  }
  const title=node('h2');title.innerHTML='Inside<span> FM.</span>';
- left.append(title,node('p','','Explore curated releases, follow the scene through our editorial timeline and dig into artist profiles. Join the conversation on the Feed, compare projects side by side or turn your favourite record into a card to share.'));
+ left.append(title,node('p','',published.inside));
  const topics=[
  ['Dig through releases','Swipe through sleeves in Albums or switch to the moving grid. The Timeline puts every release in date order. Tap a cover to explore its tracklist and artist credits.','Browse timeline',()=>changeView('timeline')],
  ['Follow the credits','A feature can lead you to your next favourite artist. Artist Impact adds up songs, guest appearances and projects across the months you choose. Compare two artists side by side.','Compare artists',()=>compare(true,chosen.artists[0])],

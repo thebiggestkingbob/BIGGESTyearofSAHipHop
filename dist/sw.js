@@ -1,6 +1,6 @@
 // Cache only public shell files. No auth responses, API requests or Spotify audio.
-const cacheName='tappedin-fm-shell-5';
-const files=['/','/app.js','/install.js','/style.css','/releases.js','/tracks.js','/artists.js','/manifest.webmanifest','/icon-192.png','/icon-512.png','/maskable-512.png','/apple-touch-icon.png'];
+const cacheName='tappedin-fm-shell-6';
+const files=['/','/app.js','/editor-data.js','/install.js','/style.css','/releases.js','/tracks.js','/artists.js','/manifest.webmanifest','/icon-192.png','/icon-512.png','/maskable-512.png','/apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith('tappedin-fm-shell-')&&key!==cacheName)await caches.delete(key);
