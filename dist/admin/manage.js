@@ -92,6 +92,7 @@ function switchTab(k,id){
  $('library').hidden=k==='platform';
  [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(Object.keys(tabs)[i]===parent)));
  $('paymentTabs')?.remove();
+ $('workspace').inert=false;$('workspace').removeAttribute('aria-busy');
  if(parent==='payments'){
   const nav=el('nav');nav.id='paymentTabs';nav.setAttribute('aria-label','Payment settings');
   for(const [page,label] of [['payments','EFT and Yoco'],['promos','Promo codes']]){
@@ -208,23 +209,47 @@ function edit(){
 }
 init().catch(()=>gate('Could not load FM Admin. Check your connection and try again.'));
 
-async function billingTab(section){
- const root=$('workspace'),promos=section==='promos';
+function billingTab(section){
+ const root=$('workspace'),promos=section==='promos',nav=$('paymentTabs');
  const fn=promos?'fm_promotions':'fm_eft_admin';
- root.replaceChildren(el('p','Loading…'));
+ // A tab can be left and reopened while the first request is in flight.
+ const currentPage=()=>nav.isConnected&&kind===section;
+ let pending=false;
  async function request(op,p={}){
-  if(busy)return;busy=true;
-  const {data,error}=await client.rpc(fn,{op,p}).catch(()=>({error:{}}));
-  busy=false;
-  if(kind!==section)return;
-  if(error){
-   message(error.code==='23505'?'That code already exists.':error.message==='expired'?'Choose today or a later expiry.':'Could not save or load this request. Check the details and refresh before trying again.');
-   if(op==='list')root.replaceChildren(button('Retry',()=>request('list')));
-   $('status').scrollIntoView({block:'nearest'});return;
+  if(pending||!currentPage())return;
+  pending=true;
+  const read=op==='list',controller=new AbortController();
+  let timer;
+  try{
+   if(read)root.replaceChildren(el('p','Loading…'));
+   else{root.inert=true;message('Saving…')}
+   root.setAttribute('aria-busy','true');
+   const deadline=new Promise((_,reject)=>{
+    timer=setTimeout(()=>{reject(new Error('timeout'));controller.abort()},12000);
+   });
+   // Supabase RPC returns a thenable query builder, not a native Promise.
+   const query=client.rpc(fn,{op,p});
+   query.abortSignal?.(controller.signal);
+   const {data,error}=await Promise.race([query,deadline]);
+   if(!currentPage())return;
+   if(error)throw error;
+   if(!Array.isArray(promos?data:data?.orders))throw new Error('Unexpected response');
+   paint(data);
+   dirty=false;
+   message(({issue:'Promo code issued.',confirm:'Transfer confirmed. Submission released for review.',save:'EFT settings saved.',disable:'EFT disabled for new orders.',toggle:'Code updated.'})[op]||'');
+  }catch(error){
+   if(!currentPage())return;
+   if(read){
+    message(controller.signal.aborted?'The request timed out. Try again or open another tab.':'Could not load this section. Check your connection and retry.');
+    root.replaceChildren(button('Retry',()=>request('list'),'primary'));
+   }else{
+    message(error?.code==='23505'?'That code already exists.':error?.message==='expired'?'Choose today or a later expiry.':'Could not confirm the change. Refresh to check before trying again.');
+   }
+   $('status').scrollIntoView({block:'nearest'});
+  }finally{
+   clearTimeout(timer);pending=false;
+   if(currentPage()){root.inert=false;root.removeAttribute('aria-busy')}
   }
-  dirty=false;
-  message(({issue:'Promo code issued.',confirm:'Transfer confirmed. Submission released for review.',save:'EFT settings saved.',disable:'EFT disabled for new orders.',toggle:'Code updated.'})[op]||'');
-  paint(data);
  }
  function paint(data){
   const form=el('form'),left=el('section'),right=el('section',null,'billingList');
@@ -274,11 +299,11 @@ async function billingTab(section){
    if(bank.enabled)left.append(button('Turn off new EFT orders',()=>{if(proceed())request('disable')}));
    left.append(el('h3','Yoco notifications'),el('small',data.hook?'Webhook registered.':'Automatic setup runs at the next card checkout or scheduled check.'));
    if(!data.hook)left.append(button('Connect notifications',async()=>{
-    const token=(await client.auth.getSession()).data.session?.access_token;
     try{
-     const res=await fetch('/api/submissions',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'notifications'})});
-     if(!(await res.json()).ready)throw Error();message('Yoco notifications connected.');
-    }catch{message('Could not connect notifications. Payment checks remain available.')}
+     const token=(await client.auth.getSession()).data.session?.access_token;
+     const res=await fetch('/api/submissions',{method:'POST',signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'notifications'})});
+     if(!(await res.json()).ready)throw Error();if(currentPage())message('Yoco notifications connected.');
+    }catch{if(currentPage())message('Could not connect notifications. Payment checks remain available.')}
    }));
    right.append(el('h2','Bank transfers'),el('p','Match the reference and exact amount to cleared funds in your bank account. A screenshot alone is not confirmation.','hint'));
    if(!data.orders.length)right.append(el('p','No transfers yet.'));
@@ -299,5 +324,5 @@ async function billingTab(section){
    if(confirm(promos?'Issue '+values.code+' for '+values.percent+'% off, up to '+values.uses+' submissions?':values.enabled?'Publish these banking details for new EFT orders?':'Save these details with EFT switched off?'))request(promos?'issue':'save',values);
   };
  }
- await request('list');
+ request('list');
 }
