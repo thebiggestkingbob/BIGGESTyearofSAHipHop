@@ -1689,3 +1689,18 @@ body:has(#panel[open] .discovery){overflow:hidden}
  #about .offerPrice del{font-size:19px}
  #about .offerPrice strong{font-size:clamp(37px,11vw,60px)}
 }
+
+.studioView{position:fixed;inset:var(--head) 0 0;width:100%;height:calc(100dvh - var(--head));background:var(--sheet);z-index:63;border:0;display:block}
+body.managingFM{overflow:hidden;overscroll-behavior:none}
+.managingFM #switches,.managingFM .fmTip,.managingFM .tourRing{display:none!important}
+#listener .profileActions{flex-wrap:wrap}
+#listener .profileActions .studioButton{background:var(--ink);color:var(--paper)}
+.submittedBy{display:block;font:500 11px/1.4 "Helvetica Neue",Arial,sans-serif;letter-spacing:0;text-transform:none;color:inherit;opacity:.72;margin-top:3px;white-space:normal;overflow-wrap:anywhere}
+.tile .submittedBy{color:#fff;font-size:10px;opacity:.94}
+.fmTile{position:relative}
+.fmTile .submittedBy{position:absolute;inset:auto 5px 0;text-align:left;background:linear-gradient(transparent,#000b);padding:22px 8px 6px;color:white;opacity:1}
+.print .options button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+@media(max-width:440px){#listener .profileActions button{padding-inline:14px}}
+.managingFM .fmCoach,.managingFM .fmRing{display:none!important}
+@media(max-width:390px){#dock:has(#deskTab) .tab{padding-inline:5px}}
+@media(max-width:330px){#dock:has(#deskTab) .tab{padding-inline:4px}}

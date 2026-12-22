@@ -38,6 +38,7 @@ const fmPublishing=(()=>{
  return {url,key,defaults,get,apply,image,load,appendProjects,additions:()=>load("fm_catalogue_additions?select=release,tracks&order=spotify_id")};
 })();
 if(document.currentScript.hasAttribute('data-live')){
+ const credits=fetch(fmPublishing.url+'/rest/v1/rpc/fm_project_credits',{method:'POST',headers:{apikey:fmPublishing.key,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(3000)}).then(r=>r.ok?r.json():{}).catch(()=>({}));
  const pending=Promise.all([fmPublishing.load(),fmPublishing.additions()]).then(parts=>parts.flat());
  pending.catch(()=>{});
  document.addEventListener('DOMContentLoaded',async()=>{
@@ -46,6 +47,6 @@ if(document.currentScript.hasAttribute('data-live')){
    const data=await pending;fmPublishing.apply(data);
    try{localStorage.setItem(cache,JSON.stringify(data))}catch{}
   }catch{try{fmPublishing.apply(JSON.parse(localStorage.getItem(cache)||'[]'))}catch{}}
-  finally{const script=document.createElement('script');script.src='app.js';document.head.append(script)}
+  finally{const names=await credits;for(const r of RELEASES)if(typeof names?.[r.spotify]==='string')r.submittedBy=names[r.spotify];const script=document.createElement('script');script.src='app.js';document.head.append(script)}
  },{once:true});
 }
