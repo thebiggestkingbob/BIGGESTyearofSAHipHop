@@ -10,16 +10,8 @@ const fs=require('node:fs');
    const back=await lookup({...o,checkout:data.id});
    state.test=back.status;state.lookup=back.metadata?.fmOrder===o.id;state.redirect=!!back.redirectUrl;
   }else if(mode==='live'){
-   const result=await fetch('https://gfnckxtvjuvwwuxgwtjl.supabase.co/rest/v1/rpc/fm_orders_v1',{method:'POST',headers:{apikey:'sb_publishable_GLSgUund6lbePvJM1nXJUw_lOoJ3y4m','Content-Type':'application/json'},body:JSON.stringify({op:'pending',p:{},token:process.env.CRON_SECRET})});
-   for(const row of await result.json()){
-    const info=await lookup(row);
-    let payment='no_payment',fields=[];
-    if(info.paymentId)try{
-     const pay=await yoco('payments/'+encodeURIComponent(info.paymentId));
-     payment=pay.status;fields=Object.keys(pay);
-    }catch(e){payment=e.message}
-    console.log('FM checkout state',JSON.stringify({amount:row.amount,status:info.status,payment,fields}));
-   }
+   const result=await fetch('https://gfnckxtvjuvwwuxgwtjl.supabase.co/rest/v1/rpc/fm_orders_v1',{method:'POST',headers:{apikey:'sb_publishable_GLSgUund6lbePvJM1nXJUw_lOoJ3y4m','Content-Type':'application/json'},body:JSON.stringify({op:'history',p:{owner:randomUUID()},token:process.env.CRON_SECRET})});
+   state.orders=result.ok&&Array.isArray(await result.json());
    await yoco('webhooks');state.authenticated=true;
   }
  }catch(e){state.error=/^(key_scope|gateway_\d+|mismatch|destination)$/.test(e.message)?e.message:'unavailable'}
