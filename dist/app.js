@@ -1166,6 +1166,23 @@ function validTaste(d){
  d.picks.every((id,i)=>id===null||typeof id==='string'&&cardPick(id,i));
 }
 const soundLabels=['Hot song','Most played song','Most liked song','Most played artist','Most liked artist','Most played project'];
+function soundCounts(data){
+ return [[data.events.filter(e=>e.verb==='played').length,'Plays'],[data.likes.length+favEvents(data).length,'Likes'],[data.comments.length,'Comments'],[data.events.filter(e=>e.verb==='shared').length,'Shares']];
+}
+function soundSnapshot(p,data){
+ const {heard,projects,acts}=listeningLibrary(p);
+ return {at:Date.now(),rank:db.ranks?.get(p.name)?.rank||0,counts:soundCounts(data).map(x=>x[0]),
+  reach:[[heard.length,tracks.length],[projects.length,releases.length],[acts.length,artists.length]]};
+}
+function soundDetails(d){
+ const x=d.snapshot,num=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9;
+ if(!x||!Number.isSafeInteger(x.at)||x.at<=0||x.at>8640000000000000||!num(x.rank)||
+ !Array.isArray(x.counts)||x.counts.length!==4||!x.counts.every(num)||
+ !Array.isArray(x.reach)||x.reach.length!==3||!x.reach.every(a=>Array.isArray(a)&&a.length===2&&a.every(num)&&a[0]<=a[1]))return null;
+ const stamp=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Johannesburg',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(x.at).toUpperCase()+' SAST';
+ return {stamp,rank:x.rank,stats:x.counts.map((n,i)=>[n,['Plays','Likes','Comments','Shares'][i]]),
+ progress:x.reach.map(([n,total],i)=>[n,total,['Songs','Projects','Artists'][i],total?Math.round(100*n/total):0])};
+}
 function soundImage(p,d){
  const canvas=node('canvas'),ctx=canvas.getContext('2d'),photos=[];
  canvas.width=1080;canvas.height=1440;
@@ -1188,16 +1205,33 @@ function soundImage(p,d){
  rect(60,143,960,5,'#101010');
  photo(listenerConfig(p).hidePhoto?null:p.photo,60,185,136,listenerLabel(p.name));
  label(listenerLabel(p.name),225,249,58,635);label('@'+p.username,226,304,34,590,'#555',500);
- const rank=db.ranks?.get(p.name)?.rank;label(rank?'#'+rank:'—',884,250,50,134,red);
+ const info=soundDetails(d),rank=info?info.rank:db.ranks?.get(p.name)?.rank;
+ label(rank?'#'+rank:'—',866,250,60,152,red);label('30D RANK',868,300,25,152,'#555');
+ if(info){
+  rect(60,355,960,150,'#111');
+  info.stats.forEach(([n,title],i)=>{
+   const x=92+235*i;
+   label(String(n),x,436,70,204,'white');label(title.toUpperCase(),x,478,25,204,'#eee');
+  });
+  label('CATALOGUE  /  ALL TIME',60,563,27,620,red);
+  info.progress.forEach(([n,total,title,pct],i)=>{
+   const x=60+326*i;
+   label(title,x,612,30,297,'#555',600);
+   label(n+' / '+total,x,665,46,296);
+   rect(x,687,302,7,'#ddd');rect(x,687,total?302*n/total:0,7,red);
+   label(pct+'% heard · '+(total-n)+' left',x,733,25,302,'#555',500);
+  });
+ }
  d.picks.forEach((id,i)=>{
-  const pick=id&&cardPick(id,i),y=360+166*i,track=itemsById.get(id);
+  const pick=id&&cardPick(id,i),y=info?767+98*i:360+166*i,track=itemsById.get(id);
   rect(60,y,960,2,'#ddd');
   const src=track?.r.art||(id&&(ARTIST_INFO[id]?.portrait||impactOf(id).own[0]?.art));
-  photo(src,60,y+20,126,pick?.title||'+');
-  label(soundLabels[i].toUpperCase(),218,y+52,26,790,red);
-  label(pick?.title||'—',217,y+110,46,790);
+  photo(src,60,y+(info?12:20),info?76:126,pick?.title||'+');
+  label(soundLabels[i].toUpperCase(),info?158:218,y+(info?35:52),info?23:26,790,red);
+  label(pick?.title||'—',info?157:217,y+(info?77:110),info?37:46,info?860:790);
  });
- rect(60,1360,960,4,red);label('TAPPEDINFM.CO.ZA',60,1411,25,490);
+ rect(60,1360,960,4,red);label('TAPPEDINFM.CO.ZA',60,1411,25,400);
+ if(info)label(info.stamp,571,1411,27,449,'#555',600);
  canvas.ready=Promise.all(photos);return canvas;
 }
 function openSound(p,d){
@@ -1210,8 +1244,25 @@ function tasteCard(p,d,interactive=false){
  const card=node('span','tasteCard'),head=node('span','tasteHead'),brand=node('span','tasteBrand');
  brand.append(node('b','','+'),'TAPPED IN FM');
  head.append(brand,node('small','','MY SOUND · '+periodLabel(d.days)));
- const who=node('span','tasteWho');who.append(avatar(p),ranked(p));
+ const who=node('span','tasteWho'),info=soundDetails(d);
+ if(info){
+  const name=node('span','soundName');
+  name.append(node('strong','',listenerLabel(p.name)),node('small','','@'+p.username));
+  const badge=rankTag(info.rank);badge.append(node('small','','30d rank'));
+  who.append(avatar(p),name,badge);
+ }else who.append(avatar(p),ranked(p));
  card.append(head,who);
+ if(info){
+  const numbers=node('span','soundCounts'),reach=node('span','soundReach');
+  for(const [n,title] of info.stats){
+   const cell=node('span');cell.append(node('b','',n),node('small','',title));numbers.append(cell);
+  }
+  for(const [n,total,title,pct] of info.progress){
+   const cell=node('span'),meter=node('progress');meter.max=total||1;meter.value=n;meter.setAttribute('aria-label',title);
+   cell.append(node('small','',title),node('b','',n+' / '+total),meter,node('small','',pct+'% heard · '+(total-n)+' left'));reach.append(cell);
+  }
+  card.append(numbers,node('small','soundScope','Catalogue / All time'),reach);
+ }
  const labels=soundLabels;
  d.picks.forEach((id,i)=>{
   const pick=id&&cardPick(id,i),row=interactive&&pick?button('',()=>{
@@ -1229,13 +1280,14 @@ function tasteCard(p,d,interactive=false){
   }
   card.append(row);
  });
+ if(info)card.append(node('small','soundStamp',info.stamp));
  return card;
 }
 function tastePreview(days=30){
  const p=user();if(!p)return signIn(()=>tastePreview(days));
- const {lists}=rankedMusic(windowStats(days,p),true);
+ const data=windowStats(days,p),{lists}=rankedMusic(data,true);
  const picks=lists.map(([x])=>x?.t?.id||x?.a?.name||(x?.r?albumItem(x.r).id:null));
- const taste={days,picks},id=picks.find(k=>itemsById.has(k))||'artist:'+(picks[3]||picks[4]);
+ const taste={days,picks,snapshot:soundSnapshot(p,data)},id=picks.find(k=>itemsById.has(k))||'artist:'+(picks[3]||picks[4]);
  if(!validTaste(taste))return modal('My sound',node('p','','Play a song or like music to start your listener card.'));
  const note=node('p',''),share=button('Share to Feed',async()=>{
   if(share.disabled||p.uid!==fmUid)return;
@@ -1864,9 +1916,8 @@ function insights(p){
  const box=node('section','fmInsight'),filters=node('div','ranges'),body=node('div');
  function render(n){
   for(const el of filters.children)el.setAttribute('aria-pressed',String(el.dataset.n===String(n)));
-  const data=windowStats(n,p),plays=data.events.filter(e=>e.verb==='played'),shares=data.events.filter(e=>e.verb==='shared');
   const stats=node('div','fmInsightNumbers');
-  for(const [value,label] of [[plays.length,'Plays'],[data.likes.length+favEvents(data).length,'Likes'],[data.comments.length,'Comments'],[shares.length,'Shares']]){
+  for(const [value,label] of soundCounts(windowStats(n,p))){
    const cell=node('div');cell.append(node('b','',value),node('small','',label));stats.append(cell);
   }
   body.replaceChildren(stats,node('p','','Every track start counts as a play. Your profile totals count distinct songs, projects and credited artists across all time. Likes exclude removals. Comments count music discussions.'),
