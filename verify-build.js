@@ -13,10 +13,6 @@ const fs=require('node:fs');
    const result=await fetch('https://gfnckxtvjuvwwuxgwtjl.supabase.co/rest/v1/rpc/fm_orders_v1',{method:'POST',headers:{apikey:'sb_publishable_GLSgUund6lbePvJM1nXJUw_lOoJ3y4m','Content-Type':'application/json'},body:JSON.stringify({op:'history',p:{owner:randomUUID()},token:process.env.CRON_SECRET})});
    state.orders=result.ok&&Array.isArray(await result.json());
    await yoco('webhooks');state.authenticated=true;
-   try{
-    const {album,songs}=await require('./api/project-import').preview('10upZ9wALA9z8ByE3nZTHk');
-    state.import=[album.title,album.date,album.artists,songs.length,songs[0][1]];
-   }catch(e){state.import=e.message.slice(0,30)}
   }
  }catch(e){state.error=/^(key_scope|gateway_\d+|mismatch|destination)$/.test(e.message)?e.message:'unavailable'}
  console.log('FM gateway verification',JSON.stringify(state));

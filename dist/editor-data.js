@@ -6,7 +6,14 @@ const fmPublishing=(()=>{
  function image(s){
   try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&!/["'()\\\s]/.test(s)&&u.href}catch{return false}
  }
+ function appendProjects(rows){
+  for(const {release,tracks} of rows){
+   if(!release||!Array.isArray(tracks)||!tracks.length||RELEASES.some(r=>r.spotify===release.spotify))continue;
+   TRACKLISTS[release.key]=tracks;RELEASES.push({...release,colour:RELEASES.length});
+  }
+ }
  function apply(rows){
+  appendProjects(rows.filter(r=>r.release));
   for(const r of rows)if(r.content)records.set(r.kind+':'+r.target,r.content);
   for(const album of RELEASES){
    const v=get('project',album.key);
@@ -20,18 +27,18 @@ const fmPublishing=(()=>{
    if(image(v.portrait))info.portrait=v.portrait;
   }
  }
- async function load(){
+ async function load(table="fm_content?select=kind,target,content&order=kind,target"){
   const rows=[];
   for(let offset=0;;offset+=500){
-   const res=await fetch(url+'/rest/v1/fm_content?select=kind,target,content&order=kind,target&limit=500&offset='+offset,{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(3500)});
+   const res=await fetch(url+'/rest/v1/'+table+'&limit=500&offset='+offset,{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(3500)});
    if(!res.ok)throw Error();
    const chunk=await res.json();rows.push(...chunk);if(chunk.length<500)return rows;
   }
  }
- return {url,key,defaults,get,apply,image,load};
+ return {url,key,defaults,get,apply,image,load,appendProjects,additions:()=>load("fm_catalogue_additions?select=release,tracks&order=spotify_id")};
 })();
 if(document.currentScript.hasAttribute('data-live')){
- const pending=fmPublishing.load();
+ const pending=Promise.all([fmPublishing.load(),fmPublishing.additions()]).then(parts=>parts.flat());
  pending.catch(()=>{});
  document.addEventListener('DOMContentLoaded',async()=>{
   const cache='fm-public-content-1';

@@ -1486,7 +1486,7 @@ body:has(#panel[open] .discovery){overflow:hidden}
 .tasteBlank{display:grid;place-items:center;background:var(--hair);font-size:22px}
 .tasteRow strong{display:block}
 #bell{position:relative}
-#bell[aria-current=true]{color:var(--red)}
+#navRight #bell.unread{color:var(--red)}
 .bellCount,.newDot{background:var(--red);border-radius:20px}
 .bellCount{position:absolute;top:1px;right:0;color:white;font:bold 11px/17px Arial;min-width:17px;padding-inline:3px}
 .newDot{width:9px;height:9px;flex:none}
@@ -1630,3 +1630,62 @@ body:has(#panel[open] .discovery){overflow:hidden}
 .fmManage .fmConfirm{grid-template-columns:1fr 1fr;gap:8px}
 .fmConfirm small{grid-column:1/-1}
 .fmOrder .bankInstructions{width:100%;margin:0}
+
+#navRight #bell:not(.unread){color:var(--ink)}
+.fmNoticeRow.freshNotice .rankedName,.fmMetric[aria-expanded=true]{color:var(--red)}
+#about .rateGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.offerPrice{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 15px}
+.offerPrice del{font-size:clamp(23px,2vw,36px);color:#666;letter-spacing:-.055em;font-weight:750;text-decoration-color:var(--red)}
+#about .rateGrid article:nth-child(2):not(:last-child) strong{color:var(--red)}
+.paymentRef{flex-basis:100%;overflow-wrap:anywhere;user-select:text}
+.metricList{grid-column:1/-1;scroll-margin-top:calc(var(--head) + 12px);margin:auto;width:min(100%,760px);padding:8px 0 22px}
+.metrics .metricList span,.metrics .metricList strong{font-size:inherit;letter-spacing:normal;margin:0}
+.metricList .fmDetailRow>span:last-child{margin-left:0;color:inherit}
+.chartTools,.profileTitle,.bioLine,.chartPreview .saveMatch{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.chartTools button{font-size:14px;min-height:40px;font-weight:750}
+.chartPlay,.chartTools button:hover{color:var(--red)}
+.chartShare{color:var(--muted)}
+.chartPreview{max-width:480px;margin:auto}
+.chartPreview canvas{display:block;width:100%;height:auto;border:1px solid var(--hair)}
+.chartPreview .saveMatch{justify-content:center;margin:10px 0}
+.chartPreview>.button{width:100%}
+#charts .rankGrid .rankBlock .rankHeading{margin-bottom:0}
+#listener .personalCharts .rankGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+#listener .socialTabs{scroll-margin-top:calc(var(--head) + 10px);scroll-padding-inline:8px}
+#listener .socialTabs button{min-height:44px}
+#listener .personalCharts .ranges{flex-wrap:wrap;gap:6px;margin:14px 0 20px}
+#listener .ranges .radioPlay{margin-left:auto;color:var(--red)}
+.radioPlay:disabled{opacity:.65}
+.profileTitle{gap:6px;flex-wrap:nowrap}
+.profileTitle h1{min-width:0}
+.profileTitle button.icon{flex:none;width:40px;height:40px;display:grid;place-items:center;color:var(--muted)}
+.profileTitle button.icon:hover{color:var(--red)}
+.bioLine{gap:2px 12px;margin-top:4px}
+.bioLine .links{gap:0;margin:0}
+#listener .bioLine .profileSocial{width:34px;height:38px}
+#listener .bioLine svg{width:19px;height:19px}
+#listener .identity .connections{display:flex;gap:4px 16px;margin:6px 0 0}
+.identity .connections button{font-weight:650;min-height:34px}
+#listener .profileActions{justify-content:flex-start;margin:14px 0}
+#listener .profileActions button{flex:0 1 auto;padding-inline:22px}
+.editPortrait{position:relative;border-radius:50%;line-height:1;display:grid;place-items:center}
+.editPortrait svg{position:absolute;right:0;bottom:0;opacity:0;background:var(--ink);color:var(--paper);border:2px solid var(--sheet);width:34px;height:34px;border-radius:50%;padding:6px;stroke:currentColor;fill:none;stroke-width:2;transition:opacity .15s}
+.editPortrait:is(:hover,:focus-visible) svg{opacity:1}
+@media(hover:none),(pointer:coarse){.editPortrait svg{opacity:1}}
+.profileSettings{display:grid}
+.profileSettings button{text-align:left;min-height:52px;padding:12px 4px;border-bottom:1px solid var(--hair);font-size:17px;font-weight:650}
+.profileSettings button:hover,.profileSettings button:last-child{color:var(--red)}
+@media(max-width:630px){
+ #listener .identity{align-items:start;gap:10px}
+ #listener .identity h1{font-size:clamp(19px,5.5vw,27px)}
+ .profileTitle{gap:1px}
+ .profileTitle button.icon{width:34px;height:34px}
+ #listener .identity .avatar{width:clamp(60px,17vw,84px)}
+ .identity .connections button{font-size:13px}
+ #listener .socialTabs button{padding-inline:12px}
+ #about .rateGrid{grid-template-columns:1fr}
+ #about .rateGrid article{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:20px}
+ #about .offerPrice{grid-column:2;grid-row:1/3;flex-direction:column;gap:6px;align-items:flex-end}
+ #about .offerPrice del{font-size:19px}
+ #about .offerPrice strong{font-size:clamp(37px,11vw,60px)}
+}

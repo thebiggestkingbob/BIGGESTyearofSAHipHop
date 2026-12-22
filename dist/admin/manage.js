@@ -6,7 +6,7 @@ function el(tag,text,cls){
 function button(name,click,cls){
  const b=el('button',name,cls);b.type='button';b.onclick=click;return b;
 }
-const tabs={platform:'Platform',artist:'Artists',project:'Projects',listener:'Listeners',post:'Feed',payments:'Payments',history:'History'};
+const tabs={platform:'Platform',artist:'Artists',project:'Projects',listener:'Listeners',post:'Feed',submissions:'Submissions',reviews:'Reviews',transactions:'Transactions',payments:'Payments',history:'History'};
 const schema={
  platform:[['heading','Home headline','area',90],['intro','Home introduction','area',800],['inside','Inside FM','area',800],['feature','First project on Home','select'],['cta','Project button','text',36],['banner','Feed announcement · clear to remove','area',240]],
  artist:[['bio','Biography','area',1800],['portrait','Portrait URL','url',1000]],
@@ -44,6 +44,7 @@ async function init(){
  if(error)throw error;
  if(!data.length)return gate('This account does not have publishing access. Switch accounts on FM, then check access.',true);
  client.auth.onAuthStateChange((_,s)=>{if(s?.user.id!==uid){dirty=false;location.reload()}});
+ fmPublishing.appendProjects(await fmPublishing.additions());
  const [live,people,events,log]=await Promise.all([
   collect('fm_content','*','kind'),collect('fm_listeners','id,name,username,label:profile->>displayName,bio:profile->>bio,photo:profile->>photo','updated_at'),
   collect('fm_events','id,created_at,owner,item,verb,message:data->>message','created_at'),
@@ -72,6 +73,7 @@ async function init(){
   id:e.id,name:names.get(e.owner)||'Listener',sub:(e.verb==='comment'?'Comment':e.verb)+' · '+(music.get(e.item)||e.item.replace(/^artist:/,'')),
   detail:e.message,when:new Date(e.created_at).toLocaleString('en-ZA'),base:{}
  }));
+ catalog.musicComments=events.filter(e=>e.verb==='comment'&&e.message).map(e=>({id:e.id,author:e.owner,name:member(e.owner),sub:music.get(e.item)||e.item,detail:e.message,when:clock(e.created_at)}));
  catalog.history=log.data.map(r=>{
   const source=catalog[r.kind]?.find(x=>x.id===r.target);
   return {...r,id:r.revision,name:tabs[r.kind]+' · '+(source?.name||r.target),sub:new Date(r.published_at).toLocaleString('en-ZA'),source};
@@ -81,11 +83,12 @@ async function init(){
  $('gate').hidden=true;$('studio').hidden=false;
  const last=sessionStorage.getItem('fm-editor-last')?.split('|')||[];
  const jump=location.hash.slice(1);
- switchTab(['promos','payments/promos'].includes(jump)?'promos':Object.hasOwn(tabs,jump)?jump:Object.hasOwn(tabs,last[0])?last[0]:'platform',last[1]);
+ switchTab(jump==='add'?'add':['promos','payments/promos'].includes(jump)?'promos':Object.hasOwn(tabs,jump)?jump:Object.hasOwn(tabs,last[0])?last[0]:'platform',last[1]);
  if(sessionStorage.getItem('fm-saved')){message('Published. Refresh FM to see your changes.');sessionStorage.removeItem('fm-saved')}
 }
 function switchTab(k,id){
  if(!proceed())return;
+ if(k==='add')return importPage();
  const parent=k==='promos'?'payments':k;
  dirty=false;kind=k;history.replaceState(null,'',k==='promos'?'#payments/promos':'#'+k);rows=catalog[k]||[];selected=rows.find(r=>r.id===id)||rows[0];
  message('');$('title').textContent=tabs[parent];$('search').value='';$('search').placeholder='Search '+tabs[parent].toLowerCase()+' ('+rows.length+')';
@@ -93,6 +96,16 @@ function switchTab(k,id){
  [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(Object.keys(tabs)[i]===parent)));
  $('paymentTabs')?.remove();
  $('workspace').inert=false;$('workspace').removeAttribute('aria-busy');
+ if(k==='project')$('title').append(button('+ Add project',()=>importPage(),'addProject'));
+ if(k==='reviews'){
+  const nav=el('nav');nav.id='paymentTabs';
+  const projects=button('Submission reviews',()=>switchTab('reviews')),comments=button('Music comments',()=>{
+   projects.setAttribute('aria-pressed','false');comments.setAttribute('aria-pressed','true');
+   rows=catalog.musicComments;selected=rows[0];$('search').value='';$('search').placeholder='Search music comments';drawList();edit();
+  });
+  projects.setAttribute('aria-pressed','true');nav.append(projects,comments);$('status').before(nav);
+ }
+ if(['submissions','reviews','transactions'].includes(k)){loadOrders(k);return}
  if(parent==='payments'){
   const nav=el('nav');nav.id='paymentTabs';nav.setAttribute('aria-label','Payment settings');
   for(const [page,label] of [['payments','EFT and Yoco'],['promos','Promo codes']]){
@@ -123,6 +136,7 @@ function drawList(){
 function edit(){
  const root=$('workspace');root.replaceChildren();
  if(!selected)return root.append(el('p',kind==='history'?'Your published changes will appear here.':'Nothing here yet.'));
+ if(['submissions','reviews','transactions'].includes(kind))return orderDetails(root,selected);
  const history=kind==='history',k=history?selected.kind:kind,r=history?selected.source:selected;
  if(!r)return root.append(el('p','This record is no longer available.'));
  const live=records.get(key(k,r.id)),saved=live?.content||{},start=history?selected.previous:saved;
@@ -325,4 +339,95 @@ function billingTab(section){
   };
  }
  request('list');
+}
+
+const clock=v=>v?new Date(v).toLocaleString('en-ZA',{timeZone:'Africa/Johannesburg'})+' SAST':'';
+function member(id){const p=catalog.listener.find(x=>x.id===id);return p?p.name+' '+p.sub:'Former listener'}
+async function loadOrders(k){
+ const target=el('p','Loading…');$('workspace').replaceChildren(target);$('list').replaceChildren();
+ const all=[];
+ try{
+  for(;;){
+   const {data,error}=await client.rpc('fm_editor_orders',{page_start:all.length});
+   if(!target.isConnected)return;
+   if(error||!Array.isArray(data))throw Error();
+   all.push(...data);if(data.length<100)break;
+  }
+  rows=all.filter(o=>k==='transactions'?o.amount>0:k==='reviews'?!o.withdrawn&&o.projects.some(t=>t.status!=='Payment pending'):true).map(o=>{
+   const status=[o.withdrawn?'Withdrawn':'',o.phase==='paid'?'Paid':o.phase==='free'?'Free':o.gateway_state||'Pending'].filter(Boolean).join(' · ');
+   const method=o.eft_ref?'EFT':o.amount?'Yoco':'Free';
+   return {...o,name:member(o.owner_id),method,status,detail:method+' · R'+o.amount+' · '+status+' · '+o.projects.map(t=>t.title).join(', '),sub:[o.id,o.eft_ref,o.checkout_ref,...o.projects.flatMap(t=>[t.title,t.artist,t.status])].join(' ')};
+  });
+  $('search').placeholder='Search '+tabs[k].toLowerCase()+' ('+rows.length+')';
+  selected=rows[0];drawList();edit();
+ }catch{target.textContent='Unable to load orders. Refresh to retry.'}
+}
+function orderDetails(root,r){
+ if(r.author){
+  root.append(el('small',r.when,'label'),el('h2',r.name),el('strong',r.sub),el('p',r.detail),button('View listener',()=>switchTab('listener',r.author)));return;
+ }
+ const card=el('article',null,'orderDetails');
+ card.append(el('small',clock(r.created_at),'label'),el('h2',r.name),el('strong',r.method+' · R'+r.amount+' · '+r.status),el('p','Order '+r.id));
+ if(r.discount)card.append(el('p',r.promo_code+' · R'+r.discount+' off'));
+ if(r.eft_ref||r.checkout_ref)card.append(el('p',r.method+' reference '+(r.eft_ref||r.checkout_ref)));
+ if(r.paid_at)card.append(el('p','Paid '+clock(r.paid_at)+(r.confirmed_by?' · '+member(r.confirmed_by):'')));
+ else if(r.checked_at)card.append(el('small','Checked '+clock(r.checked_at)));
+ if(r.gateway_state==='processing')card.append(el('p','Yoco has not confirmed settlement. Do not collect a second payment.'));
+ if(catalog.listener.some(x=>x.id===r.owner_id))card.append(button('View listener',()=>switchTab('listener',r.owner_id)));
+ for(const t of r.projects){
+  const line=el('section'),link=el('a','Open on Spotify ↗');
+  link.href='https://open.spotify.com/album/'+t.spotify_id;link.target='_blank';link.rel='noopener';
+  line.append(el('h3',t.title),el('p',t.artist+' · '+t.year),el('strong',t.status),link);
+  if(t.reviewer)line.append(el('small','Published by '+member(t.reviewer)+' · '+clock(t.reviewed_at)));
+  if(!r.withdrawn&&['Received','Approved','In review'].includes(t.status))line.append(button('Review & publish',()=>importPage(t.spotify_id),'primary'));
+  card.append(line);
+ }
+ root.append(card);
+}
+function importPage(id){
+ if(!proceed())return;
+ dirty=false;kind='add';history.replaceState(null,'','#add');$('paymentTabs')?.remove();$('library').hidden=true;
+ $('title').textContent='Add project';message('');
+ [...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent==='Projects')));
+ const root=$('workspace'),form=el('form'),fields=el('div'),side=el('div',null,'preview'),link=el('input'),status=el('p'),submit=el('button','Preview project','primary');
+ root.inert=false;root.removeAttribute('aria-busy');link.type='url';link.required=true;link.placeholder='https://open.spotify.com/album/…';link.setAttribute('aria-label','Spotify album or EP link');
+ if(id)link.value='https://open.spotify.com/album/'+id;
+ status.role='status';fields.append(el('h2','Spotify album or EP'),el('p','Publish directly to FM. No submission fee.'),link,submit,status);
+ side.append(el('small','Paste a link to review the credits and tracklist.'));
+ form.append(fields,side);root.replaceChildren(form);
+ let version=0;
+ link.oninput=()=>{version++;side.replaceChildren();submit.disabled=false;status.textContent=''};
+ form.onsubmit=async e=>{
+  e.preventDefault();const v=++version;
+  const sid=link.value.trim().match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?album\/([A-Za-z0-9]{22})(?:[/?#]|$)/)?.[1];
+  if(!sid){status.textContent='Paste a Spotify album or EP link.';return}
+  if(RELEASES.some(r=>r.spotify===sid)){status.textContent='This project is already in the catalogue.';return}
+  submit.disabled=true;side.replaceChildren();status.textContent='Loading tracks…';
+  try{
+   const token=(await client.auth.getSession()).data.session?.access_token;
+   const res=await fetch('/api/project-import',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id:sid}),signal:AbortSignal.timeout(16000)});
+   const {album,songs,error}=await res.json();if(v!==version||!form.isConnected)return;
+   if(!res.ok)throw Error(({single:'Singles are excluded.',future:'Choose a release through 2026.',listed:'Already listed.'})[error]||'Spotify could not load the tracklist. Try again.');
+   const img=el('img');img.src=album.art;img.alt=album.title;
+   const date=el('input'),credits=el('input'),publish=button('Publish project',async()=>{
+    if(!date.value||!date.checkValidity()||!credits.value.trim()){status.textContent='Check the artist and release date.';return}
+    const artists=credits.value.split(';').map(a=>a.trim()).filter(Boolean);
+    if(!artists.length)return;
+    if(busy)return;busy=publish.disabled=link.disabled=submit.disabled=true;status.textContent='Publishing…';
+    try{
+     const result=await client.rpc('fm_add_project',{album:{...album,date:date.value,artists},songs});
+     if(result.error)throw result.error;
+     dirty=false;location.hash='project';sessionStorage.setItem('fm-editor-last','project|'+album.key);sessionStorage.setItem('fm-saved','1');location.reload();
+    }catch(err){status.textContent=err.code==='23505'?'Already published. Refresh the catalogue.':err.message==='unresolved submission'?'This submission has an unresolved payment or review.':'Could not verify publication. Refresh Projects before retrying.'}
+    finally{busy=publish.disabled=link.disabled=submit.disabled=false}
+   },'primary');
+   date.type='date';date.max='2026-12-31';date.min='1900-01-01';date.required=true;date.value=album.date;credits.value=album.artists.join('; ');
+   const artistLabel=el('label','Artists · separate with semicolons'),dateLabel=el('label','Release date');artistLabel.append(credits);dateLabel.append(date);
+   side.append(img,el('h2',album.title),artistLabel,dateLabel,el('strong',songs.length+' tracks'));
+   songs.forEach(([title,duration,,artist],i)=>side.append(el('small',(i+1)+'. '+title+' · '+artist+' · '+duration)));
+   side.append(publish);status.textContent='Check the release and tracks before publishing.';
+  }catch(err){if(v===version)status.textContent=err.message||'Could not import. Try again.'}
+  finally{if(v===version)submit.disabled=false}
+ };
+ if(id)form.requestSubmit();
 }

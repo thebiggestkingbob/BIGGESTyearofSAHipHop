@@ -12,7 +12,7 @@ async function preview(id){
  const e=raw&&JSON.parse(raw)?.props?.pageProps?.state?.data?.entity;
  if(e?.uri!=='spotify:album:'+id||!e.trackList?.length||e.isPreRelease||!a.art)throw Error('metadata');
  const songs=e.trackList.map(t=>{
-  const sid=t.uri?.match(/^spotify:track:([A-Za-z0-9]{22})$/)?.[1],s=Math.round(t.duration/1000);
+  const sid=t.uri?.match(/^spotify:track:([A-Za-z0-9]{22})$/)?.[1],s=Math.floor(t.duration/1000);
   if(!sid||!t.title||!Number.isFinite(s)||s<1)throw Error('metadata');
   return [t.title,String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'),sid,t.subtitle||a.artist];
  });

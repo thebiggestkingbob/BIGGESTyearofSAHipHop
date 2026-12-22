@@ -52,3 +52,10 @@ input[type=checkbox]{display:inline;width:18px;height:18px;accent-color:var(--re
 #workspace input[name=code]{text-transform:uppercase}
 select{appearance:none}
 #paymentTabs{gap:24px;padding:0;border-bottom:1px solid var(--line);margin-bottom:26px;font-size:15px}#paymentTabs button[aria-pressed=true]{color:var(--red)}
+.addProject{color:white;background:var(--red);font-size:16px;margin-left:18px;vertical-align:middle;border-radius:30px;padding:11px 18px}
+.addProject:hover{color:white;background:black}
+.orderDetails{overflow-wrap:anywhere}
+.orderDetails section{border-top:1px solid var(--line);padding:22px 0;margin-top:14px}
+.orderDetails a{display:block;color:var(--red);margin:12px 0}
+#workspace .preview:has(input){position:static}
+#workspace .preview button{margin-top:18px}
