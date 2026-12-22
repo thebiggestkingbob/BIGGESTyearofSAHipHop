@@ -1146,7 +1146,7 @@ body[data-view=about] #wash{display:none}
 @media(max-width:600px){.fmGuide .fmTopics details:not([open]) .tourImage{display:none}.socialTabs button{padding-inline:3px}.impactActions button{padding-inline:7px}}
 
 /* Listener directory */
-body:has(.discovery){overflow:hidden}
+body:has(#panel[open] .discovery){overflow:hidden}
 #panel:has(.discovery){width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;inset:0;margin:0;border-radius:0;padding:0 max(18px,5vw) calc(40px + env(safe-area-inset-bottom));background:var(--paper);overscroll-behavior:contain}
 #panel:has(.discovery) .panel-head{position:sticky;top:0;background:var(--paper);max-width:850px;z-index:2;padding:calc(16px + env(safe-area-inset-top)) 0 14px;margin:auto}
 #panel:has(.discovery) .panel-head h2{margin:0;font-size:clamp(19px,4vw,30px)}
