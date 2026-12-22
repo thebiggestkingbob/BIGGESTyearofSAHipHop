@@ -30,7 +30,7 @@
   }else{
    const steps=ios?['Open tappedinfm.co.za in Safari.','Tap Share. If needed, tap More first.','Choose Add to Home Screen, enable Open as Web App if shown, then tap Add.']:
    android?['Open tappedinfm.co.za in Chrome.','Tap the ⋮ menu and choose Add to Home screen or Install app.','Confirm Install or Add.']:
-   ['Open tappedinfm.co.za in Chrome or Edge.','Select the install icon in the address bar, or find Install in the browser menu.','On a Mac using Safari, choose File → Add to Dock.'];
+   ['Open tappedinfm.co.za in Chrome or Edge.','Select the install icon in the address bar, or find Install in the browser menu.','On a Mac using Safari, choose File, then Add to Dock.'];
    const list=node('ol');for(const line of steps)list.append(node('li','',line));content.append(list);
   }
   modal('Add to Home Screen',content);

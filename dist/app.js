@@ -901,7 +901,7 @@ addEventListener('pagehide',()=>rememberPlayback(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)rememberPlayback(true)});
 const triangle='M6 3V21L21 12Z',pausePath='M5 3H10V21H5ZM14 3H19V21H14Z';
 $('skip').append(icon('M4 4V20L16 12ZM17 4H20V20H17Z'));
-$('expand').append(icon('M5 8L12 15L19 8L20 10L12 18L4 10Z'));
+$('expand').append(icon('M3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4z'));
 function provider(open){
  if(open&&theatre.open)theatre.close();
  $('provider').hidden=!open;scheduleIdle();$('expand').setAttribute('aria-expanded',String(open));
@@ -1144,7 +1144,7 @@ function updateRanks(){
 }
 function listenerBoard(days=period,home=false){
  const box=node('section','listenerBoard'),heading=node('div','rankHeading'),list=node('div','fmPodium');
- heading.append(node('h3','','Most Tapped In'),button('All listeners ›',()=>directory(null,days),'rankLink'));
+ heading.append(node('h3','','Most Tapped In'),button('All listeners',()=>directory(null,days),'rankLink'));
  if(!home)box.append(heading);
  box.append(node('small','',home?'Leading listeners · Last 30 days':'Plays over '+periodLabel(days)+' · Unique songs break ties'),list);
  for(const row of listenerRanks(days).filter(x=>x.rank).slice(0,5)){
@@ -1275,7 +1275,7 @@ function tasteCard(p,d,interactive=false){
   if(interactive&&pick){
    const t=itemsById.get(id);
    if(t&&!t.album)copy.append(node('small','',t.artist));
-   row.append(node('b','soundArrow',i<3?'▶':'↗'));
+
    row.setAttribute('aria-label',(i<3?'Play ':'Open ')+pick.title);
   }
   card.append(row);
@@ -1428,7 +1428,7 @@ function directory(initial,days=period){
   page.classList.toggle('hasChoice',chosen);detail.replaceChildren();
   const row=rows.find(r=>r.p.uid===selected);if(!row)return;
   const {p,rank,plays,songs}=row,data=windowStats(days,p);
-  const back=button('‹  All listeners',()=>{chosen=false;page.classList.remove('hasChoice');panel.scrollTop=0;list.querySelector('[aria-pressed=true]')?.focus()},'rankBack');
+  const back=button('All listeners',()=>{chosen=false;page.classList.remove('hasChoice');panel.scrollTop=0;list.querySelector('[aria-pressed=true]')?.focus()},'rankBack');
   const header=node('div','listenerSummary'),info=node('div');
   const open=button('View profile',()=>listener(p),'openListener');
   info.append(ranked(p,'strong',row,days),node('small','','@'+p.username),open);
@@ -1784,7 +1784,7 @@ function feedFeature(kind,round,pool){
     b.append(cover(t.r));recent.append(b);if(seen.size===6)break;
    }
    if(seen.size)slot.append(recent);
-   slot.append(button('My Top 5 ›',()=>directory(me,days),'rankLink'));
+   slot.append(button('My Top 5',()=>directory(me,days),'rankLink'));
   }else slot.append(node('small','','Sign in to track your listening.'),button('+TAP IN',()=>signIn(),'button primary'));
  }else if(kind===1||kind===2){
   const wall=node('div','suggested');
@@ -1809,7 +1809,7 @@ function feedFeature(kind,round,pool){
    const b=button('',()=>directory(p,7),'miniListener');
    b.append(avatar(p),ranked(p),node('small','',count(plays,'play')+' · 7d'));slot.append(b);
   }
-  slot.append(button('Most Tapped In ›',()=>directory(null,7),'rankLink'),inviteTools());
+  slot.append(button('Most Tapped In',()=>directory(null,7),'rankLink'),inviteTools());
  }
  return slot;
 }
@@ -1824,7 +1824,7 @@ function refreshPicks(){
 }
 function showFeed(){
  const root=$('social'),stream=node('section'),head=node('div','feedHead');
- const fresh=labelled('Reload activity','M20 5V11H14M20 11A8 8 0 1 0 19 16',async()=>{
+ const fresh=labelled('Reload activity','M20 11A8 8 0 1 0 19 16M12 7v5l3 2',async()=>{
   fresh.disabled=true;
   try{await fmRead(true);if(view==='feed'){showFeed();scrollTo(0,0)}}catch{}finally{fresh.disabled=false}
  });fresh.id='fresh';
@@ -1904,7 +1904,7 @@ function listeningStats(p){
    if(!items.length)list.append(node('p','empty','No listening history yet.'));
    for(const entry of items){
     const row=button('',()=>{panel.close();if(label==='Songs')play(entry.r,entry.i);else if(label==='Artists')profile(entry);else goTo(entry)},'fmDetailRow');
-    row.append(label==='Artists'?artistArtwork(entry,impactOf(entry).own):cover(entry.r||entry),node('b','',entry.title||entry),node('span','',label==='Songs'?'▶':'↗'));list.append(row);
+    row.append(label==='Artists'?artistArtwork(entry,impactOf(entry).own):cover(entry.r||entry),node('b','',entry.title||entry));list.append(row);
    }
    modal(label+' · '+items.length,list);
   },'fmStat');
@@ -2254,8 +2254,8 @@ $('bigSkip').onclick=advance;
 const paths={
  heart:'M12 21 3.7 12.8C-2 7 5.6-1 12 5.7 18.4-1 26 7 20.3 12.8Z',
  chat:'M21.5 11.5A9.4 9.4 0 0 1 8 20L2 22 4 16A9.4 9.4 0 1 1 21.5 11.5Z',
- reply:'M10 5 3 12 10 19M3 12H13Q21 12 21 20',
- send:'M2 4 22 2 15 22 11 12ZM11 12 22 2',
+ reply:'M3 4h18v13H9l-6 4zM7 9h10M7 13h7',
+ send:'M8 11l8-5M8 13l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  shop:'M4 7H20L21 21H3ZM8 9V6a4 4 0 0 1 8 0V9',
  flow:'M6 3H18V21H6ZM2 6V18M22 6V18',
  grid:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z'
@@ -2357,7 +2357,7 @@ function expand(t,box,comment,reply){
    const handle=db.people.find(x=>x.name===c.name)?.username||c.name;const line=node('div','remark');line.append(author(c.name),node('span','',c.message),labelled('Reply to '+handle,paths.reply,()=>{if(form.hidden){lock.scrollIntoView({block:'nearest'});return}input.value='@'+handle+' ';input.focus()}));commentTools(line,c,line.children[1]);list.append(line);
   }
  }
- const submit=labelled('Post comment',paths.send,()=>{});submit.type='submit';
+ const submit=button('Post',()=>{},'plain');submit.type='submit';
  form.append(input,submit);thread.append(form,list);box.append(thread);paint();
  const lock=node('div','locked');thread.prepend(lock);
  function unlock(){
@@ -2414,7 +2414,7 @@ function metricDetail(key,rows,days){
     copy.append(node('b','',artist||t?.title||'Music'),node('small','',listenerLabel(x.name)+' · '+relativeTime(x.at)));
     if(x.message)copy.append(node('span','',x.message));
    }
-   b.append(copy,node('b','','↗'));root.append(b);
+   b.append(copy);root.append(b);
   }
   offset+=30;if(offset<rows.length)root.append(more);
  }
@@ -2724,7 +2724,7 @@ function chartGrid(data,personalView=false){
  function update(){
   detail.replaceChildren();detail.hidden=chart<0;grid.hidden=chart>=0;
   if(chart<0)return;
-  detail.append(button('‹  All charts',()=>{const previous=chart;chart=-1;update();grid.children[previous].querySelector('button')?.focus({preventScroll:true});grid.children[previous].scrollIntoView({block:'nearest'})},'allRanks'));
+  detail.append(button('All charts',()=>{const previous=chart;chart=-1;update();grid.children[previous].querySelector('button')?.focus({preventScroll:true});grid.children[previous].scrollIntoView({block:'nearest'})},'allRanks'));
   const list=lists[chart],queue=list.map(x=>x.t);
   detail.append(node('h2','',sets[chart][0]));
   if(!list.length)detail.append(node('p','empty','No activity in this period yet.'));
@@ -2750,7 +2750,7 @@ function chartGrid(data,personalView=false){
   const list=lists[i],queue=list.slice(0,personalView?5:10).map(x=>x.t);
   head.append(node('h3','',title));
   if(!personalView&&list.length){
-   const expand=button('View list ›',()=>{chart=i;update();detail.scrollIntoView({block:'start',behavior:motion()});detail.firstChild.focus({preventScroll:true})},'rankExpand');
+   const expand=button('View list',()=>{chart=i;update();detail.scrollIntoView({block:'start',behavior:motion()});detail.firstChild.focus({preventScroll:true})},'rankExpand');
    expand.setAttribute('aria-label','View '+title+' list');head.append(expand);
   }
   box.append(head);
@@ -2999,7 +2999,7 @@ function buildTour(){
  }
  const control=node('div','fmArtControl');
  const motionButton=button(paused?'Play':'Pause',()=>{paused=!paused;motionButton.textContent=paused?'Play':'Pause'});
- control.append(node('small','','IN ROTATION'),button('←',()=>rotate(-1)),motionButton,button('→',()=>rotate(1)));
+ control.append(node('small','','IN ROTATION'),button('Previous',()=>rotate(-1)),motionButton,button('Next',()=>rotate(1)));
  control.children[1].setAttribute('aria-label','Previous featured artists and albums');control.lastChild.setAttribute('aria-label','Next featured artists and albums');
  visual.append(portraits,sleeves,control);rotate(0);
  setInterval(()=>{
@@ -3050,7 +3050,7 @@ const fmGuide=(()=>{
  const promo=()=>Date.now()<Date.parse('2026-12-31T22:00:00Z');
  const fee=n=>promo()?(n>=3?300:n*120):n*300;
  const prices=()=>promo()?'2026 releases are free. Earlier projects cost R120 each or R300 total for three or more in one submission. Offer ends 31 December 2026 at midnight SAST.':'2026 releases are free. Earlier projects cost R300 each.';
- const errors={metadata:'Spotify couldn’t confirm the details. Retry the link.',single:'Use an album or EP, not a single.',future:'Only projects released through 2026 are eligible.',input:'Paste a Spotify album or EP link.',duplicate:'Already listed or submitted. Check My submissions.',price:'Your price changed. Review the total again.',login:'Please sign in again.',processing:'Yoco is still processing this payment. Please do not pay again.',locked:'This project is already under editorial review.',stale:'This submission changed. Reopen My submissions.', 'price locked':'Keep the original total while checkout is linked. To change the amount, resolve any pending payment first.'};
+ const errors={'invalid code':'This code is invalid, expired, paused or fully used.','eft unavailable':'EFT is unavailable. Refresh and choose another method.',gateway_auth:'The card gateway could not authenticate. No new checkout was opened. Check My submissions for EFT.',gateway_request:'Yoco did not accept this checkout. Check My submissions for another payment option.',metadata:'Spotify couldn’t confirm the details. Retry the link.',single:'Use an album or EP, not a single.',future:'Only projects released through 2026 are eligible.',input:'Paste a Spotify album or EP link.',duplicate:'Already listed or submitted. Check My submissions.',price:'Your price changed. Review the total again.',login:'Please sign in again.',processing:'An existing checkout is still linked. Open My submissions and check it before trying another payment.',locked:'This project is already under editorial review.',stale:'This submission changed. Reopen My submissions.', 'price locked':'Keep the original total while checkout is linked. To change the amount, resolve any pending payment first.'};
  async function order(action,payload={}){
   const token=(await fm.auth.getSession()).data.session?.access_token;
   if(!token)throw Error(errors.login);
@@ -3061,6 +3061,9 @@ const fmGuide=(()=>{
  }
  function summary(x){
   const gateway=x.gateway||x.gateway_state;
+  if(x.eft_ref)return x.withdrawn?'EFT submission withdrawn':x.phase==='paid'?'EFT confirmed':'Awaiting bank confirmation';
+  if(x.phase==='pending'&&gateway==='expired'&&x.linked)return 'Checkout closed. Check again after '+new Date(Date.parse(x.expired_seen)+31*60000).toLocaleString('en-ZA')+' to verify any delayed payment.';
+  if(x.phase==='pending'&&gateway==='expired'&&!x.linked)return x.withdrawn?'Checkout closed. You can submit again.':'Checkout closed. Select a payment method.';
   const payment=x.phase==='paid'?'Payment confirmed':x.phase==='free'?'Free':gateway==='processing'?'Yoco is processing this payment. Do not pay again.':gateway==='started'?'Checkout started. Payment unconfirmed.':gateway==='created'?'Awaiting payment':gateway?'Yoco status · '+gateway:'Payment unconfirmed';
   return (x.withdrawn?'Cancelled on FM · ':'')+payment;
  }
@@ -3074,12 +3077,20 @@ const fmGuide=(()=>{
   const box=node('section','fmQueue','Loading…');
   modal('My submissions',box,button('Submit music',()=>submit(),'button'));
   try{
-   const rows=await order('history');
+   const [rows,options]=await Promise.all([order('history'),order('options').catch(()=>({}))]);
    box.textContent=rows.length?'':'No submissions yet.';
    for(const row of rows.sort((a,b)=>Number(b.id===focus)-Number(a.id===focus))){
     const card=node('article','fmOrder'),state=node('strong'),tools=node('div','fmOrderTools'),note=node('small'),ref=node('small','','Reference · '+row.id);
     box.append(card);card.append(node('b','',row.amount?'R'+row.amount:'Free submission'),state);
     note.role='status';
+    if(row.discount)card.append(node('small','',row.promo_code+' · Saved R'+row.discount));
+    if(row.eft_ref){
+     card.append(node('strong','','EFT reference · '+row.eft_ref));
+     const b=row.eft_bank;
+     if(b)card.append(node('p','bankInstructions','Transfer R'+row.amount+' once. Use the exact reference above.\n'+b.bank+' · '+b.type+'\n'+b.holder+'\nAccount '+b.account+'\nBranch '+b.branch+'\nYour submission will be reviewed once the business confirms receipt.'));
+    }
+    if(row.id===focus&&row.phase==='pending'&&!row.eft_ref&&params.get('result')==='failed')card.append(node('small','','Yoco returned a failed checkout. A bank notification alone does not confirm payment.'));
+    if(row.withdrawn&&row.linked)card.append(node('small','','Withdrawn submission with an unresolved checkout. Check or close it here before submitting again.'));
     for(const t of row.projects){
      const line=node('div','fmAlbumRow'),copy=node('div'),name=node('b','',t.title),by=node('small','',[t.artist,t.year].filter(Boolean).join(' · '));
      copy.append(name,by,node('small','',t.status));line.append(copy);card.append(line);
@@ -3094,17 +3105,21 @@ const fmGuide=(()=>{
      state.textContent=summary(row);tools.replaceChildren();
      function action(label,fn){const b=button(label,fn,'button');b.disabled=waiting;tools.append(b)}
      if(row.phase==='pending'){
-      action(waiting?'Checking…':'Check payment',()=>run('status'));
-      if(!row.withdrawn&&row.gateway_state!=='processing'&&!waiting)action(row.gateway_state==='started'?'Resume checkout':'Continue to Yoco',()=>run('resume'));
+      if(row.eft_ref){if(!row.withdrawn)action('Refresh status',()=>historyList(row.id))}
+      else{
+       action(waiting?'Checking…':'Check payment',()=>run('status'));
+       if(row.linked&&row.gateway_state!=='expired')action('Close checkout',()=>{
+        if(confirm('Stop new payments on this checkout? A payment already in progress may still complete. FM will wait for final verification before allowing a retry.'))run('close');
+       });
+       if(!row.withdrawn&&!waiting&&(!row.linked||['started','created'].includes(row.gateway_state)))action(row.linked?'Resume checkout':'Pay with Yoco',()=>run('resume'));
+       if(!row.withdrawn&&!row.linked&&options.eft)action('Pay by EFT',()=>{if(confirm('Switch to a bank transfer for R'+row.amount+'?'))run('eft')});
+      }
      }
      if(!row.withdrawn){
-      action('Edit',()=>submit({items:row.projects,...args}));
+      if(!row.eft_ref)action('Edit',()=>submit({items:row.projects,code:row.promo_code,discount:row.discount,...args}));
       action('Cancel submission',()=>confirmAction('cancel'));
      }
-     action('Delete',()=>confirmAction('delete'));
-     if(row.phase==='pending'&&row.gateway_state==='processing'){
-      const help=node('a','','Yoco support');help.href='https://support.yoco.help/';help.target='_blank';help.rel='noopener';tools.append(help);
-     }
+     if(!row.withdrawn||!row.linked)action('Delete',()=>confirmAction('delete'));
     }
     function confirmAction(action){
      const deleting=action==='delete';
@@ -3115,15 +3130,21 @@ const fmGuide=(()=>{
      if(waiting)return;waiting=true;render();note.textContent='';
      try{
       const result=await order(action,args);
-      if(!card.isConnected)return;
+      if(!card.isConnected||!panel.open)return;
       if(result.redirect)return location.assign(result.redirect);
-      if(['cancel','delete'].includes(action)||row.phase!==result.phase)return historyList(row.id);
-      row.gateway_state=result.gateway;row.withdrawn=result.withdrawn;if(result.reference)ref.textContent='Yoco reference · '+result.reference;
+      if(['cancel','delete','close','eft'].includes(action)||row.phase!==result.phase||row.linked&&!result.linked)return historyList(row.id);
+      row.linked=result.linked;row.expired_seen=result.expired_seen;row.gateway_state=result.gateway;row.withdrawn=result.withdrawn;if(result.reference)ref.textContent='Yoco reference · '+result.reference;
       note.textContent='Checked '+new Date().toLocaleTimeString()+(result.gateway==='processing'?' · If your bank shows a reversal, keep the bank and Yoco references.':'');
-     }catch(e){note.textContent=e.message}
+     }catch(e){note.textContent=action==='close'?'Yoco did not confirm closure. Check the payment again before retrying.':e.message}
      finally{waiting=false;render()}
     }
-    render();if(row.phase==='pending'&&!row.withdrawn)run('status');
+    render();if(row.phase==='pending'&&row.linked&&!row.eft_ref)run('status');
+    if(row.linked&&!row.withdrawn&&row.phase==='pending'){
+     let tries=0;const poll=setInterval(()=>{
+      if(!card.isConnected||!panel.open||!row.linked||row.gateway_state==='expired'||++tries>6){clearInterval(poll);return}
+      if(!document.hidden&&!waiting&&!tools.querySelector('small'))run('status');
+     },10000);
+    }
    }
   }catch(e){box.replaceChildren(node('p','',e.message),button('Reload submissions',()=>historyList(),'button'))}
  }
@@ -3139,12 +3160,21 @@ const fmGuide=(()=>{
   const form=node('form','fmEntry'),entries=node('div','fmEntries'),quote=node('strong'),message=node('small'),review=node('button','button primary','Review submission'),terms=node('small','',prices());
   const rows=[];let checked='',busy=false,requestId;
   const addButton=button('+ Add another project',()=>add({}),'button');
-  form.append(node('b','','Paste a Spotify album or EP link.'),terms,entries,addButton,quote,message,review);
+  const promoLabel=node('label','','Promo code (optional)'),code=node('input'),methodLabel=node('label','','Payment method'),method=node('select');
+  code.placeholder='Enter code';code.maxLength=32;code.autocomplete='off';code.value=d.code||'';code.readOnly=!!(d.id&&d.code);promoLabel.append(code);
+  method.add(new Option('Yoco checkout','card'));methodLabel.append(method);methodLabel.hidden=true;
+  let available=false,amountDue=null;
+  if(!demo&&!d.id&&user())order('options').then(opts=>{
+   if(opts.eft&&form.isConnected){available=true;method.add(new Option('Manual EFT · Bank transfer','eft'));methodLabel.hidden=!rows.some(r=>r.data?.release_year<2026)||amountDue===0}
+  }).catch(()=>{});
+  form.append(node('b','','Paste a Spotify album or EP link.'),terms,entries,addButton,promoLabel,methodLabel,quote,message,review);
+  code.oninput=method.onchange=()=>update();
   function key(url){return url.trim().match(/^https:\/\/open\.spotify\.com\/(?:intl-[\w-]+\/)?(?:embed\/)?album\/([\da-zA-Z]{22})\/?(?:[?#].*)?$/)?.[1]}
   function update(){
    checked='';requestId=null;message.textContent='';review.textContent=d.id?'Review changes':'Review submission';terms.textContent=prices();
    rows.forEach((r,i)=>{r.label.textContent='Project '+(i+1);r.remove.hidden=rows.length===1});
    const items=rows.map(r=>r.data).filter(Boolean),n=items.filter(t=>t.release_year<2026).length;
+   amountDue=null;promoLabel.hidden=!n||demo;methodLabel.hidden=!n||!available;
    const duplicate=new Set(items.map(t=>t.spotify_id)).size!==items.length;
    review.disabled=busy||duplicate||items.length!==rows.length;
    quote.textContent=duplicate?'Remove the repeated link.':items.length!==rows.length?'Waiting for project details…':'Total · R'+fee(n)+' / '+n+' paid · '+(items.length-n)+' free';
@@ -3172,12 +3202,25 @@ const fmGuide=(()=>{
   if(!demo)form.append(button('My submissions',()=>historyList()));
   form.onsubmit=async e=>{
    e.preventDefault();if(busy||review.disabled)return;
-   const items=rows.map(r=>({spotify_id:r.data.spotify_id})),total=fee(rows.filter(r=>r.data.release_year<2026).length);
-   const draft={items,total,id:d.id,revision:d.revision},stamp=JSON.stringify(draft);
-   if(checked!==stamp){
-    update();checked=stamp;requestId=d.id||crypto.randomUUID();
-    message.textContent=demo?'Practice only.':d.id?'Saving changes will not start a new payment.':'Your project will go through editorial review.';
-    review.textContent=demo?'Finish tour':!user()?'Sign up to submit':d.id?'Save changes':total?'Continue to Yoco · R'+total:'Submit for free';return;
+   const items=rows.map(r=>({spotify_id:r.data.spotify_id})),full=fee(rows.filter(r=>r.data.release_year<2026).length);
+   const promoCode=full&&!demo?code.value.trim().toUpperCase():'';
+   const draft={items,total:amountDue??full,id:d.id,revision:d.revision,code:promoCode,method:method.value};
+   if(!checked){
+    requestId=d.id||crypto.randomUUID();
+    if(promoCode&&user()){
+     const token=requestId;
+     try{
+      busy=true;review.disabled=true;message.textContent='Checking discount…';
+      const result=d.id&&d.code?{total:full-d.discount,discount:d.discount}:await order('quote',{...draft,id:token});
+      if(token!==requestId)return;
+      amountDue=result.total;methodLabel.hidden=!available||!amountDue;
+      quote.textContent='R'+full+' less R'+result.discount+' · Total R'+amountDue;
+     }catch(err){if(token===requestId)message.textContent=err.message;return}
+     finally{busy=false;review.disabled=rows.some(r=>!r.data)}
+    }
+    const total=amountDue??full;checked='reviewed';
+    message.textContent=demo?'Practice only.':d.id?'Saving changes will not start a new payment.':total&&method.value==='eft'?'You’ll receive bank details and a unique reference. Review starts after confirmation.':'Your project will go through editorial review.';
+    review.textContent=demo?'Finish tour':!user()?'Sign up to submit':d.id?'Save changes':total?(method.value==='eft'?'Get EFT details · R':'Continue to Yoco · R')+total:'Submit for free';return;
    }
    if(demo)return finish();
    if(!user()){
@@ -3188,7 +3231,7 @@ const fmGuide=(()=>{
    for(const el of form.elements)el.disabled=true;
    try{
     const result=await order(d.id?'edit':'create',{...draft,id});
-    if(!form.isConnected)return;
+    if(!form.isConnected||!panel.open)return;
     if(result.redirect)return location.assign(result.redirect);
     historyList(id);
    }catch(err){message.textContent=err.message}

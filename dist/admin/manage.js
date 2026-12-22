@@ -6,7 +6,7 @@ function el(tag,text,cls){
 function button(name,click,cls){
  const b=el('button',name,cls);b.type='button';b.onclick=click;return b;
 }
-const tabs={platform:'Platform',artist:'Artists',project:'Projects',listener:'Listeners',post:'Feed',history:'History'};
+const tabs={platform:'Platform',artist:'Artists',project:'Projects',listener:'Listeners',post:'Feed',promos:'Promo codes',payments:'Payments',history:'History'};
 const schema={
  platform:[['heading','Home headline','area',90],['intro','Home introduction','area',800],['inside','Inside FM','area',800],['feature','First project on Home','select'],['cta','Project button','text',36],['banner','Feed announcement · clear to remove','area',240]],
  artist:[['bio','Biography','area',1800],['portrait','Portrait URL','url',1000]],
@@ -22,7 +22,7 @@ function message(text){$('status').textContent=text}
 function gate(text,login=false){
  $('studio').hidden=true;$('gate').hidden=false;$('gate').replaceChildren(el('h1','FM Admin'),el('p',text));
  if(login){
-  const link=el('a','Sign in on FM ↗','primary');link.href='/?feed=1';link.target='_blank';link.rel='noopener';
+  const link=el('a','Sign in on FM','primary');link.href='/?feed=1';link.target='_blank';link.rel='noopener';
   const box=el('div',null,'actions');box.append(link,button('Check access',()=>location.reload()));$('gate').append(box);
  }else $('gate').append(button('Retry',()=>location.reload()));
 }
@@ -80,14 +80,16 @@ async function init(){
  $('search').oninput=drawList;$('reload').onclick=()=>{if(proceed()){dirty=false;location.reload()}};
  $('gate').hidden=true;$('studio').hidden=false;
  const last=sessionStorage.getItem('fm-editor-last')?.split('|')||[];
- switchTab(Object.hasOwn(tabs,last[0])?last[0]:'platform',last[1]);
+ const jump=location.hash.slice(1);
+ switchTab(Object.hasOwn(tabs,jump)?jump:Object.hasOwn(tabs,last[0])?last[0]:'platform',last[1]);
  if(sessionStorage.getItem('fm-saved')){message('Published. Refresh FM to see your changes.');sessionStorage.removeItem('fm-saved')}
 }
 function switchTab(k,id){
- if(!proceed())return;dirty=false;kind=k;rows=catalog[k];selected=rows.find(r=>r.id===id)||rows[0];
+ if(!proceed())return;dirty=false;kind=k;history.replaceState(null,'','#'+k);rows=catalog[k]||[];selected=rows.find(r=>r.id===id)||rows[0];
  message('');$('title').textContent=tabs[k];$('search').value='';$('search').placeholder='Search '+tabs[k].toLowerCase()+' ('+rows.length+')';
  $('library').hidden=k==='platform';
  [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(Object.keys(tabs)[i]===k)));
+ if(['promos','payments'].includes(k)){$('library').hidden=true;billingTab(k);return}
  drawList();edit();
 }
 function drawList(){
@@ -189,8 +191,102 @@ function edit(){
    const request=live?table.update({content}).eq('kind',k).eq('target',r.id).eq('revision',live.revision):table.insert({kind:k,target:r.id,content});
    const {data,error}=await request.select('revision').single();
    if(error||!data)throw Error(error?.code==='23505'||error?.code==='PGRST116'?'This record changed. Refresh and review the latest version.':'Could not publish. Check your connection and editor access.');
-   dirty=false;sessionStorage.setItem('fm-editor-last',k+'|'+r.id);sessionStorage.setItem('fm-saved','1');location.reload();
+   dirty=false;sessionStorage.setItem('fm-editor-last',k+'|'+r.id);sessionStorage.setItem('fm-saved','1');window.history.replaceState(null,'','#'+k);location.reload();
   }catch(err){notice.textContent=err.message;busy=false;save.disabled=false;for(const i of Object.values(controls))i.disabled=history}
  };
 }
 init().catch(()=>gate('Could not load FM Admin. Check your connection and try again.'));
+
+async function billingTab(section){
+ const root=$('workspace'),promos=section==='promos';
+ const fn=promos?'fm_promotions':'fm_eft_admin';
+ root.replaceChildren(el('p','Loading…'));
+ async function request(op,p={}){
+  if(busy)return;busy=true;
+  const {data,error}=await client.rpc(fn,{op,p}).catch(()=>({error:{}}));
+  busy=false;
+  if(kind!==section)return;
+  if(error){
+   message(error.code==='23505'?'That code already exists.':error.message==='expired'?'Choose today or a later expiry.':'Could not save or load this request. Check the details and refresh before trying again.');
+   if(op==='list')root.replaceChildren(button('Retry',()=>request('list')));
+   $('status').scrollIntoView({block:'nearest'});return;
+  }
+  dirty=false;
+  message(({issue:'Promo code issued.',confirm:'Transfer confirmed. Submission released for review.',save:'EFT settings saved.',disable:'EFT disabled for new orders.',toggle:'Code updated.'})[op]||'');
+  paint(data);
+ }
+ function paint(data){
+  const form=el('form'),left=el('section'),right=el('section',null,'billingList');
+  root.replaceChildren(form);form.append(left,right);
+  const fields={};
+  function field(name,title,type='text',initial='',props={}){
+   const label=el('label',title),input=fields[name]=el(type==='select'?'select':'input');
+   if(type==='select')for(const item of ['Current','Business','Cheque','Savings'])input.add(new Option(item,item));
+   else input.type=type;
+   Object.assign(input,{name,required:true,autocomplete:'off'},props);
+   if(type==='checkbox'){input.checked=!!initial;label.prepend(input)}
+   else{input.value=initial;label.append(input)}
+   left.append(label);return input;
+  }
+  const submit=el('button',promos?'Issue code':'Save EFT settings','primary');submit.type='submit';
+  if(promos){
+   left.append(el('h2','Issue a promo code'),el('p','Applies to the submission total after launch pricing. Use 100% to cover the full fee.','hint'));
+   const generate=()=>'FM-'+crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
+   const code=field('code','Code','text',generate(),{pattern:'[A-Za-z0-9][A-Za-z0-9\\x2D]{3,31}',maxLength:32});
+   code.oninput=()=>code.value=code.value.toUpperCase();
+   field('percent','Discount (%)','number',100,{min:1,max:100});
+   field('uses','Maximum submissions','number',1,{min:1,max:100000});
+   field('expires','Last valid day in South Africa (optional)','date','',{required:false});
+   left.append(submit,el('small','Pending orders reserve a use. Pausing a code stops new orders. Existing discounts stay in place.'));
+   right.append(el('h2','Issued codes'));
+   if(!data.length)right.append(el('p','No codes issued yet.'));
+   for(const c of data){
+    const card=el('article'),expired=c.expires_at&&Date.parse(c.expires_at)<=Date.now();
+    const status=expired?'Expired':!c.active?'Paused':c.used>=c.max_uses?'Limit reached':'Active';
+    card.append(el('h3',c.code),el('strong',c.percent_off+'% off · '+status),el('small',c.used+' of '+c.max_uses+' used · '+c.reserved+' pending'));
+    if(c.expires_at)card.append(el('small','Valid through '+new Date(Date.parse(c.expires_at)-1).toLocaleDateString('en-ZA',{timeZone:'Africa/Johannesburg'})));
+    const copy=button('Copy code',async()=>{try{await navigator.clipboard.writeText(c.code);copy.textContent='Copied'}catch{message('Select the code to copy it.')}});
+    card.append(copy);
+    if(!expired)card.append(button(c.active?'Pause':'Activate',()=>{if(proceed())request('toggle',{code:c.code,active:!c.active})}));
+    right.append(card);
+   }
+  }else{
+   const bank=data.bank||{};
+   left.append(el('h2',bank.enabled?'EFT is on':'EFT is off'),el('p','Only enter the business account details customers need to make a transfer. Existing orders keep their original instructions.','hint'));
+   field('bank','Bank','text',bank.bank,{minLength:2,maxLength:80});
+   field('holder','Account holder','text',bank.holder,{minLength:2,maxLength:100});
+   field('account','Account number','text',bank.account,{pattern:'[0-9]{5,20}',inputMode:'numeric'});
+   field('branch','Branch code','text',bank.branch,{pattern:'[0-9]{6}',inputMode:'numeric'});
+   field('type','Account type','select',bank.type||'Business');
+   field('enabled','Offer manual EFT at checkout','checkbox',bank.enabled,{required:false});
+   left.append(submit);
+   if(bank.enabled)left.append(button('Turn off new EFT orders',()=>{if(proceed())request('disable')}));
+   left.append(el('h3','Yoco notifications'),el('small',data.hook?'Webhook registered.':'Automatic setup runs at the next card checkout or scheduled check.'));
+   if(!data.hook)left.append(button('Connect notifications',async()=>{
+    const token=(await client.auth.getSession()).data.session?.access_token;
+    try{
+     const res=await fetch('/api/submissions',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'notifications'})});
+     if(!(await res.json()).ready)throw Error();message('Yoco notifications connected.');
+    }catch{message('Could not connect notifications. Payment checks remain available.')}
+   }));
+   right.append(el('h2','Bank transfers'),el('p','Match the reference and exact amount to cleared funds in your bank account. A screenshot alone is not confirmation.','hint'));
+   if(!data.orders.length)right.append(el('p','No transfers yet.'));
+   for(const o of data.orders){
+    const card=el('article');
+    card.append(el('h3',o.eft_ref),el('strong','R'+o.amount+' · '+(o.withdrawn?'Withdrawn':o.phase==='paid'?'Confirmed':'Awaiting funds')),el('small',o.titles),el('small','Account ending '+o.ending+' · '+new Date(o.created_at).toLocaleString('en-ZA')));
+    if(!o.withdrawn&&o.phase==='pending')card.append(button('Confirm transfer',()=>{
+     if(!proceed())return;
+     if(prompt('After verifying R'+o.amount+' has cleared, enter the bank statement reference to confirm this transfer.')?.trim().toUpperCase()===o.eft_ref)request('confirm',{ref:o.eft_ref,amount:o.amount,revision:o.revision});
+     else message('Transfer not confirmed.');
+    }));
+    right.append(card);
+   }
+  }
+  form.oninput=()=>dirty=true;
+  form.onsubmit=e=>{
+   e.preventDefault();const values=Object.fromEntries(Object.entries(fields).map(([k,i])=>[k,i.type==='checkbox'?i.checked:i.value.trim()]));
+   if(confirm(promos?'Issue '+values.code+' for '+values.percent+'% off, up to '+values.uses+' submissions?':values.enabled?'Publish these banking details for new EFT orders?':'Save these details with EFT switched off?'))request(promos?'issue':'save',values);
+  };
+ }
+ await request('list');
+}

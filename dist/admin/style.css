@@ -45,3 +45,9 @@ input[type=checkbox]{display:inline;width:18px;height:18px;accent-color:var(--re
 [hidden]{display:none!important}
 @media(max-width:850px){form{grid-template-columns:minmax(0,1fr);gap:18px}.preview{position:static}.columns{grid-template-columns:minmax(180px,30%) minmax(0,1fr)}}
 @media(max-width:640px){header{gap:12px;height:66px}.brand{font-size:18px}.brand b{font-size:31px}header strong{font-size:14px}nav{gap:18px}main,header{width:92%}.columns{display:block}#list{max-height:200px;margin-bottom:26px}.row{padding:9px}.title{margin:20px 0}.preview img{max-width:230px}.actions{gap:12px}}
+.billingList article{border-top:1px solid #bbb;padding:18px 0;overflow-wrap:anywhere}
+.billingList article button{margin-right:22px;color:var(--red)}
+#workspace form .primary+h3,#workspace form button+h3{margin-top:34px}
+#workspace form .primary+button{display:block}
+#workspace input[name=code]{text-transform:uppercase}
+select{appearance:none}
