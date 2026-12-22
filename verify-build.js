@@ -13,21 +13,16 @@ const fs=require('node:fs');
    const result=await fetch('https://gfnckxtvjuvwwuxgwtjl.supabase.co/rest/v1/rpc/fm_orders_v1',{method:'POST',headers:{apikey:'sb_publishable_GLSgUund6lbePvJM1nXJUw_lOoJ3y4m','Content-Type':'application/json'},body:JSON.stringify({op:'pending',p:{},token:process.env.CRON_SECRET})});
    for(const row of await result.json()){
     const info=await lookup(row);
-    console.log('FM checkout state',JSON.stringify({amount:row.amount,status:info.status,matching:info.metadata?.fmOrder===row.id,fields:Object.keys(info),payment:info.payment?.status}));
+    let payment='no_payment',fields=[];
+    if(info.paymentId)try{
+     const pay=await yoco('payments/'+encodeURIComponent(info.paymentId));
+     payment=pay.status;fields=Object.keys(pay);
+    }catch(e){payment=e.message}
+    console.log('FM checkout state',JSON.stringify({amount:row.amount,status:info.status,payment,fields}));
    }
    await yoco('webhooks');state.authenticated=true;
   }
  }catch(e){state.error=/^(key_scope|gateway_\d+|mismatch|destination)$/.test(e.message)?e.message:'unavailable'}
  console.log('FM gateway verification',JSON.stringify(state));
  if(mode==='test')fs.writeFileSync('dist/fm-test.json',JSON.stringify(state));
-})();
-(async()=>{
- for(const kind of ['album','embed/album']){
- try{
- const res=await fetch('https://open.spotify.com/'+kind+'/65srPuYKCFNIjtgW9fp8Az',{signal:AbortSignal.timeout(7000)});
- const html=await res.text();
- const j=JSON.parse(html.match(/<script[^>]*id="__NEXT_DATA__"[^>]*>(.*?)<\/script>/s)?.[1]||'{}').props?.pageProps?.state?.data?.entity;
- console.log('FM metadata',kind,res.status,JSON.stringify({title:html.match(/<title[^>]*>(.*?)<\/title>/)?.[1],tags:html.match(/<meta [^>]*(?:music:release_date|og:description|music:musician)[^>]*>/g)?.slice(0,4),fields:Object.keys(j||{}),year:j?.releaseDate,subtitle:j?.subtitle}));
- }catch(e){console.log('FM metadata unavailable')}
- }
 })();
