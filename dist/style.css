@@ -1617,3 +1617,16 @@ body:has(.discovery){overflow:hidden}
 .fmEntry label[hidden]{display:none}
 .fmOrder .bankInstructions{white-space:pre-line;line-height:1.6;padding:14px;background:var(--hair);overflow-wrap:anywhere}
 .fmArtControl{flex-wrap:wrap}.fmArtControl .plain{font-size:14px}
+
+.fmEntry .fmFields,.fmReview,.fmConfirm{display:grid;gap:14px;min-width:0}
+.fmReview{padding:14px 0;border-block:1px solid #8885}
+.fmReview+.fmTotal{font-size:21px;letter-spacing:-.03em}
+.fmEntry .button.primary,.fmQueue .button.primary{width:100%;min-height:46px}
+.fmOrder .fmOrderTools:empty{display:none}
+.fmOrder:first-child{border:0;padding-top:4px}
+.fmOrder>strong{margin-top:6px;font-size:18px}
+.fmManage summary{list-style:none;cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:10px 0;width:fit-content}
+.fmManage summary::-webkit-details-marker{display:none}
+.fmManage .fmConfirm{grid-template-columns:1fr 1fr;gap:8px}
+.fmConfirm small{grid-column:1/-1}
+.fmOrder .bankInstructions{width:100%;margin:0}

@@ -3050,103 +3050,128 @@ const fmGuide=(()=>{
  const promo=()=>Date.now()<Date.parse('2026-12-31T22:00:00Z');
  const fee=n=>promo()?(n>=3?300:n*120):n*300;
  const prices=()=>promo()?'2026 releases are free. Earlier projects cost R120 each or R300 total for three or more in one submission. Offer ends 31 December 2026 at midnight SAST.':'2026 releases are free. Earlier projects cost R300 each.';
- const errors={'invalid code':'This code is invalid, expired, paused or fully used.','eft unavailable':'EFT is unavailable. Refresh and choose another method.',gateway_auth:'The card gateway could not authenticate. No new checkout was opened. Check My submissions for EFT.',gateway_request:'Yoco did not accept this checkout. Check My submissions for another payment option.',metadata:'Spotify couldn’t confirm the details. Retry the link.',single:'Use an album or EP, not a single.',future:'Only projects released through 2026 are eligible.',input:'Paste a Spotify album or EP link.',duplicate:'Already listed or submitted. Check My submissions.',price:'Your price changed. Review the total again.',login:'Please sign in again.',processing:'An existing checkout is still linked. Open My submissions and check it before trying another payment.',locked:'This project is already under editorial review.',stale:'This submission changed. Reopen My submissions.', 'price locked':'Keep the original total while checkout is linked. To change the amount, resolve any pending payment first.'};
+ const errors={'invalid code':'This code is invalid, expired, paused or fully used.','eft unavailable':'EFT is unavailable. Refresh and choose another method.',gateway_auth:'Card checkout is temporarily unavailable. Your submission is saved in My submissions.',gateway_request:'Yoco couldn’t open checkout. Your submission is saved in My submissions.',metadata:'Spotify couldn’t confirm the details. Retry the link.',single:'Use an album or EP, not a single.',future:'Only projects released through 2026 are eligible.',input:'Paste a Spotify album or EP link.',duplicate:'Already listed or submitted. Check My submissions.',price:'Your price changed. Review the total again.',login:'Please sign in again.','already paid':'Payment already received for this project. See My submissions for the receipt.',processing:'We’re confirming an earlier payment for this project. You can keep listening or submit a different project.',locked:'This project is already under editorial review.',stale:'This submission changed. Reopen My submissions.', 'price locked':'Keep the original total while checkout is linked. To change the amount, resolve any pending payment first.'};
  async function order(action,payload={}){
   const token=(await fm.auth.getSession()).data.session?.access_token;
   if(!token)throw Error(errors.login);
   const response=await fetch('/api/submissions',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({...payload,action}),signal:AbortSignal.timeout(25000)});
   const data=await response.json();
-  if(!response.ok)throw Error(errors[data.error]||'Could not verify the order. Check My submissions before paying.');
+  if(!response.ok)throw Object.assign(Error(errors[data.error]||'We couldn’t verify this submission. Your details are still here.'),{code:data.error});
   return data;
  }
- function summary(x){
-  const gateway=x.gateway||x.gateway_state;
-  if(x.eft_ref)return x.withdrawn?'EFT submission withdrawn':x.phase==='paid'?'EFT confirmed':'Awaiting bank confirmation';
-  if(x.phase==='pending'&&gateway==='expired'&&x.linked)return 'Checkout closed. Check again after '+new Date(Date.parse(x.expired_seen)+31*60000).toLocaleString('en-ZA')+' to verify any delayed payment.';
-  if(x.phase==='pending'&&gateway==='expired'&&!x.linked)return x.withdrawn?'Checkout closed. You can submit again.':'Checkout closed. Select a payment method.';
-  const payment=x.phase==='paid'?'Payment confirmed':x.phase==='free'?'Free':gateway==='processing'?'Yoco is processing this payment. Do not pay again.':gateway==='started'?'Checkout started. Payment unconfirmed.':gateway==='created'?'Awaiting payment':gateway?'Yoco status · '+gateway:'Payment unconfirmed';
-  return (x.withdrawn?'Cancelled on FM · ':'')+payment;
+ function albumLine(t){
+  const line=node('div','fmAlbumRow'),copy=node('div'),name=node('b'),by=node('small');
+  copy.append(name,by);line.append(copy);
+  function fill(x){
+   name.textContent=x.title;by.textContent=[x.artist,x.year||x.release_year].filter(Boolean).join(' · ');
+   if(x.art&&!line.querySelector('img')){const img=node('img');img.alt='';img.src=x.art;line.prepend(img)}
+  }
+  fill(t);
+  if(!t.artist&&t.spotify_id)metadata(t.spotify_id).then(fill).catch(()=>{});
+  if(t.status&&!['Payment pending','Received','Cancelled'].includes(t.status))copy.append(node('small','',t.status));
+  return line;
  }
- function receipt(id){return historyList(id)}
  async function historyList(focus){
   stop();
+  if(typeof focus!=='string')focus=null;
   if(!user()){
-   try{sessionStorage.setItem('fmHistoryReturn',JSON.stringify({focus:typeof focus==='string'?focus:null,until:Date.now()+600000}))}catch{}
+   try{sessionStorage.setItem('fmHistoryReturn',JSON.stringify({focus,until:Date.now()+600000}))}catch{}
    return signIn(()=>{try{sessionStorage.removeItem('fmHistoryReturn')}catch{}historyList(focus)});
   }
-  const box=node('section','fmQueue','Loading…');
-  modal('My submissions',box,button('Submit music',()=>submit(),'button'));
+  const box=node('section','fmQueue','Loading submissions…'),next=button('Submit music',()=>submit(),'button primary');
+  modal(focus?'Submission':'My submissions',box,next);
+  const visible=()=>box.isConnected&&panel.open;
+  let eft=false;
+  order('cleanup').catch(()=>{});
+  order('options').then(opts=>{eft=opts.eft;if(visible())box.querySelectorAll('.fmEftOption').forEach(b=>b.hidden=!eft)}).catch(()=>{});
   try{
-   const [rows,options]=await Promise.all([order('history'),order('options').catch(()=>({}))]);
-   box.textContent=rows.length?'':'No submissions yet.';
-   for(const row of rows.sort((a,b)=>Number(b.id===focus)-Number(a.id===focus))){
-    const card=node('article','fmOrder'),state=node('strong'),tools=node('div','fmOrderTools'),note=node('small'),ref=node('small','','Reference · '+row.id);
-    box.append(card);card.append(node('b','',row.amount?'R'+row.amount:'Free submission'),state);
-    note.role='status';
-    if(row.discount)card.append(node('small','',row.promo_code+' · Saved R'+row.discount));
-    if(row.eft_ref){
-     card.append(node('strong','','EFT reference · '+row.eft_ref));
-     const b=row.eft_bank;
-     if(b)card.append(node('p','bankInstructions','Transfer R'+row.amount+' once. Use the exact reference above.\n'+b.bank+' · '+b.type+'\n'+b.holder+'\nAccount '+b.account+'\nBranch '+b.branch+'\nYour submission will be reviewed once the business confirms receipt.'));
-    }
-    if(row.id===focus&&row.phase==='pending'&&!row.eft_ref&&params.get('result')==='failed')card.append(node('small','','Yoco returned a failed checkout. A bank notification alone does not confirm payment.'));
-    if(row.withdrawn&&row.linked)card.append(node('small','','Withdrawn submission with an unresolved checkout. Check or close it here before submitting again.'));
-    for(const t of row.projects){
-     const line=node('div','fmAlbumRow'),copy=node('div'),name=node('b','',t.title),by=node('small','',[t.artist,t.year].filter(Boolean).join(' · '));
-     copy.append(name,by,node('small','',t.status));line.append(copy);card.append(line);
-     function art(url){if(url){const img=node('img');img.alt='';img.src=url;line.prepend(img)}}
-     art(t.art);
-     if(!t.artist&&t.spotify_id)metadata(t.spotify_id).then(a=>{name.textContent=a.title;by.textContent=a.artist+' · '+a.release_year;art(a.art)}).catch(()=>{});
-    }
-    card.append(ref,tools,note);
+   let rows=(await order('history')).filter(x=>!x.withdrawn||x.settled_after_cancel);
+   if(!visible())return;
+   const selected=rows.find(x=>x.id===focus);
+   if(selected){
+    rows=[selected];next.textContent='Done';next.className='button';next.onclick=()=>panel.close();
+    next.after(button('All submissions',()=>historyList()));
+   }else $('panelTitle').textContent='My submissions';
+   box.textContent=rows.length?'':'No active submissions.';
+   if(rows.length&&!selected)next.className='button';
+   for(const row of rows){
+    const card=node('article','fmOrder'),state=node('strong'),tools=node('div','fmOrderTools'),note=node('small'),manage=node('details','fmManage');
     const args={id:row.id,revision:row.revision};
-    let waiting=false;
+    const live=()=>visible()&&card.isConnected;
+    let busy=false,checking=false,checked=false;
+    state.role=note.role='status';
+    box.append(card);card.append(...row.projects.map(albumLine),state,note,tools);
+    if(row.discount)card.append(node('small','',row.promo_code+' · Saved R'+row.discount));
+    if(!row.withdrawn&&row.projects.length&&row.projects.every(p=>['Payment pending','Received','Declined'].includes(p.status))){
+     manage.append(node('summary','','Manage submission'));
+     const actions=node('div','fmOrderTools');
+     if(!row.eft_ref&&row.projects.every(p=>p.status!=='Declined'))actions.append(button('Edit projects',()=>submit({items:row.projects,code:row.promo_code,discount:row.discount,...args}),'button'));
+     actions.append(button('Withdraw',()=>confirmAction('cancel'),'button'),button('Delete',()=>confirmAction('delete'),'button'));
+     manage.append(actions);card.append(manage);
+     function confirmAction(action){
+      const warning=node('div','fmConfirm');
+      warning.append(node('small','',row.amount?'Withdraw this submission? A transfer or card payment may still complete. No refund is issued here.':'Withdraw this submission from review?'),
+       button('Keep',()=>warning.replaceWith(actions),'button'),button(action==='delete'?'Delete submission':'Confirm withdrawal',()=>run(action),'button primary'));
+      actions.replaceWith(warning);
+     }
+    }
     function render(){
-     state.textContent=summary(row);tools.replaceChildren();
-     function action(label,fn){const b=button(label,fn,'button');b.disabled=waiting;tools.append(b)}
-     if(row.phase==='pending'){
-      if(row.eft_ref){if(!row.withdrawn)action('Refresh status',()=>historyList(row.id))}
-      else{
-       action(waiting?'Checking…':'Check payment',()=>run('status'));
-       if(row.linked&&row.gateway_state!=='expired')action('Close checkout',()=>{
-        if(confirm('Stop new payments on this checkout? A payment already in progress may still complete. FM will wait for final verification before allowing a retry.'))run('close');
-       });
-       if(!row.withdrawn&&!waiting&&(!row.linked||['started','created'].includes(row.gateway_state)))action(row.linked?'Resume checkout':'Pay with Yoco',()=>run('resume'));
-       if(!row.withdrawn&&!row.linked&&options.eft)action('Pay by EFT',()=>{if(confirm('Switch to a bank transfer for R'+row.amount+'?'))run('eft')});
+     tools.replaceChildren();note.textContent='';
+     if(row.phase==='paid'){
+      state.textContent='Payment confirmed · R'+row.amount;
+      if(row.settled_after_cancel)note.textContent='Payment arrived after withdrawal. Keep this reference and do not pay again. '+row.id;
+     }else if(row.phase==='free')state.textContent='Submission received · Free';
+     else if(row.eft_ref){
+      state.textContent='Transfer R'+row.amount+' · Reference '+row.eft_ref;
+      const b=row.eft_bank;
+      if(b)tools.append(node('div','bankInstructions',[b.bank+' · '+b.type,b.holder,'Account '+b.account,'Branch '+b.branch].join('\n')));
+      note.textContent='Use this reference once. We’ll update your submission when the transfer is confirmed.';
+     }else if(row.linked&&(!checked||!['created','started'].includes(row.gateway_state))){
+      state.textContent='Confirming payment · R'+row.amount;
+      note.textContent='You can keep listening. We’ll update this automatically. Please don’t pay again.';
+     }else{
+      state.textContent='Total · R'+row.amount;
+      tools.append(button(row.linked?'Continue payment':'Pay with Yoco',()=>run('resume'),'button primary'));
+      if(!row.linked){
+       const alt=button('Pay by EFT',()=>run('eft'),'button fmEftOption');alt.hidden=!eft;tools.append(alt);
       }
      }
-     if(!row.withdrawn){
-      if(!row.eft_ref)action('Edit',()=>submit({items:row.projects,code:row.promo_code,discount:row.discount,...args}));
-      action('Cancel submission',()=>confirmAction('cancel'));
-     }
-     if(!row.withdrawn||!row.linked)action('Delete',()=>confirmAction('delete'));
-    }
-    function confirmAction(action){
-     const deleting=action==='delete';
-     tools.replaceChildren(node('small','',(deleting?'Remove from your list and withdraw from review?':'Withdraw this submission from review?')+' This does not cancel a bank transaction or issue a refund. Payment records are retained.'),
-      button('Keep',render,'button'),button(deleting?'Confirm delete':'Confirm cancellation',()=>run(action),'button primary'));
     }
     async function run(action){
-     if(waiting)return;waiting=true;render();note.textContent='';
+     if(busy||!live())return;
+     busy=true;
+     for(const b of card.querySelectorAll('button'))b.disabled=true;
+     note.textContent=action==='resume'?'Opening Yoco…':action==='eft'?'Getting bank details…':'Withdrawing…';
      try{
       const result=await order(action,args);
-      if(!card.isConnected||!panel.open)return;
+      if(!live())return;
       if(result.redirect)return location.assign(result.redirect);
-      if(['cancel','delete','close','eft'].includes(action)||row.phase!==result.phase||row.linked&&!result.linked)return historyList(row.id);
-      row.linked=result.linked;row.expired_seen=result.expired_seen;row.gateway_state=result.gateway;row.withdrawn=result.withdrawn;if(result.reference)ref.textContent='Yoco reference · '+result.reference;
-      note.textContent='Checked '+new Date().toLocaleTimeString()+(result.gateway==='processing'?' · If your bank shows a reversal, keep the bank and Yoco references.':'');
-     }catch(e){note.textContent=action==='close'?'Yoco did not confirm closure. Check the payment again before retrying.':e.message}
-     finally{waiting=false;render()}
+      return historyList(result.withdrawn?null:row.id);
+     }catch(e){if(live())note.textContent=e.message}
+     finally{busy=false;for(const b of card.querySelectorAll('button'))b.disabled=false}
     }
-    render();if(row.phase==='pending'&&row.linked&&!row.eft_ref)run('status');
-    if(row.linked&&!row.withdrawn&&row.phase==='pending'){
-     let tries=0;const poll=setInterval(()=>{
-      if(!card.isConnected||!panel.open||!row.linked||row.gateway_state==='expired'||++tries>6){clearInterval(poll);return}
-      if(!document.hidden&&!waiting&&!tools.querySelector('small'))run('status');
-     },10000);
+    async function poll(){
+     if(!live()||row.phase!=='pending'||!(row.linked||row.eft_ref))return;
+     const grace=Date.parse(row.expired_seen)+31*60000;
+     if(!document.hidden&&!busy&&!checking&&!(row.gateway_state==='expired'&&grace>Date.now())){
+      checking=true;
+      try{
+       const result=await order('status',args);
+       if(!live())return;
+       if(!busy){
+        if(result.withdrawn||result.phase!==row.phase||row.linked&&!result.linked)return historyList(row.id);
+        if(!checked||result.gateway!==row.gateway_state||result.expired_seen!==row.expired_seen){
+         row.gateway_state=result.gateway;row.expired_seen=result.expired_seen;checked=true;render();
+        }
+       }
+      }catch{if(!checked&&live()&&!busy)note.textContent='Still waiting for confirmation. You can close this window while we check.'}
+      finally{checking=false}
+     }
+     if(live())setTimeout(poll,row.eft_ref||['started','created'].includes(row.gateway_state)?30000:12000);
     }
+    render();if(row.eft_ref)setTimeout(poll,30000);else poll();
    }
-  }catch(e){box.replaceChildren(node('p','',e.message),button('Reload submissions',()=>historyList(),'button'))}
+  }catch(e){if(visible())box.replaceChildren(node('p','',e.message),button('Reload submissions',()=>historyList(focus),'button'))}
  }
  async function metadata(id){
   const response=await fetch('/api/album?v=2&id='+encodeURIComponent(id),{signal:AbortSignal.timeout(12000)});
@@ -3167,10 +3192,13 @@ const fmGuide=(()=>{
   if(!demo&&!d.id&&user())order('options').then(opts=>{
    if(opts.eft&&form.isConnected){available=true;method.add(new Option('Manual EFT · Bank transfer','eft'));methodLabel.hidden=!rows.some(r=>r.data?.release_year<2026)||amountDue===0}
   }).catch(()=>{});
-  form.append(node('b','','Paste a Spotify album or EP link.'),terms,entries,addButton,promoLabel,methodLabel,quote,message,review);
+  const fields=node('div','fmFields'),overview=node('div','fmReview'),edit=button('Edit details',()=>{update();panel.scrollTop=0});
+  fields.append(node('b','','Paste a Spotify album or EP link.'),terms,entries,addButton,promoLabel,methodLabel);
+  form.append(fields,overview,quote,message,review,edit);
   code.oninput=method.onchange=()=>update();
   function key(url){return url.trim().match(/^https:\/\/open\.spotify\.com\/(?:intl-[\w-]+\/)?(?:embed\/)?album\/([\da-zA-Z]{22})\/?(?:[?#].*)?$/)?.[1]}
   function update(){
+   overview.hidden=edit.hidden=true;fields.hidden=review.hidden=false;quote.className='';
    checked='';requestId=null;message.textContent='';review.textContent=d.id?'Review changes':'Review submission';terms.textContent=prices();
    rows.forEach((r,i)=>{r.label.textContent='Project '+(i+1);r.remove.hidden=rows.length===1});
    const items=rows.map(r=>r.data).filter(Boolean),n=items.filter(t=>t.release_year<2026).length;
@@ -3201,7 +3229,7 @@ const fmGuide=(()=>{
   (d.items||[d]).forEach(add);message.role='status';
   if(!demo)form.append(button('My submissions',()=>historyList()));
   form.onsubmit=async e=>{
-   e.preventDefault();if(busy||review.disabled)return;
+   e.preventDefault();if(busy||review.disabled||review.hidden)return;
    const items=rows.map(r=>({spotify_id:r.data.spotify_id})),full=fee(rows.filter(r=>r.data.release_year<2026).length);
    const promoCode=full&&!demo?code.value.trim().toUpperCase():'';
    const draft={items,total:amountDue??full,id:d.id,revision:d.revision,code:promoCode,method:method.value};
@@ -3216,11 +3244,16 @@ const fmGuide=(()=>{
       amountDue=result.total;methodLabel.hidden=!available||!amountDue;
       quote.textContent='R'+full+' less R'+result.discount+' · Total R'+amountDue;
      }catch(err){if(token===requestId)message.textContent=err.message;return}
-     finally{busy=false;review.disabled=rows.some(r=>!r.data)}
+     finally{busy=false;if(token!==requestId)update();else review.disabled=rows.some(r=>!r.data)}
     }
+    if(!form.isConnected||!panel.open)return;
     const total=amountDue??full;checked='reviewed';
-    message.textContent=demo?'Practice only.':d.id?'Saving changes will not start a new payment.':total&&method.value==='eft'?'You’ll receive bank details and a unique reference. Review starts after confirmation.':'Your project will go through editorial review.';
-    review.textContent=demo?'Finish tour':!user()?'Sign up to submit':d.id?'Save changes':total?(method.value==='eft'?'Get EFT details · R':'Continue to Yoco · R')+total:'Submit for free';return;
+    fields.hidden=true;overview.hidden=edit.hidden=false;
+    overview.replaceChildren(...rows.map(r=>albumLine(r.data)));quote.className='fmTotal';
+    if(!promoCode||!user())quote.textContent='Total · R'+total;
+    message.textContent=demo?'Practice only.':d.id?'Saving changes won’t start a new payment.':!user()?'Sign in to confirm the final total.':total?(method.value==='eft'?'Use the unique reference we provide for your transfer.':'Yoco will bring you back here after checkout.'):'We’ll send your submission for editorial review.';
+    review.textContent=demo?'Finish tour':!user()?'Sign in to submit':d.id?'Save changes':total?(method.value==='eft'?'Get EFT details · R':'Pay R')+total+(method.value==='eft'?'':' with Yoco'):'Submit for free';
+    if(form.isConnected&&panel.open)panel.scrollTop=0;return;
    }
    if(demo)return finish();
    if(!user()){
@@ -3228,13 +3261,39 @@ const fmGuide=(()=>{
     return signIn(()=>{sessionStorage.removeItem('fmDraft');submit(draft)},true);
    }
    busy=true;const id=requestId;
+   message.textContent=d.id?'Saving changes…':draft.total&&draft.method==='card'?'Opening Yoco…':'Submitting…';
    for(const el of form.elements)el.disabled=true;
    try{
     const result=await order(d.id?'edit':'create',{...draft,id});
     if(!form.isConnected||!panel.open)return;
     if(result.redirect)return location.assign(result.redirect);
     historyList(id);
-   }catch(err){message.textContent=err.message}
+   }catch(err){
+    if(!form.isConnected||!panel.open)return;
+    if(err.code==='duplicate'||err.code==='already paid'){
+     // Reopen the existing project without creating a second checkout.
+     try{
+      const existing=(await order('history')).find(x=>x.projects.some(t=>items.some(i=>i.spotify_id===t.spotify_id)));
+      if(existing&&items.length===1&&form.isConnected&&panel.open)return historyList(existing.id);
+     }catch{}
+    }
+    message.textContent=err.code?err.message:'Connection interrupted. Your details are still here. Try again to continue.';
+    if(['already paid','duplicate','processing','stale','price','invalid code','price locked','locked'].includes(err.code))review.hidden=true;
+    if(err.code==='processing'){
+     const active=()=>form.isConnected&&panel.open&&id===requestId;
+     async function check(){
+      if(!active())return;
+      if(!document.hidden)try{
+       const result=await order('availability',{items});
+       if(!active())return;
+       if(result.paid){message.textContent=errors['already paid'];return}
+       if(!result.pending){message.textContent='Ready to continue. Check your total before paying.';review.hidden=false;return}
+      }catch{}
+      if(active())setTimeout(check,30000);
+     }
+     setTimeout(check,30000);
+    }
+   }
    finally{busy=false;for(const el of form.elements)el.disabled=false}
   };
   modal(demo?'Submit music · Practice':d.id?'Edit submission':'Submit music',form);
@@ -3355,10 +3414,15 @@ const fmGuide=(()=>{
  $('submitMusic').after(button('Tour & tips',settings));
  function start(){
   try{const pending=JSON.parse(sessionStorage.getItem('fmHistoryReturn'));if(user()&&pending&&pending.until>Date.now()&&params.has('code')){sessionStorage.removeItem('fmHistoryReturn');return historyList(pending.focus)}}catch{}
+  if(['my-submissions','submit-music','submission'].some(k=>params.has(k))){
+   const url=new URL(location.href);
+   for(const k of ['submission','result','my-submissions','submit-music'])url.searchParams.delete(k);
+   history.replaceState(history.state,'',url);
+  }
   if(params.has('my-submissions'))return historyList();
   if(params.has('submit-music'))return submit();
   const orderId=params.get('submission');
-  if(orderId&&/^[0-9a-f-]{36}$/.test(orderId))return receipt(orderId);
+  if(orderId&&/^[0-9a-f-]{36}$/.test(orderId))return historyList(orderId);
   if(params.has('submissions')||location.hash==='#submissions'){
    changeView('about');requestAnimationFrame(()=>$('submissions').scrollIntoView({block:'start'}));return;
   }
