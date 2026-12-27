@@ -268,7 +268,6 @@ addEventListener('resize', measure);
 window.visualViewport?.addEventListener('resize', measure);
 if ('ResizeObserver' in window) new ResizeObserver(measure).observe(shelf);reduce.addEventListener?.('change',requestRender);
 
-const shortMonth = new Intl.DateTimeFormat('en-ZA', {month: 'short', timeZone: 'UTC'});
 scrubber.min = 0;
 scrubber.max = rangeDays;
 function selectDate(value) {
@@ -284,9 +283,7 @@ function touchDate(e) {
  const offset=Math.round(x/ruler.clientWidth*rangeDays);
  scrubber.value=offset;
  selectDate(offset);
- hoverDate.hidden=false;
- hoverDate.style.left=clamp(x,55,ruler.clientWidth-55)+'px';
- hoverDate.textContent=dateLabel.format(time(releases[mod(Math.round(T),releases.length)]));
+ stringLifted = true;
  lastX=x;
  drawString(x,reduce.matches?0:10);
 }
@@ -308,7 +305,7 @@ scrubber.onblur = () => {
 };
 const tickDate = new Date(rangeStart);
 while (tickDate.getTime() <= rangeEnd) {
- const tick = node('span', 'date-tick', shortMonth.format(tickDate));
+ const tick = node('span', 'date-tick');
  tick.setAttribute('aria-hidden', 'true');
  tick.style.left = (100 * (tickDate.getTime() - rangeStart) / (rangeEnd - rangeStart)) + '%';
  $('ruler').append(tick);
@@ -317,7 +314,7 @@ while (tickDate.getTime() <= rangeEnd) {
 
 const ruler = $('ruler');
 const string = $('string').querySelector('path');
-const hoverDate = $('hoverDate');
+let stringLifted = false;
 function drawString(x, lift) {
  const width = ruler.clientWidth;
  const radius = Math.min(80, width / 6);
@@ -328,8 +325,8 @@ function drawString(x, lift) {
 }
 let pluck = 0, lastX = 0;
 function resetString() {
- const moving = !hoverDate.hidden && !reduce.matches;
- hoverDate.hidden = true;
+ const moving = stringLifted && !reduce.matches;
+ stringLifted = false;
  cancelAnimationFrame(pluck);
  if (!moving) return drawString(0,0);
  const start = performance.now();
@@ -351,10 +348,7 @@ scrubber.addEventListener('pointermove', event => {
  hoverIntent=setTimeout(()=>{
  if(!browsing()||panel.open)return;
  selectDate(offset);
- hoverDate.dataset.day = offset;
- hoverDate.textContent = dateLabel.format(time(releases[mod(Math.round(T),releases.length)]));
- hoverDate.hidden = false;
- hoverDate.style.left = clamp(x,55,ruler.clientWidth-55)+'px';
+ stringLifted = true;
  lastX = x;
  cancelAnimationFrame(pluck);
  drawString(x,reduce.matches ? 0 : 11);
@@ -2309,14 +2303,14 @@ for(const [offset,items] of groups){
   else modal(label,...items.map(r=>releaseButton(r,()=>{panel.close();focusRelease(r)})));
  },'anchor');
  dot.dataset.day=offset;dot.style.left=100*offset/rangeDays+'%';
- dot.title=label+' · '+items.map(r=>r.title).join(' / ');dot.setAttribute('aria-label',dot.title);
+ dot.setAttribute('aria-label',label+' · '+items.map(r=>r.title).join(' / '));
  dot.onpointerenter=e=>{
   if(e.pointerType!=='mouse')return;
   clearTimeout(hoverIntent);
   hoverIntent=setTimeout(()=>{
-   hoverDate.hidden=false;hoverDate.textContent=label+(items.length>1?' · '+items.length+' releases':'');
+   stringLifted = true;
    lastX=offset*ruler.clientWidth/rangeDays;
-   hoverDate.style.left=clamp(lastX,80,ruler.clientWidth-80)+'px';cancelAnimationFrame(pluck);drawString(lastX,reduce.matches?0:10);
+   cancelAnimationFrame(pluck);drawString(lastX,reduce.matches?0:10);
    if(items.length===1)selectDate(offset);
   },220);
  };
