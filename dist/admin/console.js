@@ -20,7 +20,7 @@ const desk=(()=>{
   platform:'M3 4h18v16H3zM3 9h18M10 9v11',
   team:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-5',
   history:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l4 2',
-  rail:'M3 4h18v16H3zM15 4v16',refresh:'M20 10a8 8 0 1 0 0 5M20 5v5h-5'
+  rail:'M3 4h18v16H3zM9 4v16',refresh:'M20 10a8 8 0 1 0 0 5M20 5v5h-5'
  };
  const ns='http://www.w3.org/2000/svg';
  function svg(tag,attrs){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n}
@@ -67,7 +67,7 @@ const desk=(()=>{
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(compact.matches&&!document.body.classList.contains('mini'))set(true);else if(embedded&&proceed())parent.fmExit()}});
   document.addEventListener('click',e=>{if(compact.matches&&!$('rail').contains(e.target))set(true)});
-  if(embedded)$('gate').before(button('Back to profile',()=>{if(proceed())parent.fmExit()},'returnFM'));
+  if(embedded)$('desk').prepend(button('Back to profile',()=>{if(proceed())parent.fmExit()},'returnFM'));
  }
  function changed(k){
   if(k!==kind)metric=0;

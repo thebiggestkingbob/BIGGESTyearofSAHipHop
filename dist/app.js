@@ -66,13 +66,8 @@ const artists=[...new Set(releases.flatMap(r=>r.artists))].sort((a,b)=>a.localeC
 const dated=releases.filter(r=>r.date);
 const initial=releases.findIndex(r=>r.key==='g2g');
 const day = 86400000;
-const firstDate = new Date(time(dated[0]));
-const finalDate = new Date(time(dated.at(-1)));
-const rangeStart = Date.UTC(firstDate.getUTCFullYear(), firstDate.getUTCMonth(), 1);
-const rangeEnd = Date.UTC(finalDate.getUTCFullYear(), finalDate.getUTCMonth() + 1, 0);
-const rangeDays = (rangeEnd - rangeStart) / day;
 let view='charts',s=initial,T=initial,active=-1,frameId=0,last=0,drag=null,suppress=0,wheel,letter='';
-const shelf=$('shelf'), stage=$('stage'), scrubber=$('scrubber');
+const shelf=$('shelf'), stage=$('stage');
 const colours=['#111'];
 function node(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e}
 function cover(r){
@@ -133,20 +128,12 @@ function setCaption(i,direction){
  if(animate)group.animate([{transform:'translateY('+direction*108+'%)'},{transform:'none'}],{duration:400,easing:'cubic-bezier(.2,.8,.2,1)'});
  $('wash').style.backgroundImage='url("'+r.art+'")';
  if(Math.abs(T-s)<1)showDetails(r);
- const dateOffset = (time(r) - rangeStart) / day;
- for(const dot of document.querySelectorAll('.anchor'))dot.setAttribute('aria-current',String(+dot.dataset.day===dateOffset));
- $('dateMarker').hidden = !Number.isFinite(dateOffset);
- if (Number.isFinite(dateOffset)) {
-  $('dateMarker').style.left = (100 * dateOffset / rangeDays) + '%';
-  if (document.activeElement !== scrubber) scrubber.value = dateOffset;
-  scrubber.setAttribute('aria-valuetext', dateLabel.format(time(r)));
- }
 }
 function render(now){
  frameId=0;if(!browsing()||!size)return;
  const dt=last?Math.min(.05,(now-last)/1000):1/60;last=now;
  const distance=T-s, direction=Math.sign(distance);
- s+=distance*(reduce.matches||Math.abs(distance)<.001?1:1-Math.exp(-(drag?.moved?16:(view==='timeline'||scrubbing?4.9:7))*dt));
+ s+=distance*(reduce.matches||Math.abs(distance)<.001?1:1-Math.exp(-(drag?.moved?16:(view==='timeline'?4.9:7))*dt));
  if(Math.abs(s)>200){const offset=Math.trunc(s/releases.length)*releases.length;s-=offset;T-=offset;if(drag)drag.base-=offset}
  const i=mod(Math.round(s),releases.length);
  if(i!==active){const first=active<0;active=i;setCaption(i,first?0:direction);highlightDate()}
@@ -174,7 +161,7 @@ function render(now){
   front.style.setProperty('--disc-offset', (centre * 19) + '%');
   front.style.setProperty('--sleeve-shade', (1 - centre) * .28);
  });
- if(s!==T)requestRender();else {last=0;showDetails(releases[i]);scrubbing=false;}
+ if(s!==T)requestRender();else {last=0;showDetails(releases[i]);}
 }
 function artistArtwork(name, releasesByArtist) {
  const photo = ARTIST_INFO[name]?.portrait;
@@ -268,99 +255,7 @@ addEventListener('resize', measure);
 window.visualViewport?.addEventListener('resize', measure);
 if ('ResizeObserver' in window) new ResizeObserver(measure).observe(shelf);reduce.addEventListener?.('change',requestRender);
 
-scrubber.min = 0;
-scrubber.max = rangeDays;
-function selectDate(value) {
- const when = rangeStart + Number(value) * day;
- const nearest = dated.reduce((best, release) => Math.abs(time(release) - when) < Math.abs(time(best) - when) ? release : best);
- scrubbing=true;
- select(releases.indexOf(nearest));
-}
-scrubber.oninput = () => {if(finger===null)selectDate(scrubber.value)};
-let finger = null,touchStartX=0;
-function touchDate(e) {
- const x=clamp(e.clientX-ruler.getBoundingClientRect().left,0,ruler.clientWidth);
- const offset=Math.round(x/ruler.clientWidth*rangeDays);
- scrubber.value=offset;
- selectDate(offset);
- stringLifted = true;
- lastX=x;
- drawString(x,reduce.matches?0:10);
-}
-scrubber.onpointerdown=e=>{
- if(e.pointerType==='mouse')return;
- e.preventDefault();touchStartX=e.clientX;finger=e.pointerId;scrubber.setPointerCapture(finger);
- cancelAnimationFrame(pluck);touchDate(e);
-};
-scrubber.onpointermove=e=>{if(e.pointerId===finger)touchDate(e)};
-scrubber.onpointerup=e=>{
- if(e.pointerId!==finger||Math.abs(e.clientX-touchStartX)>6)return;
- const r=releases[mod(Math.round(T),releases.length)],offset=(time(r)-rangeStart)/day;
- if(groups.get(offset)?.length>1)ruler.querySelector('[data-day="'+offset+'"]')?.click();
-};
-scrubber.onlostpointercapture=()=>{finger=null; resetString()};
-scrubber.onblur = () => {
- const selected = releases[mod(Math.round(T), releases.length)];
- if (selected.date) scrubber.value = (time(selected) - rangeStart) / day;
-};
-const tickDate = new Date(rangeStart);
-while (tickDate.getTime() <= rangeEnd) {
- const tick = node('span', 'date-tick');
- tick.setAttribute('aria-hidden', 'true');
- tick.style.left = (100 * (tickDate.getTime() - rangeStart) / (rangeEnd - rangeStart)) + '%';
- $('ruler').append(tick);
- tickDate.setUTCMonth(tickDate.getUTCMonth() + 1);
-}
-
-const ruler = $('ruler');
-const string = $('string').querySelector('path');
-let stringLifted = false;
-function drawString(x, lift) {
- const width = ruler.clientWidth;
- const radius = Math.min(80, width / 6);
- const left = Math.max(0, x - radius);
- const right = Math.min(width, x + radius);
- string.setAttribute('d', 'M0 18 H'+left+' C'+x+' 18 '+left+' '+(18-lift)+' '+x+' '+(18-lift)+
-  ' S'+x+' 18 '+right+' 18 H'+width);
-}
-let pluck = 0, lastX = 0;
-function resetString() {
- const moving = stringLifted && !reduce.matches;
- stringLifted = false;
- cancelAnimationFrame(pluck);
- if (!moving) return drawString(0,0);
- const start = performance.now();
- function settle(now) {
-  const t = Math.max(0, now-start);
-  drawString(lastX, t < 550 ? 11*Math.cos(t*.034)*Math.exp(-t/130) : 0);
-  if (t < 550) pluck = requestAnimationFrame(settle);
- }
- pluck = requestAnimationFrame(settle);
-}
-let hoverIntent;
-function cancelHover(){clearTimeout(hoverIntent);if(finger===null)resetString()}
-scrubber.addEventListener('pointermove', event => {
- if (event.pointerType !== 'mouse' || event.buttons) return;
- const x = clamp(event.clientX - ruler.getBoundingClientRect().left, 0, ruler.clientWidth);
- const offset = Math.round(x / ruler.clientWidth * rangeDays);
- clearTimeout(hoverIntent);
- if(Math.abs(event.clientY-ruler.getBoundingClientRect().top)>10){cancelHover();return}
- hoverIntent=setTimeout(()=>{
- if(!browsing()||panel.open)return;
- selectDate(offset);
- stringLifted = true;
- lastX = x;
- cancelAnimationFrame(pluck);
- drawString(x,reduce.matches ? 0 : 11);
- },180);
-});
-scrubber.addEventListener('pointerleave',cancelHover);
-window.addEventListener('scroll',cancelHover,{passive:true});
-scrubber.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')cancelHover()});
-new ResizeObserver(resetString).observe(ruler);
-
-
-let scrubbing=false, lastDetail, hoverTimer, pinned=false;
+let lastDetail, hoverTimer, pinned=false;
 const motion=()=>reduce.matches?'instant':'smooth';
 const tracks=releases.flatMap(r=>TRACKLISTS[r.key].map(([title,duration,id,artist],i)=>({title,duration,id,artist,i,r})));
 const byAlbum=new Map(releases.map(r=>[r,tracks.filter(t=>t.r===r)]));
@@ -394,7 +289,6 @@ function changeView(next){
  showSwitch(next);
 
  if(next!=='profile')document.querySelector('.gallery-back')?.remove();
- clearTimeout(hoverIntent);
  if(stopGallery){stopGallery();stopGallery=null}
  $('listener').hidden=next!=='listener';
  clearTimeout(hoverTimer); pinned=false;view=next;
@@ -2288,41 +2182,6 @@ function chartBar(){
 }
 setInterval(()=>{if(view==='charts'&&!panel.open&&!theatre.open&&!$('charts').querySelector('.thread,.impactOpen,[aria-expanded=true]')&&!$('charts').contains(document.activeElement))charts()},60000);
 
-// Group shared release days so no marker hides another album.
-const groups=new Map();
-for(const r of dated){
- const offset=(time(r)-rangeStart)/day;
- if(!groups.has(offset))groups.set(offset,[]);
- groups.get(offset).push(r);
-}
-for(const [offset,items] of groups){
- const label=dateLabel.format(time(items[0]));
- const dot=button('',()=>{
-  cancelHover();
-  if(items.length===1)select(releases.indexOf(items[0]));
-  else modal(label,...items.map(r=>releaseButton(r,()=>{panel.close();focusRelease(r)})));
- },'anchor');
- dot.dataset.day=offset;dot.style.left=100*offset/rangeDays+'%';
- dot.setAttribute('aria-label',label+' · '+items.map(r=>r.title).join(' / '));
- dot.onpointerenter=e=>{
-  if(e.pointerType!=='mouse')return;
-  clearTimeout(hoverIntent);
-  hoverIntent=setTimeout(()=>{
-   stringLifted = true;
-   lastX=offset*ruler.clientWidth/rangeDays;
-   cancelAnimationFrame(pluck);drawString(lastX,reduce.matches?0:10);
-   if(items.length===1)selectDate(offset);
-  },220);
- };
- dot.onpointerleave=cancelHover;
- ruler.append(dot);
-}
-scrubber.addEventListener('keydown',e=>{
- if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)){
-  e.preventDefault();step(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1);
- }
-});
-
 // The Spotify controller stays mounted while the listening view is open.
 const theatre=$('theatre');
 let durationMs=0,progressAt=0,idleTimer,progressFrame,lastInput=Date.now(),startedAt=0;
@@ -2718,77 +2577,37 @@ function locateImpact(name){
  expandedArtist=name;
  changeView('charts');
  if(!document.querySelector('.impactOpen')){
-  impactWindow=undefined;charts();
+  charts();
  }
  const selected=document.querySelector('.portrait[aria-expanded=true]');
  selected?.focus({preventScroll:true});
  (document.querySelector('.impactOpen')||document.querySelector('.race')).scrollIntoView({block:'center',behavior:motion()});
 }
 
-let impactWindow;
 function impactRace(acts){
- const root=node('section','race'),tools=node('div','months'),plot=node('div','portraits');
- const month=r=>{const d=new Date(time(r));return d.getUTCFullYear()*12+d.getUTCMonth()};
- const start=month(dated[0]),end=month(dated.at(-1)),span=end-start;
- const selected=impactWindow??=[0,span];
- const label=i=>new Date(Date.UTC(Math.floor(start/12),start%12+i,1)).toLocaleString('en-GB',{month:'short',timeZone:'UTC'});
- const handles=['Start month','End month'].map((name,i)=>{
-  const input=node('input');input.type='range';input.min=0;input.max=span;input.step=1;
-  input.setAttribute('aria-label',name);input.oninput=()=>set(i,+input.value);
-  tools.append(input);return input;
+ const root=node('section','race'),plot=node('div','portraits');
+ root.append(plot);
+ const scores=acts.filter(a=>a.total).sort((a,b)=>b.total-a.total||b.songs-a.songs||b.features-a.features||a.name.localeCompare(b.name));
+ if(!scores.length)plot.append(node('small','','No releases yet.'));
+ let chosen;
+ scores.forEach(a=>{
+  const b=button('',()=>expandArtist(a,b),'portrait');
+  b.append(artistArtwork(a.name,a.own),node('span','impactTip'));
+  const stats=[count(a.songs,'song'),count(a.features,'feature'),count(a.albums,'project')].join(' · ');
+  b.lastChild.replaceChildren(node('strong','',a.name+' · '+a.total),node('span','',stats));
+  b.setAttribute('aria-label',a.name+', impact '+a.total+', '+stats);
+  b.setAttribute('aria-expanded','false');
+  b.style.setProperty('--size',Math.sqrt(a.total/scores[0].total));
+  b.onpointerenter=b.onfocus=()=>{
+   const tip=b.lastChild;tip.style.marginLeft='0px';
+   const rect=tip.getBoundingClientRect();
+   tip.style.marginLeft=Math.max(8-rect.left,Math.min(0,innerWidth-8-rect.right))+'px';
+  };
+  plot.append(b);
+  if(a.name===expandedArtist)chosen={a,b};
+  if(!reduce.matches)b.animate([{transform:'scale(.5)'},{transform:'none'}],{duration:400,easing:'cubic-bezier(.2,.8,.2,1)'});
  });
- function set(i,value){
-  expandedArtist=null;
-  selected[i]=i?Math.max(selected[0],value):Math.min(selected[1],value);draw();
- }
- for(let i=0;i<=span;i++){
-  const b=button(label(i),()=>set(i<(selected[0]+selected[1])/2?0:1,i),'month');
-  tools.append(b);
- }
- root.append(tools,plot);
- const items=new Map();
- function draw(){
-  tools.classList.toggle('single',selected[0]===selected[1]);
-  handles.forEach((h,i)=>{
-   h.value=selected[i];h.setAttribute('aria-valuetext',label(selected[i]));
-   tools.style.setProperty(i?'--to':'--from',(100*selected[i]/(span||1))+'%');
-  });
-  tools.querySelectorAll('.month').forEach((b,i)=>b.classList.toggle('edge',selected.includes(i)));
-  const inside=r=>month(r)>=start+selected[0]&&month(r)<=start+selected[1];
-  const scores=acts.map(a=>{
-   const own=a.own.filter(inside),songs=own.reduce((n,r)=>n+byAlbum.get(r).length,0);
-   const features=a.all.filter(t=>!a.own.includes(t.r)&&inside(t.r)).length;
-   return {...a,songs,features,albums:own.length,total:songs+features+own.length};
-  }).filter(a=>a.total).sort((a,b)=>b.total-a.total||b.songs-a.songs||b.features-a.features||a.name.localeCompare(b.name));
-  const before=new Map([...plot.children].map(b=>[b,b.getBoundingClientRect()]));
-  plot.replaceChildren();
-  if(!scores.length)plot.append(node('small','','No releases in this period.'));
-  scores.forEach(a=>{
-   let b=items.get(a.name);
-   if(!b){
-    b=button('',()=>{},'portrait');
-    b.append(artistArtwork(a.name,a.own),node('span','impactTip'));items.set(a.name,b);
-   }
-   const stats=[count(a.songs,'song'),count(a.features,'feature'),count(a.albums,'project')].join(' · ');
-   b.lastChild.replaceChildren(node('strong','',a.name+' · '+a.total),node('span','',stats));
-   b.setAttribute('aria-label',a.name+', impact '+a.total+', '+stats);
-   b.setAttribute('aria-expanded','false');
-   b.onclick=()=>expandArtist(a,b);
-   b.style.setProperty('--size',Math.sqrt(a.total/scores[0].total));
-   b.onpointerenter=b.onfocus=()=>{
-    const tip=b.lastChild;tip.style.marginLeft='0px';
-    const rect=tip.getBoundingClientRect();
-    tip.style.marginLeft=Math.max(8-rect.left,Math.min(0,innerWidth-8-rect.right))+'px';
-   };
-   plot.append(b);
-  });
-  const chosen=scores.find(a=>a.name===expandedArtist);
-  if(chosen)expandArtist(chosen,items.get(chosen.name),true);
-  if(!reduce.matches)for(const b of plot.children){
-   const old=before.get(b),r=b.getBoundingClientRect();
-   b.animate([{transform:old?'translate('+(old.x-r.x)+'px,'+(old.y-r.y)+'px)':'scale(.5)'},{transform:'none'}],{duration:400,easing:'cubic-bezier(.2,.8,.2,1)'});
-  }
- }
+ if(chosen)expandArtist(chosen.a,chosen.b,true);
  function expandArtist(a,b,restore=false){
   const collapse=!restore&&expandedArtist===a.name;
   plot.querySelector('.impactOpen')?.remove();
@@ -2808,7 +2627,7 @@ function impactRace(acts){
    if(info.getBoundingClientRect().bottom>innerHeight-98)info.scrollIntoView({behavior:motion(),block:'center'});
   }
  }
- draw();return root;
+ return root;
 }
 function leaders(data){
  const box=node('section','leaders');
@@ -3213,7 +3032,7 @@ function buildTour(){
  left.append(title,node('p','',published.inside));
  const topics=[
  ['Dig through releases','Swipe through sleeves in Albums or switch to the moving grid. The Timeline puts every release in date order. Tap a cover to explore its tracklist and artist credits.','Browse timeline',()=>changeView('timeline')],
- ['Follow the credits','A feature can lead you to your next favourite artist. Artist Impact adds up songs, guest appearances and projects across the months you choose. Compare two artists side by side.','Compare artists',()=>compare(true,chosen.artists[0])],
+ ['Follow the credits','A feature can lead you to your next favourite artist. Artist Impact adds up songs, guest appearances and projects across the catalogue. Compare two artists side by side.','Compare artists',()=>compare(true,chosen.artists[0])],
  ['See what’s hot','Hot Songs gives each play, like and comment equal weight. Explore six Top 10 charts over 24 hours, 7 days or 30 days. Signed-in listeners shape the charts.','Explore charts',()=>changeView('charts')],
  ['Make a listening list','Tap in and swipe right on projects you know. Your profile tracks the songs you’ve started, what’s left to hear and artists to discover. Play Liked Songs in order or on shuffle.','Open profile',account],
  ['Put someone on','Play a song before commenting. Follow listeners, reply on the Feed or turn a favourite project into a trading card to post or download.','Make a card',()=>cardDialog(chosen)],

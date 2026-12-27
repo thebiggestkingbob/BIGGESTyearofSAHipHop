@@ -69,9 +69,9 @@ body.embedded header{display:none}
 body.embedded #workspace{padding-bottom:115px}
 main,header{width:min(95%,1580px)}
 header{height:70px;gap:16px}
-#studio{display:grid;grid-template-columns:minmax(0,1fr) var(--side);gap:var(--g);align-items:start;padding:22px 0 0}
-#desk{grid-column:1;grid-row:1;min-width:0}
-#rail{grid-column:2;grid-row:1;position:sticky;top:16px;max-height:calc(100dvh - 38px);overflow:auto;scrollbar-width:thin;border-radius:20px;border:1px solid var(--line);padding:9px;background:var(--paper);z-index:4}
+#studio{display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:var(--g);align-items:start;padding:22px 0 0}
+#desk{grid-column:2;grid-row:1;min-width:0}
+#rail{grid-column:1;grid-row:1;position:sticky;top:16px;max-height:calc(100dvh - 38px);overflow:auto;scrollbar-width:thin;border-radius:20px;border:1px solid var(--line);padding:9px;background:var(--paper);z-index:4}
 .embedded #rail{max-height:calc(100dvh - 116px)}
 #tabs{display:grid;gap:2px;padding:0;overflow:visible}
 #rail button{font-size:14px;display:flex;align-items:center;gap:12px;border:0;padding:10px 12px;border-radius:11px;text-align:left;line-height:20px;width:100%;font-weight:600;position:relative}
@@ -84,8 +84,7 @@ header{height:70px;gap:16px}
 #rail [data-group]::before{content:attr(data-group);position:absolute;top:-25px;left:10px}
 .mini #rail button span,.mini #rail [data-group]::before{display:none}
 .mini #rail [data-group]{margin-top:12px}
-.returnFM{margin:0;padding:0 2px;font-size:13px;color:var(--muted);position:absolute;top:12px}
-.embedded #desk{padding-top:14px}
+.returnFM{display:block;margin:0;padding:0 2px;font-size:13px;color:var(--muted)}
 .title{justify-content:flex-start;gap:14px;margin:5px 0 22px}
 h1{font-size:clamp(32px,3.3vw,54px)}
 h2{font-size:clamp(21px,2.1vw,32px)}
@@ -185,8 +184,8 @@ input:focus,textarea:focus,select:focus{outline:1px solid var(--red)}
 }
 @media(max-width:800px){
  #studio{display:block;padding-top:12px}
- .title{margin-top:12px;padding-right:42px;gap:8px}
- #rail{position:fixed;right:2.5%;top:16px;width:216px;box-shadow:0 8px 40px #0002}
+ .title{margin-top:12px;padding-left:52px;gap:8px;flex-wrap:wrap}
+ #rail{position:fixed;left:2.5%;top:16px;width:216px;box-shadow:0 8px 40px #0002}
  body:not(.embedded) #rail{top:80px}
  .mini #rail{width:42px;border-radius:50%;padding:0;box-shadow:none;overflow:hidden}
  .mini #rail #tabs{display:none}
@@ -196,8 +195,7 @@ input:focus,textarea:focus,select:focus{outline:1px solid var(--red)}
  .columns{display:block}
  #list{max-height:182px}
  #library{margin-bottom:12px}
- .embedded #desk{padding-top:20px}
- .embedded #rail{top:34px}
+ .embedded #rail{top:40px}
  h1{font-size:30px}
  #reload{padding:8px}
  .addProject{margin-left:8px;font-size:12px;padding:9px 13px}
