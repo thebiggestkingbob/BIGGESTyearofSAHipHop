@@ -634,6 +634,20 @@ async function fmSession(session,done){
 function listenerLabel(name){
  const p=db.people.find(p=>p.name===name);return p?.displayName||p?.username||name;
 }
+const fmMailTimes=new Map();
+function fmMailWait(address){
+ return Math.max(0,Math.ceil(((fmMailTimes.get(address.toLowerCase())||0)-Date.now())/1000));
+}
+function fmMailError(error,address){
+ if(error.status===429||error.code==='over_email_send_rate_limit'||/rate limit/i.test(error.message)){
+  fmMailTimes.set(address.toLowerCase(),Date.now()+60000);
+  return 'Too many requests. Check your inbox first. If no email arrives, try again later.';
+ }
+ if(error.code==='email_not_confirmed')return 'Confirm your email first. You can request another link below.';
+ if(error.code==='invalid_credentials')return 'Check your email and password or request a reset.';
+ if(error.code==='weak_password')return 'Choose a stronger password with at least eight characters.';
+ return 'Could not complete this request. Please try again later.';
+}
 function signIn(done,create=false){
  if(!fm)return modal('+TAP IN',node('p','','Sign-in is unavailable. Please reload the page.'));
  if(fmUid&&!user())return fmSession({user:{id:fmUid}},done).catch(()=>fmWarn('Unable to load your profile. Please retry.'));
@@ -650,22 +664,44 @@ function signIn(done,create=false){
  fetch(fmUrl+'/auth/v1/settings',{headers:{apikey:fmPublic}}).then(r=>r.json()).then(x=>google.hidden=!x.external?.google).catch(()=>{});
  const toggle=button(create?'Already a listener? Sign in':'Create an account',()=>signIn(done,!create));
  form.append(google,email,pass,submit,status,toggle,node('small','','Your profile and listening activity are public. Your email stays private.'));
- if(!create)form.append(button('Forgot password?',async()=>{
-  if(!email.reportValidity())return;
-  const {error}=await fm.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:fmReturn});
-  status.textContent=error?.message||'Check your inbox for the reset link.';
- }));
- form.onsubmit=async e=>{
-  e.preventDefault();submit.disabled=true;status.textContent='Connecting…';
+ const reset=button('Forgot password?',()=>sendLink(true));
+ const resend=button('Resend confirmation',()=>sendLink(false));
+ if(!create)form.append(reset);
+ form.append(resend);
+ function lock(value){for(const field of [submit,reset,resend,google,toggle,email,pass])field.disabled=value}
+ function waiting(address){
+  const seconds=fmMailWait(address);
+  if(seconds)status.textContent='Check your inbox and spam folder. Wait '+seconds+' seconds before requesting another email.';
+  return seconds>0;
+ }
+ async function sendLink(recover){
+  const address=email.value.trim();
+  if(submit.disabled||!email.reportValidity()||waiting(address))return;
+  lock(true);status.textContent='Requesting email…';
   try{
-   const credentials={email:email.value.trim(),password:pass.value};
+   const {error}=recover?await fm.auth.resetPasswordForEmail(address,{redirectTo:fmReturn}):
+    await fm.auth.resend({type:'signup',email:address,options:{emailRedirectTo:fmReturn}});
+   if(error){status.textContent=fmMailError(error,address);return}
+   fmMailTimes.set(address.toLowerCase(),Date.now()+60000);
+   status.textContent='If eligible, you’ll receive a '+(recover?'password reset':'confirmation')+' link. Open it in this browser.';
+  }catch{status.textContent='Connection lost. Check your inbox before retrying.'}
+  finally{lock(false)}
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const address=email.value.trim();
+  if(submit.disabled||(create&&waiting(address)))return;
+  lock(true);status.textContent='Connecting…';
+  try{
+   const credentials={email:address,password:pass.value};
    const {data,error}=create?await fm.auth.signUp({...credentials,options:{emailRedirectTo:fmReturn}}):await fm.auth.signInWithPassword(credentials);
-   if(error){status.textContent=error.message;return}
+   if(error){status.textContent=fmMailError(error,address);return}
+   if(create&&!data.session)fmMailTimes.set(address.toLowerCase(),Date.now()+60000);
    pass.value='';
-   if(!data.session){status.textContent='Check your email to confirm your account, then sign in.';return}
+   if(!data.session){status.textContent='Open the confirmation email in this browser, then sign in.';return}
    await fmSession(data.session,done);
   }catch{status.textContent='Unable to connect. Please try again.'}
-  finally{submit.disabled=false}
+  finally{lock(false)}
  };
  modal('+TAP IN',form,themeButton(),button('Tour & tips',fmGuide.settings));
 }
@@ -681,9 +717,9 @@ async function fmStart(){
  let recovery=false;
  if(code){
   const {data,error}=await fm.auth.exchangeCodeForSession(code);
-  recovery=data?.redirectType==='recovery';
+  recovery=!error&&!!data?.session&&['recovery','PASSWORD_RECOVERY'].includes(data.redirectType);
   url.searchParams.delete('code');history.replaceState(null,'',url);
-  if(error)fmWarn('Link expired or opened in another browser. Sign in again.');
+  if(error)fmWarn('Request a fresh link and open it in the same browser.');
  }
  const {data}=await fm.auth.getSession();
  await fmSession(data.session);
