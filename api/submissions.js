@@ -83,7 +83,7 @@ module.exports=async(req,res)=>{
    if(items.some(t=>catalogue.has(t.spotify_id))||new Set(items.map(t=>t.spotify_id)).size!==items.length)return fail(409,'duplicate');
    const verified=[];
    for(let i=0;i<items.length;i+=6)verified.push(...await Promise.all(items.slice(i,i+6).map(t=>album(t.spotify_id))));
-   const payload={id,owner,items:verified,role:null,total,revision,code,method:method==='eft'?'eft':'card'};
+   const payload={id,owner,items:verified,pricing:'2027',role:null,total,revision,code,method:method==='eft'?'eft':'card'};
    try{o=await rpc(action,payload)}
    catch(e){
     if(e.message!=='processing')throw e;
@@ -119,3 +119,4 @@ module.exports=async(req,res)=>{
   return fail(503,e.message==='key_scope'||/^gateway_40[13]$/.test(e.message)?'gateway_auth':e.message==='gateway_400'?'gateway_request':'retry');
  }
 };
+

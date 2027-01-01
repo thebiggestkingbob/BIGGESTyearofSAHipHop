@@ -67,3 +67,61 @@ test('checkouts resume only when payable and processing blocks duplicate payment
  assert.deepEqual(await run('availability',orders[2]),{pending:true,paid:false});
  assert.deepEqual(expired,[orders[2].id]);
 });
+
+
+test('2027 pricing uses verified release years and preserves free/card/EFT flows', async t=>{
+ const cases=[{years:[2025],amount:60},{years:[2026],amount:0},{years:[2027],amount:120},{years:[2025,2026,2027],amount:180},{years:[2025,2025,2025],amount:180},{years:[2027],amount:120,method:'eft'}];
+ for(const [j,c] of cases.entries()){
+  const id=randomUUID(),ids=c.years.map((_,i)=>('test'+j+i).padEnd(22,'x')),orders=[],charges=[];
+  const items=ids.map(spotify_id=>({spotify_id,release_year:1900}));
+  const ok=value=>({ok:true,json:async()=>value});
+  const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
+   if(url.endsWith('/auth/v1/user'))return ok({id:'owner'});
+   if(url.startsWith('https://open.spotify.com/album/')){
+    const year=c.years[ids.indexOf(url.split('/').at(-1))];
+    assert.ok(year);
+    return {ok:true,text:async()=>'<meta property="og:title" content="Mock project"><meta property="og:description" content="Mock artist · Album · '+year+'">'}
+   }
+   if(url.includes('/rpc/')){
+    const {op,p}=JSON.parse(opts.body);
+    if(op==='hookSetup')return ok({setup:false});
+    if(op==='create'||op==='quote'){
+     assert.equal(p.pricing,'2027');
+     assert.deepEqual(p.items.map(v=>v.release_year),c.years);
+     assert.equal(p.total,c.amount);
+     if(op==='quote')return ok({total:c.amount,discount:0});
+     const order={id,amount:c.amount,attempt:1,revision:0,phase:c.amount?'pending':'free',eft_ref:c.method==='eft'?'MOCK':null};
+     orders.push(order);return ok(order);
+    }
+    if(op==='attach')return ok({...orders[0],checkout:p.checkout});
+    throw Error('Unexpected operation '+op);
+   }
+   if(url.endsWith('/checkouts')){
+    const body=JSON.parse(opts.body);charges.push(body.amount);
+    assert.equal(body.amount,c.amount*100);
+    return ok({id:'ch_mock',amount:body.amount,currency:'ZAR',processingMode:'live',status:'created',redirectUrl:'https://c.yoco.com/checkout/mock'});
+   }
+   throw Error('Unexpected URL');
+  });
+  async function run(action){
+   let status=200,result;
+   await submit({method:'POST',headers:{authorization:'Bearer test'},body:{action,id,items,total:c.amount,method:c.method||'card'}},{setHeader(){},status(x){status=x;return this},json(x){result=x}});
+   assert.equal(status,200);
+   return result;
+  }
+  assert.equal((await run('quote')).total,c.amount);
+  const result=await run('create');
+  assert.equal(result.total,c.amount);
+  assert.deepEqual(charges,c.amount&&!c.method?[c.amount*100]:[]);
+  assert.equal(Boolean(result.redirect),Boolean(c.amount&&!c.method));
+  mock.mock.restore();
+ }
+});
+
+test('Spotify metadata allows 2027 albums and rejects 2028 and singles',()=>{
+ const {parse}=require('../lib/album');
+ const meta=(year,kind='Album')=>'<meta property="og:title" content="Mock"><meta property="og:description" content="Artist · '+kind+' · '+year+'">';
+ for(const year of [2025,2026,2027])assert.equal(parse(meta(year),'mock').release_year,year);
+ assert.throws(()=>parse(meta(2028),'mock'),/future/);
+ assert.throws(()=>parse(meta(2027,'Single'),'mock'),/single/);
+});

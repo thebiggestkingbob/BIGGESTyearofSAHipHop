@@ -417,7 +417,7 @@ function importPage(id){
    const token=(await client.auth.getSession()).data.session?.access_token;
    const res=await fetch('/api/project-import',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id:sid}),signal:AbortSignal.timeout(16000)});
    const {album,songs,error}=await res.json();if(v!==version||!form.isConnected)return;
-   if(!res.ok)throw Error(({single:'Singles are excluded.',future:'Choose a release through 2026.',listed:'Already listed.'})[error]||'Spotify could not load the tracklist. Try again.');
+   if(!res.ok)throw Error(({single:'Singles are excluded.',future:'Choose a release through 2027.',listed:'Already listed.'})[error]||'Spotify could not load the tracklist. Try again.');
    const img=el('img');img.src=album.art;img.alt=album.title;
    const date=el('input'),credits=el('input'),publish=button('Publish project',async()=>{
     if(!date.value||!date.checkValidity()||!credits.value.trim()){status.textContent='Check the artist and release date.';return}
@@ -431,7 +431,7 @@ function importPage(id){
     }catch(err){status.textContent=err.code==='23505'?'Already published. Refresh the catalogue.':err.message==='unresolved submission'?'This submission has an unresolved payment or review.':'Could not verify publication. Refresh Projects before retrying.'}
     finally{busy=publish.disabled=link.disabled=submit.disabled=false}
    },'primary');
-   date.type='date';date.max='2026-12-31';date.min='1900-01-01';date.required=true;date.value=album.date;credits.value=album.artists.join('; ');
+   date.type='date';date.max='2027-12-31';date.min='1900-01-01';date.required=true;date.value=album.date;credits.value=album.artists.join('; ');
    const artistLabel=el('label','Artists · separate with semicolons'),dateLabel=el('label','Release date');artistLabel.append(credits);dateLabel.append(date);
    side.append(img,el('h2',album.title),artistLabel,dateLabel,el('strong',songs.length+' tracks'));
    songs.forEach(([title,duration,,artist],i)=>side.append(el('small',(i+1)+'. '+title+' · '+artist+' · '+duration)));
@@ -441,3 +441,4 @@ function importPage(id){
  };
  if(id)form.requestSubmit();
 }
+
